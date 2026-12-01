@@ -80,8 +80,8 @@ const InviteStudent = ({ cancelInvite }) => {
             value: inviteEmail,
             type: 'email',
             onChange: (e) => setInviteEmail(e.target.value),
-            disabled: invitationSent,
           }}
+          disabled={invitationSent}
         />
         {emailError && (
           <ErrorMessage

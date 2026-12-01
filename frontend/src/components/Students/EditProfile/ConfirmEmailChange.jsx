@@ -105,9 +105,9 @@ const ConfirmEmailChange = () => {
         label="Nouvelle adresse email"
         nativeInputProps={{
           value: pendingEmail,
-          disabled: true,
           'aria-readonly': true,
         }}
+        disabled
       />
 
       <Input
@@ -119,8 +119,8 @@ const ConfirmEmailChange = () => {
           onChange: (e) => setDateOfBirth(e.target.value),
           type: 'date',
           required: true,
-          disabled: tooManyAttempts,
         }}
+        disabled={tooManyAttempts}
       />
 
       {error && (
