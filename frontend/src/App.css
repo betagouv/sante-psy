@@ -82,3 +82,7 @@
     margin: 24px 0;
   }
 }
+
+.react-datepicker__navigation-icon::before {
+  border-color: black !important;
+}
