@@ -31,7 +31,7 @@
 .breadCrumbs {
   color: #cacafb;
 
-  .currentBreadCrumb a {
+  a[aria-current='page'] {
     color: white !important;
   }
 }

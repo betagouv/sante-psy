@@ -332,9 +332,7 @@ const PublicPsychologistProfile = () => {
               <>
                 <div className={styles.separator} />
                 <h5>Consultation à distance</h5>
-                <Badge severity="success" iconId="ri-webcam-fill">
-                  Téléconsultation disponible
-                </Badge>
+                <Badge severity="success">Téléconsultation disponible</Badge>
               </>
             )}
             <div className={styles.displayDesktop}>{otherInfo}</div>

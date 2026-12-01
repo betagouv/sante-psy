@@ -103,7 +103,7 @@ const PsyTable = ({
                           severity="success"
                           noIcon
                         >
-                          <i className="fr-icon-webcam-fill fr-mr-1w" />
+                          <i className="fr-icon-headphone-line fr-mr-1w" />
                           Téléconsultation disponible
                         </Badge>
                       </>
