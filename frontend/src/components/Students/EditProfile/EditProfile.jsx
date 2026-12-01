@@ -101,9 +101,9 @@ const EditProfile = () => {
         hintText="Si ton INE change, tu dois recréer un compte"
         nativeInputProps={{
           value: user.ine,
-          disabled: true,
           'aria-readonly': true,
         }}
+        disabled
       />
 
       <Input
@@ -111,9 +111,9 @@ const EditProfile = () => {
         label="Date de naissance (non modifiable)"
         nativeInputProps={{
           value: formatStringToDDMMYYYY(user.dateOfBirth),
-          disabled: true,
           'aria-readonly': true,
         }}
+        disabled
       />
 
       <Input
@@ -121,9 +121,9 @@ const EditProfile = () => {
         label="Adresse email actuelle (non modifiable)"
         nativeInputProps={{
           value: user.email,
-          disabled: true,
           'aria-readonly': true,
         }}
+        disabled
       />
 
       <Input
@@ -134,8 +134,8 @@ const EditProfile = () => {
           onChange: (e) => setNewEmail(e.target.value.toLowerCase()),
           type: 'email',
           required: true,
-          disabled: tooManyAttempts,
         }}
+        disabled={tooManyAttempts}
       />
 
       {error && (
