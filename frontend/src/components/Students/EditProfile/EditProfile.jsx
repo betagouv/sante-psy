@@ -103,7 +103,7 @@ const EditProfile = () => {
           value: user.ine,
           'aria-readonly': true,
         }}
-        disabled={true}
+        disabled
       />
 
       <Input
@@ -113,7 +113,7 @@ const EditProfile = () => {
           value: formatStringToDDMMYYYY(user.dateOfBirth),
           'aria-readonly': true,
         }}
-        disabled={true}
+        disabled
       />
 
       <Input
@@ -123,7 +123,7 @@ const EditProfile = () => {
           value: user.email,
           'aria-readonly': true,
         }}
-        disabled={true}
+        disabled
       />
 
       <Input

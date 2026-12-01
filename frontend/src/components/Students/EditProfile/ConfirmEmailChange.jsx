@@ -107,7 +107,7 @@ const ConfirmEmailChange = () => {
           value: pendingEmail,
           'aria-readonly': true,
         }}
-        disabled={true}
+        disabled
       />
 
       <Input
