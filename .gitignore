@@ -111,5 +111,10 @@ frontend/cypress/screenshots/
 .mocharc.js
 
 frontend/assets/dsfr
-
 downloaded-certificates/
+
+certifs**/**
+2026-**/**
+
+# minio aistor license
+minio.license
