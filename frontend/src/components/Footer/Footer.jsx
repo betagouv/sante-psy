@@ -30,11 +30,6 @@ const footerBodyLinks = [
 
 const footerBottomLinks = [
   {
-    key: 'footer-bottom-link-accessibility',
-    title: 'Accessibilité : non conforme',
-    link: '/declaration-accessibilite',
-  },
-  {
     key: 'footer-bottom-link-legal',
     title: 'Mentions légales',
     link: '/mentions-legales',
@@ -55,6 +50,9 @@ const footerBottomLinks = [
 const Footer = () => (
   <FooterDSFR
     accessibility="non compliant"
+    accessibilityLinkProps={{
+      to: '/declaration-accessibilite',
+    }}
     brandTop={
       <>
         Ministère de l'Enseignement
