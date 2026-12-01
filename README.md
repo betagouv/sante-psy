@@ -11,6 +11,16 @@ Accompagnement psychologique pour les étudiants
 - node >= 24
 - pnpm
 - docker compose (docker-compose avec tiret selon votre version)
+- licence minio
+
+## MinIO AIStor license
+
+The `cch-minio` container needs a valid AIStor license to start.
+1. Get your license file from [min.io/pricing](https://min.io/pricing).
+2. Save it as `minio.license` at the root of the project (same level as `docker-compose.yaml`).
+3. Start (or restart) the stack: `docker-compose up cch-minio`.
+
+`minio.license` is gitignored, do not commit it.
 
 ### Installation avec docker-compose
 
@@ -18,6 +28,7 @@ Accompagnement psychologique pour les étudiants
 git clone https://github.com/betagouv/sante-psy
 cp .env.sample .env # remplacer les valeurs nécessaires
 pnpm install --frozen-lockfile
+créer manuellement un dossier dans frontend/assets/dsfr
 docker compose up # docker-compose avec tiret selon votre version
 ```
 
