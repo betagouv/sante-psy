@@ -174,7 +174,7 @@ const ContactForm = () => {
           <Input
             label="Message"
             className={styles.fullWidthInput}
-            hintText="Merci de ne fournir que les données personnelles strictement nécessaires au traitement de la demande."
+            hintText="Merci de ne pas indiquer d’informations sur votre santé ni d’autres données sensibles dans ce champ. Ne fournissez que les données strictement nécessaires au traitement de votre demande."
             textArea
             nativeTextAreaProps={{
               required: true,
