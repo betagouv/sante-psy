@@ -16,8 +16,6 @@ import '@codegouvfr/react-dsfr/dsfr/utility/icons/icons.min.css';
 import { startReactDsfr } from '@codegouvfr/react-dsfr/spa';
 import { setLink } from '@codegouvfr/react-dsfr/link';
 
-import 'react-datepicker/dist/react-datepicker.css';
-
 setLink({ Link });
 
 configure({ enforceActions: 'never' });
