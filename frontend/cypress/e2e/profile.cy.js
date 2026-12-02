@@ -30,22 +30,6 @@ describe('Profile', () => {
   });
 
   describe('Update profile', () => {
-    it('should update existing profile', () => {
-      cy.get('[data-test-id="show-profile-form-button"]').click();
-      cy.get('[data-test-id="edit-profile-form"]').should('exist');
-      cy.get('[data-test-id="psy-personal-email-input"]').clear();
-      cy.get('[data-test-id="psy-personal-email-input"]').type(
-        'new@beta.gouv.fr',
-      );
-      cy.get('[data-test-id="teleConsultation-true"]').check({ force: true });
-      cy.get('[data-test-id="save-profile-button"]').click();
-      cy.wait('@updateProfile');
-      cy.get('[data-test-id="edit-profile-form"]').should('not.exist');
-      cy.get(
-        '[data-test-id="notification-success"] .notification-description',
-      ).should('have.text', 'Vos informations ont bien été mises à jour.');
-    });
-
     it('should update existing profile with website override', () => {
       cy.get('[data-test-id="show-profile-form-button"]').click();
       cy.get('[data-test-id="edit-profile-form"]').should('exist');
