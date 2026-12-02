@@ -19,6 +19,12 @@ import CustomError from '../utils/CustomError';
 import { checkXsrf } from '../middlewares/xsrfProtection';
 import loginInformations from '../services/loginInformations';
 import DOMPurify from '../services/sanitizer';
+import { getUnivYear } from '../utils/univYears';
+import s3Service from '../services/s3';
+import {
+  isStudentEligible,
+  isStudentProfileComplete,
+} from '../db/studentEligibility';
 
 const CONNEXION_EMAIL_SENT_MESSAGE = `Un email de connexion vient de vous être envoyé si votre adresse email 
       correspond bien à un utilisateur inscrit sur Santé Psy Étudiant. 
@@ -310,10 +316,27 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
     }
   } else if (role === 'student') {
     const student = await dbStudents.getById(userId);
+    const currentUnivYear = getUnivYear(new Date());
+
     if (student) {
+      const isEligible = await isStudentEligible(student, currentUnivYear);
+      const isProfileComplete = isStudentProfileComplete(
+        student,
+        currentUnivYear,
+      );
+      const hasUploadedCertificate = await s3Service.certificateExists(
+        student.id,
+        currentUnivYear,
+      );
+
       res.json({
         role: 'student',
-        user: { ...student },
+        user: {
+          ...student,
+          needsToUpdatePersonalData: !isProfileComplete,
+          needsToUploadCertificate: !hasUploadedCertificate,
+          isEligible,
+        },
       });
       return;
     }

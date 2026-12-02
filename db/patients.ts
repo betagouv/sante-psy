@@ -1,32 +1,100 @@
 import date from '../utils/date';
 import { patientsTable } from './tables';
 import db from './db';
-import { Patient } from '../types/Patient';
+import { EnrichedPatient, Patient } from '../types/Patient';
+import { Student } from '../types/Student';
+import { getStudentEligibility } from './studentEligibility';
+import { getUnivYear } from '../utils/univYears';
 
-const getById = async (patientId: string, psychologistId: string): Promise<Patient> => {
+export const ERROR_MESSAGE_STUDENT_ALREADY_PATIENT =
+  'Cet étudiant est déjà un patient de ce psychologue';
+
+const enrichPatientWithStudent = async (
+  patient: Patient,
+  student: Student | null,
+): Promise<EnrichedPatient> => {
+  if (!student) {
+    return {
+      ...patient,
+      student: null,
+    };
+  }
+  const studentEligibility = await getStudentEligibility(
+    student,
+    getUnivYear(new Date()),
+  );
+  return {
+    ...patient,
+    student: {
+      ...student,
+      eligibility: studentEligibility,
+    },
+    firstNames: student.firstNames,
+    lastName: student.lastName,
+    INE: student.ine,
+  };
+};
+
+const getById = async (
+  patientId: string,
+  psychologistId: string,
+): Promise<EnrichedPatient> => {
   try {
     const patient = await db(patientsTable)
       .where('id', patientId)
       .where('psychologistId', psychologistId)
       .first();
 
-    return patient;
+    if (!patient) {
+      return null;
+    }
+
+    const student = patient.student_id
+      ? await db('students').where('id', patient.student_id).first()
+      : null;
+
+    return await enrichPatientWithStudent(patient, student);
   } catch (err) {
     console.error('Erreur de récupération du patient', err);
     throw new Error('Erreur de récupération du patient');
   }
 };
 
-const getAll = async (psychologistId: string): Promise<(Patient &
-  { appointmentsCount: string, appointmentsYearCount: string })[]> => {
+const isAlreadyAPatient = async (
+  studentId: string,
+  psychologistId: string,
+): Promise<boolean> => {
+  const patient = await db(patientsTable)
+    .where('student_id', studentId)
+    .where('psychologistId', psychologistId)
+    .where('deleted', false)
+    .first();
+  return !!patient;
+};
+
+const getAll = async (psychologistId: string): Promise<EnrichedPatient[]> => {
   try {
     // Get all patients of psychologist
-    const patients = await db.select('*')
-        .from(patientsTable)
-        .where('psychologistId', psychologistId)
-        .andWhere('deleted', false);
+    const patients = await db
+      .select('*')
+      .from(patientsTable)
+      .where('psychologistId', psychologistId)
+      .andWhere('deleted', false);
 
-    return patients;
+    const studentIds = patients.map((p) => p.student_id).filter(Boolean);
+    const students = studentIds.length
+      ? await db('students').whereIn('id', studentIds)
+      : [];
+    const studentsById = Object.fromEntries(students.map((s) => [s.id, s]));
+
+    return await Promise.all(
+      patients.map((p) => {
+        const student = p.student_id
+          ? (studentsById[p.student_id] ?? null)
+          : null;
+        return enrichPatientWithStudent(p, student);
+      }),
+    );
   } catch (err) {
     console.error('Impossible de récupérer les patients', err);
     throw new Error('Impossible de récupérer les patients');
@@ -34,82 +102,51 @@ const getAll = async (psychologistId: string): Promise<(Patient &
 };
 
 const insert = async (
-  firstNames: string,
-  lastName: string,
-  dateOfBirth: Date,
-  gender: string,
-  INE: string,
-  isINESvalid: boolean,
-  email: string,
-  institutionName?: string,
-  isStudentStatusVerified?: boolean,
-  psychologistId?: string,
-  doctorName?: string,
+  psychologistId: string,
+  studentId: string,
 ): Promise<Patient> => {
   try {
-    const patientsArray = await db(patientsTable).insert({
-      firstNames,
-      lastName,
-      dateOfBirth,
-      gender,
-      INE,
-      isINESvalid,
-      email,
-      institutionName,
-      isStudentStatusVerified,
-      psychologistId,
-      doctorName,
-    }).returning('*');
-    return patientsArray[0];
-  } catch (err) {
-    console.error('Erreur de sauvegarde du patient', err);
-    throw new Error('Erreur de sauvegarde du patient');
-  }
-};
-
-const update = async (
-  id: string,
-  firstNames: string,
-  lastName: string,
-  dateOfBirth: Date,
-  gender: string,
-  INE: string,
-  isINESvalid: boolean,
-  email: string,
-  institutionName: string,
-  isStudentStatusVerified: boolean,
-  psychologistId: string,
-  doctorName: string,
-): Promise<number> => {
-  try {
-    return await db(patientsTable)
-      .where('id', id)
+    const existing = await db(patientsTable)
       .where('psychologistId', psychologistId)
-      .update({
-        firstNames,
-        lastName,
-        dateOfBirth,
-        gender,
-        INE,
-        email,
-        institutionName,
-        isStudentStatusVerified,
+      .where('student_id', studentId)
+      .first();
+
+    if (existing) {
+      if (!existing.deleted) {
+        throw new Error(ERROR_MESSAGE_STUDENT_ALREADY_PATIENT);
+      }
+
+      const [patient] = await db(patientsTable)
+        .where('id', existing.id)
+        .update({
+          deleted: false,
+          updatedAt: date.now(),
+        })
+        .returning('*');
+      return patient;
+    }
+
+    const [patient] = await db(patientsTable)
+      .insert({
+        student_id: studentId,
         psychologistId,
-        doctorName,
-        updatedAt: date.now(),
-        isINESvalid,
-      });
+        deleted: false,
+      })
+      .returning('*');
+    return patient;
   } catch (err) {
-    console.error('Erreur de modification du patient', err);
-    throw new Error('Erreur de modification du patient');
+    if (err.code === '23505' && err.constraint === 'uq_psy_student') {
+      throw new Error(ERROR_MESSAGE_STUDENT_ALREADY_PATIENT);
+    }
+    console.error('Erreur lors de la création du patient', err);
+    throw err;
   }
 };
 
-const updateIsINESValidOnly = async (patientId: string, isINESvalid: boolean): Promise<number> => db('patients')
-    .where({ id: patientId })
-    .update({ isINESvalid });
-
-const deleteOne = async (id: string, psychologistId: string): Promise<number> => {
+const deleteOne = async (
+  id: string,
+  psychologistId: string,
+): Promise<number> => {
   try {
     const deletedPatient = await db(patientsTable)
       .where('id', id)
@@ -128,42 +165,58 @@ const deleteOne = async (id: string, psychologistId: string): Promise<number> =>
   }
 };
 
-const updateCertificateChecked = async (patientId: string): Promise<void> => {
-  try {
-    await db('patients')
-      .where({ id: patientId })
-      .update({ isINESvalid: true })
-      .increment('countCertificatesSent', 1);
-  } catch (err) {
-    console.error('Erreur lors de la mise à jour de la colonne isINESvalid', err);
-    throw new Error('Erreur lors de la mise à jour de la colonne isINESvalid');
-  }
-};
-
-const getByStudentEmailAndIne = async (
-  email: string,
-  INE: string,
-): Promise<Patient[]> => {
+const getByStudent = async (student: Student): Promise<Patient[]> => {
   try {
     return await db(patientsTable)
-      .where({
-        email,
-        INE,
-      })
-      .andWhere('deleted', false);
+      .where('deleted', false)
+      .andWhere((outer) => {
+        outer.where('student_id', student.id).orWhere((inner) => {
+          inner
+            .where('INE', student.ine)
+            .andWhere('dateOfBirth', student.dateOfBirth);
+        });
+      });
   } catch (err) {
     console.error('Erreur récupération patients étudiant', err);
     throw new Error('Erreur récupération patients étudiant');
   }
 };
 
+const findUnlinkedMatches = async (
+  ine: string,
+  lastName: string,
+  firstNames: string,
+): Promise<Patient[]> => db(patientsTable)
+  .whereRaw('upper("INE") = upper(?)', [ine])
+  .whereNull('student_id')
+  .andWhereRaw('upper(unaccent("lastName")) = upper(unaccent(?))', [lastName])
+  .andWhereRaw('upper(unaccent("firstNames")) = upper(unaccent(?))', [firstNames]);
+
+const linkToStudent = async (
+  patientId: string,
+  studentId: string,
+): Promise<number> => db(patientsTable).where({ id: patientId }).update({
+  student_id: studentId,
+  firstNames: null,
+  lastName: null,
+  INE: null,
+  institutionName: null,
+  doctorName: null,
+  doctorAddress: null,
+  hasPrescription: null,
+  gender: null,
+  email: null,
+  updatedAt: new Date(),
+  dateOfBirth: null,
+});
+
 export default {
   getById,
   getAll,
   insert,
-  update,
-  updateIsINESValidOnly,
   delete: deleteOne,
-  updateCertificateChecked,
-  getByStudentEmailAndIne,
+  isAlreadyAPatient,
+  getByStudent,
+  findUnlinkedMatches,
+  linkToStudent,
 };

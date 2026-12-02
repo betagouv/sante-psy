@@ -47,6 +47,9 @@ import StudentNewsletterUnregister from './components/StudentNewsletterUnregiste
 import StudentEligibility from './components/Eligibility/EligibilityFunnel';
 import StudentRouter from './StudentRouter';
 import StudentQuestionnaire from 'components/Students/StudentSignIn/StudentQuestionnaire';
+import UpdatePersonalData from 'components/Students/UpdatePersonalData/UpdatePersonalData';
+import UpdateCertificate from 'components/Students/UpdateCertificate/UpdateCertificate';
+import { useIsDark } from '@codegouvfr/react-dsfr/useIsDark';
 
 const PsychologistRouter = React.lazy(() => import('./PsychologistRouter'));
 
@@ -69,8 +72,14 @@ function App() {
     loading,
   );
 
+  const { setIsDark } = useIsDark();
+
   useEffect(() => {
-    agent.Config.get().then(response => setConfig(response.data));
+    setIsDark(false);
+  }, [setIsDark]);
+
+  useEffect(() => {
+    agent.Config.get().then((response) => setConfig(response.data));
 
     const isLoginWithToken = location.pathname.startsWith('/login/');
 
@@ -183,6 +192,16 @@ function App() {
                 exact
                 path="/inscription/questionnaire"
                 element={<StudentQuestionnaire />}
+              />
+              <Route
+                exact
+                path="/update-personal-data"
+                element={<UpdatePersonalData />}
+              />
+              <Route
+                exact
+                path="/update-certificate"
+                element={<UpdateCertificate />}
               />
               <Route
                 exact

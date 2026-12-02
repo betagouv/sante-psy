@@ -1,18 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
-import DatePicker from 'react-datepicker';
-import { Alert, Button, SearchableSelect, Select } from '@dataesr/react-dsfr';
-
-import DateInput from 'components/Date/DateInput';
+import { Checkbox } from '@codegouvfr/react-dsfr/Checkbox';
+import { Alert } from '@codegouvfr/react-dsfr/Alert';
+import { Button } from '@codegouvfr/react-dsfr/Button';
 
 import agent from 'services/agent';
-import {
-  convertLocalToUTCDate,
-  formatDDMMYYYY,
-  getFirstDayOfLastMonth,
-  parseDateForm,
-} from 'services/date';
+import { parseDateForm } from 'services/date';
 
 import { useStore } from 'stores/';
 import { observer } from 'mobx-react';
@@ -20,23 +14,44 @@ import { observer } from 'mobx-react';
 import 'react-datepicker/dist/react-datepicker.css';
 import PatientAppointments from '../Patients/PatientAppointments';
 import styles from './newAppointment.cssmodule.scss';
+import { getUnivYear } from 'services/univYears';
+import NewAppointmentDatePicker from './NewAppointmentDatePicker';
+import NewAppointmentPatientsList from './NewAppointmentPatientsList';
+import NewAppointmentSeeCertificate from './NewAppointmentSeeCertificate';
+import {
+  StatusIncompleteProfile,
+  StatusNoStudentAccount,
+  StatusNotEligible,
+  StatusPendingEligibility,
+} from '../Patients/PatientStatus';
 
 export const MAX_APPOINTMENT = 12;
 
 const NewAppointment = () => {
-  const navigate = useNavigate();
-  const { search } = useLocation();
+  const { search, state } = useLocation();
   // TODO understand why we use this url param
   const queryDate = new URLSearchParams(search).get('date');
   const [date, setDate] = useState();
   const params = useParams();
-  const [patientId, setPatientId] = useState(params.patientId);
+  const [patientId, setPatientId] = useState(
+    state?.patientId || params.patientId,
+  );
   const [patients, setPatients] = useState([]);
   const [appointmentsRefreshKey, setAppointmentsRefreshKey] = useState(0);
+  const [hasChangedInput, setHasChangedInput] = useState(true);
+  const [checkCertifIdentity, setCheckCertifIdentity] = useState(false);
+  const [checkCertifValidity, setCheckCertifValidity] = useState(false);
+  const [serverError, setServerError] = useState(false);
+  const [eligibilityInfo, setEligibilityInfo] = useState(null);
 
   const {
     commonStore: { setNotification },
   } = useStore();
+
+  useEffect(() => {
+    setHasChangedInput(true);
+    setServerError(false);
+  }, [date, patientId]);
 
   useEffect(() => {
     if (queryDate) {
@@ -49,14 +64,63 @@ const NewAppointment = () => {
     agent.Patient.get().then(setPatients);
   }, []);
 
+  useEffect(() => {
+    setCheckCertifIdentity(false);
+    setCheckCertifValidity(false);
+    setDate(undefined);
+  }, [patientId]);
+
+  const selectedUnivYear = useMemo(
+    () => (date ? getUnivYear(date, '-') : ''),
+    [date],
+  );
   const patient = useMemo(
     () => patients?.find((p) => p.id === patientId),
     [patients, patientId],
   );
-  const INEhasBeenValidated = patient?.isINESvalid;
-  const tooMuchAppointments = useMemo(
-    () => patient && patient.countedAppointments >= MAX_APPOINTMENT,
+  const tooManyAppointments = useMemo(
+    () => patient && Number(patient.countedAppointments) >= MAX_APPOINTMENT,
     [patient],
+  );
+
+  const isFirstAppointmentEver = useMemo(
+    () => eligibilityInfo && !eligibilityInfo.hadAnAppointmentWithPsy,
+    [eligibilityInfo],
+  );
+  const isFirstAppointmentOfTheYear = useMemo(
+    () => eligibilityInfo && !eligibilityInfo.hadAnAppointmentThisYear,
+    [eligibilityInfo],
+  );
+
+  useEffect(() => {
+    if (!patient?.student || !selectedUnivYear) {
+      setEligibilityInfo(null);
+      return;
+    }
+    agent.Psychologist.checkStudentEligibility(
+      selectedUnivYear,
+      patient.student.id,
+    )
+      .then((res) => {
+        setEligibilityInfo(res);
+      })
+      .catch(() => {
+        setServerError(true);
+        setEligibilityInfo(null);
+      });
+  }, [patient, selectedUnivYear]);
+
+  const patientHasNoAccount = useMemo(
+    () => patient && !patient.student,
+    [patient],
+  );
+
+  const requiresCertificateCheck =
+    isFirstAppointmentEver || isFirstAppointmentOfTheYear;
+  const canConfirmPatient = useMemo(
+    () =>
+      !requiresCertificateCheck || (checkCertifIdentity && checkCertifValidity),
+    [checkCertifIdentity, checkCertifValidity, requiresCertificateCheck],
   );
 
   const onUpdatePatientAppointments = () => {
@@ -64,27 +128,43 @@ const NewAppointment = () => {
     setAppointmentsRefreshKey((prev) => prev + 1);
   };
 
-  const hasAllCompulsoryInfo = useMemo(
-    () =>
-      patient &&
-      patient.INE &&
-      patient.dateOfBirth &&
-      patient.gender &&
-      INEhasBeenValidated &&
-      patient.email,
-    [patient],
-  );
+  const canCreateAppointment = useMemo(() => {
+    if (
+      !canConfirmPatient ||
+      !date ||
+      tooManyAppointments ||
+      !hasChangedInput
+    ) {
+      return false;
+    }
+
+    // at this point, we can create appointment only if patient has a student account
+    // except special case 2025-2026
+    if (selectedUnivYear === '2025-2026') {
+      return true;
+    }
+    return !patientHasNoAccount;
+  }, [
+    date,
+    tooManyAppointments,
+    hasChangedInput,
+    canConfirmPatient,
+    patientHasNoAccount,
+    selectedUnivYear,
+  ]);
+
   const createNewAppointment = (e) => {
     e.preventDefault();
+    setHasChangedInput(false);
     setNotification({});
     agent.Appointment.add(patientId, date).then((response) => {
       setNotification(response);
       onUpdatePatientAppointments();
+      setCheckCertifIdentity(false);
+      setCheckCertifValidity(false);
+      setDate(undefined);
     });
   };
-
-  const beginningDate = getFirstDayOfLastMonth();
-  const maxDate = new Date();
 
   const patientsMap = patients.map((p) => ({
     value: p.id,
@@ -100,167 +180,181 @@ const NewAppointment = () => {
     },
   ];
   const allOptions = defaultString.concat(patientsMap);
+  const renderButtons = () => (
+    <div className={styles.submitCancelButtonsWrapper}>
+      <Button
+        id="new-appointment-submit"
+        data-test-id="new-appointment-submit"
+        nativeButtonProps={{ type: 'submit' }}
+        iconId="fr-icon-add-line"
+        className="fr-mt-4w"
+        disabled={!canCreateAppointment}
+      >
+        Créer la séance
+      </Button>
+      <Button
+        priority="secondary"
+        className="fr-mt-4w"
+        linkProps={{
+          to: '/psychologue/mes-seances',
+        }}
+      >
+        Annuler
+      </Button>
+    </div>
+  );
+
+  const renderWarningOrForm = () => {
+    if (!patientId || serverError) {
+      return null;
+    }
+
+    // TODO: put back after 01 October 2026 plz
+    // if (patientHasNoAccount) {
+    //   return (
+    //     <Alert
+    //       className="fr-mt-2w"
+    //       type="warning"
+    //       description={<>Cet étudiant n'a pas créé son compte.</>}
+    //     />
+    //   );
+    // }
+
+    if (tooManyAppointments) {
+      return (
+        <Alert
+          className="fr-mt-2w"
+          severity="warning"
+          title=""
+          description={
+            <>
+              Cet étudiant a atteint le nombre maximum de séances prises en
+              charge pour l&apos;année scolaire en cours. Il n&apos;est pas
+              possible d&apos;en déclarer de nouvelles avant la prochaine
+              rentrée. Si vous constatez une erreur dans le décompte, veuillez{' '}
+              <HashLink to="/contact/formulaire">contacter le support</HashLink>
+              .
+            </>
+          }
+        />
+      );
+    }
+
+    const toRender = [];
+
+    toRender.push(
+      <NewAppointmentDatePicker
+        key="date-picker"
+        date={date}
+        setDate={setDate}
+      />,
+    );
+
+    const eligibility = eligibilityInfo ? eligibilityInfo.eligibility : null;
+
+    if (eligibility?.status === 'NOT_ELIGIBLE') {
+      toRender.push(<StatusNotEligible />);
+      return toRender;
+    }
+
+    if (eligibility?.status === 'PENDING') {
+      toRender.push(<StatusPendingEligibility />);
+      return toRender;
+    }
+
+    if (eligibility && !eligibility.isProfileComplete) {
+      toRender.push(<StatusIncompleteProfile />);
+      return toRender;
+    }
+
+    if (
+      patientHasNoAccount &&
+      selectedUnivYear &&
+      selectedUnivYear !== '2025-2026'
+    ) {
+      toRender.push(<StatusNoStudentAccount />);
+      return toRender;
+    }
+
+    if (requiresCertificateCheck) {
+      toRender.push(
+        <Alert
+          key="certif-check-alert"
+          className="fr-my-3w"
+          severity="info"
+          title=""
+          description={
+            isFirstAppointmentEver
+              ? '1ère séance avec cet étudiant - veuillez vérifier le justificatif de scolarité avant de confirmer'
+              : '1ère séance avec cet étudiant pour la nouvelle année universitaire - veuillez vérifier le justificatif de scolarité avant de confirmer'
+          }
+        />,
+      );
+      toRender.push(
+        <Checkbox
+          key="certif-checkboxes"
+          options={[
+            {
+              label:
+                "J'ai comparé l'identité de l'étudiant avec le justificatif de scolarité",
+              nativeInputProps: {
+                checked: checkCertifIdentity,
+                onChange: (e) => setCheckCertifIdentity(e.target.checked),
+              },
+            },
+            {
+              label:
+                "J'ai vérifié que le justificatif de scolarité présenté est valable sur l'année universitaire en cours",
+              nativeInputProps: {
+                checked: checkCertifValidity,
+                onChange: (e) => setCheckCertifValidity(e.target.checked),
+              },
+            },
+          ]}
+        />,
+      );
+    }
+
+    toRender.push(
+      <React.Fragment key="buttons">{renderButtons()}</React.Fragment>,
+    );
+
+    return toRender;
+  };
 
   return (
-    <>
-      <Alert
-        type="warning"
-        description="L’étudiant recevra une notification par mail pour toute séance ajoutée."
-      />
-      <div className={styles.newAppointmentWrapper}>
-        <form onSubmit={createNewAppointment} className="fr-my-2w">
-          <div id="patients-list" className="fr-mb-2w">
-            {patients.length > 0 ? (
-              <SearchableSelect
-                className="midlength-select"
-                data-test-id="new-appointment-etudiant-input"
-                id="etudiants"
-                name="patientId"
-                label="Etudiant"
-                selected={patientId}
-                hint={
-                  <>
-                    Votre étudiant n&lsquo;est pas dans la liste ?{' '}
-                    <HashLink
-                      to={`/psychologue/nouvel-etudiant?addAppointment=true&appointmentDate=${formatDDMMYYYY(date)}`}
-                      id="new-patient"
-                    >
-                      Ajoutez un nouvel étudiant
-                    </HashLink>
-                  </>
-                }
-                onChange={(e) => {
-                  setPatientId(e);
-                  setNotification({});
-                }}
-                required
-                options={allOptions}
-              />
-            ) : (
-              <Select
-                className="midlength-select"
-                label="Etudiant"
-                disabled
-                required
-                options={[]}
-                hint={
-                  <>
-                    Vous n&lsquo;avez aucun étudiant dans votre liste !{' '}
-                    <HashLink
-                      to={`/psychologue/nouvel-etudiant?addAppointment=true&appointmentDate=${formatDDMMYYYY(date)}`}
-                      id="new-patient"
-                    >
-                      Ajoutez un nouvel étudiant
-                    </HashLink>
-                  </>
-                }
-              />
-            )}
-          </div>
-          {hasAllCompulsoryInfo && !tooMuchAppointments && (
-            <DatePicker
-              id="new-appointment-date-input"
-              className="date-picker"
-              selected={date}
-              minDate={beginningDate}
-              maxDate={maxDate}
-              dateFormat="dd/MM/yyyy"
-              showPopperArrow={false}
-              customInput={
-                <DateInput
-                  label="Date de la séance"
-                  hint={
-                    <>
-                      Les séances doivent être déclarées au plus tard le dernier
-                      jour du mois suivant leur réalisation. Pour toute aide,{' '}
-                      <HashLink to="/contact/formulaire">
-                        contactez le support.
-                      </HashLink>
-                    </>
-                  }
-                  dataTestId="new-appointment-date-input"
-                />
-              }
-              onChange={(newDate) => setDate(convertLocalToUTCDate(newDate))}
-              required
-            />
-          )}
-          {patientId && !hasAllCompulsoryInfo && (
-            <>
-              <Alert
-                className="fr-mt-2w"
-                type="warning"
-                data-test-id="alert-missing-data"
-                title="Problème avec le dossier étudiant"
-                description={
-                  <>
-                    Le dossier de l&apos;étudiant doit être complet pour ajouter
-                    des séances : email, INE valide, date de naissance, genre...
-                    <br />
-                  </>
-                }
-              />
-              <br />
-              <Button
-                onClick={() =>
-                  navigate(
-                    `/psychologue/modifier-etudiant/${patientId}?addAppointment=true`,
-                  )
-                }
-              >
-                Compléter le dossier étudiant
-              </Button>
-            </>
-          )}
-          {tooMuchAppointments && (
-            <Alert
-              className="fr-mt-2w"
-              type="warning"
-              description={
-                <>
-                  Cet étudiant a atteint le nombre maximum de séances prises en
-                  charge pour l&apos;année scolaire en cours. Il n&apos;est pas
-                  possible d&apos;en déclarer de nouvelles avant la prochaine
-                  rentrée. Si vous constatez une erreur dans le décompte,
-                  veuillez{' '}
-                  <HashLink to="/contact/formulaire">
-                    contacter le support
-                  </HashLink>
-                  .
-                </>
-              }
-            />
-          )}
-          <div className={styles.submitCancelButtonsWrapper}>
-            <Button
-              id="new-appointment-submit"
-              data-test-id="new-appointment-submit"
-              submit
-              icon="ri-add-line"
-              className="fr-mt-4w"
-              disabled={tooMuchAppointments || !hasAllCompulsoryInfo}
-            >
-              Créer la séance
-            </Button>
-            <Button
-              secondary
-              className="fr-mt-4w"
-              onClick={() => navigate('/psychologue/mes-seances')}
-            >
-              Annuler
-            </Button>
-          </div>
-        </form>
-        {patientId && (
+    <div className={styles.newAppointmentWrapper}>
+      <form onSubmit={createNewAppointment} className="fr-my-2w">
+        <NewAppointmentPatientsList
+          patientId={patientId}
+          setPatientId={setPatientId}
+          date={date}
+          isEmpty={patients.length === 0}
+          allOptions={allOptions}
+          setNotification={setNotification}
+        />
+        {renderWarningOrForm()}
+      </form>
+      {patient?.student &&
+      eligibilityInfo?.eligibility &&
+      eligibilityInfo?.eligibility.canPsyDeclareAppointment &&
+      requiresCertificateCheck &&
+      selectedUnivYear ? (
+        <NewAppointmentSeeCertificate
+          studentId={patient.student.id}
+          univYear={selectedUnivYear}
+        />
+      ) : (
+        patientId && (
           <PatientAppointments
             showCreateButton={false}
             patientId={patientId}
             onUpdatePatientAppointments={onUpdatePatientAppointments}
             refreshKey={appointmentsRefreshKey}
           />
-        )}
-      </div>
-    </>
+        )
+      )}
+    </div>
   );
 };
 

@@ -8,9 +8,19 @@ Accompagnement psychologique pour les étudiants
 
 ### Prérequis
 
-* node >= 18
-* pnpm
-* docker compose (docker-compose avec tiret selon votre version)
+- node >= 24
+- pnpm
+- docker compose (docker-compose avec tiret selon votre version)
+- licence minio
+
+## MinIO AIStor license
+
+The `cch-minio` container needs a valid AIStor license to start.
+1. Get your license file from [min.io/pricing](https://min.io/pricing).
+2. Save it as `minio.license` at the root of the project (same level as `docker-compose.yaml`).
+3. Start (or restart) the stack: `docker-compose up cch-minio`.
+
+`minio.license` is gitignored, do not commit it.
 
 ### Installation avec docker-compose
 
@@ -18,6 +28,7 @@ Accompagnement psychologique pour les étudiants
 git clone https://github.com/betagouv/sante-psy
 cp .env.sample .env # remplacer les valeurs nécessaires
 pnpm install --frozen-lockfile
+créer manuellement un dossier dans frontend/assets/dsfr
 docker compose up # docker-compose avec tiret selon votre version
 ```
 
@@ -25,8 +36,8 @@ Vous pouvez accéder au site sur <http://localhost:3000>.
 
 Vous pouvez vous connecter à l'espace psy avec les emails
 
-* login@beta.gouv.fr (compte avec des données) ou
-* empty@beta.gouv.fr (compte sans données)
+- login@beta.gouv.fr (compte avec des données) ou
+- empty@beta.gouv.fr (compte sans données)
 
 Vous pouvez accéder voir les emails envoyés sur <http://localhost:1080>.
 
@@ -62,6 +73,12 @@ pnpm run seed
 
 Penser à décommenter les variables d'environnement `SECRET` et `SECRET_LOGS` dans le fichier `.env` avant de lancer les tests localement.
 
+Lancer un fichier de test en local
+
+```
+TEST_ENVIRONMENT=true pnpm ts-mocha --exit test/db/appointments.spec.ts
+```
+
 #### Front
 
 Une fois l'appli lancée normalement, on utilise cypress.
@@ -72,11 +89,13 @@ docker-compose up # docker-compose avec ou sans tiret selon votre version
 cd frontend
 pnpm run cy:run
 ```
+
 ou
 
 ```bash
 pnpm run cy:open
 ```
+
 pour visualiser et simuler les tests sur un navigateur
 
 #### Back
@@ -93,7 +112,7 @@ pnpm test
 Pour lancer uniquement un test
 
 ```bash
-pnpm run test:backend --grep "should create appointments"
+npx ts-mocha --config .mocharc.local.yml test/path/to/your.spec.ts
 ```
 
 #### Code coverage
@@ -104,7 +123,7 @@ pnpm run coverage
 
 Ensuite, visiter avec votre navigateur pour visualiser le dossier `./coverage` :
 
-* $REPO_PATH/sante-psy/coverage/index.html
+- $REPO_PATH/sante-psy/coverage/index.html
 
 ### Serveur SMTP Maildev
 
@@ -114,7 +133,7 @@ Une fois installé et lancé, il suffit de mettre la variable d'environnement MA
 
 Tous les emails envoyés par le code seront visibles depuis l'interface web de Maildev :
 
-* <http://localhost:1080/>
+- <http://localhost:1080/>
 
 ## Déploiement en production
 
@@ -189,16 +208,6 @@ ts-node scripts/matchPsyToUniversities.ts [--dry-run]
 ts-node scripts/matchSpecialPsyToUniversities.ts [--dry-run]
 ```
 
-### Anonymisation des données sensibles
-
-Ce script est utilisé sur l'environnement de staging afin de remplacer les données sensibles et visibles par de fausses informations après la récupération de données réelles (cf #les-donnees).
-
-Il ne peut pas être exécuté en production.
-
-```bash
-ts-node scripts/anonymizeDb.ts
-```
-
 ### Clean des noms d'institutions
 
 Cette tache s'effectue en 3 étapes.
@@ -241,11 +250,65 @@ Cependant, certaines données dans DS vont être modifiées au fil du temps, et 
 
 API de démarches simplifiées :
 
-* Documentation : <https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/graphql>
-* Schema: <https://demarches-simplifiees-graphql.netlify.app/query.doc.html>
+- Documentation : <https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/graphql>
+- Schema: <https://demarches-simplifiees-graphql.netlify.app/query.doc.html>
 
 Pour mettre à jour toutes les données venant de DS vers PG, un cron est lancé à intervalle régulier (voir la page containers de Scalingo) :
 
 ```bash
 node ./cron_jobs/cron.js
+```
+
+## Scripts
+
+Pour lancer un script en local qui utilise le .env
+
+```bash
+node -r dotenv/config -r ts-node/register scripts/toto.ts
+```
+
+Pour lancer un script dans le container docker (utile si le script envoie un email par exemple et que l'on souhaite tester)
+
+```bash
+docker exec sante-psy-web-1 node -r dotenv/config -r ts-node/register scripts/toto.ts
+```
+
+### Rendre des étudiants éligibles pour une année scolaire
+
+```bash
+ts-node scripts/makeStudentsEligible.ts 2025-2026 xxx1,xxx2
+```
+
+### Rendre des étudiants non éligibles pour une année scolaire
+
+```bash
+ts-node scripts/makeStudentsNotEligible.ts 2025-2026 xxx1,xxx2
+```
+
+### Télécharger les certificats d'une liste d'étudiants
+
+Les documents seront téléchargés dans ./downloaded-certificates
+
+```bash
+ts-node scripts/downloadCertificates.ts 2025-2026 xxx1,xxx2
+```
+
+### Run une commande sur scalingo
+
+```bash
+scalingo --region osc-fr1 --app sante-psy-etudiant-staging bash
+
+ts-node --transpile-only scripts/makeStudentsEligible.ts 2025-2026 xxx
+```
+
+### SUPPORT - Déclaration de séances
+
+```bash
+node -r dotenv/config -r ts-node/register scripts/declareAppointments.ts
+```
+
+### SUPPORT - Modification d'étudiants
+
+```bash
+node -r dotenv/config -r ts-node/register scripts/updateStudents.ts
 ```

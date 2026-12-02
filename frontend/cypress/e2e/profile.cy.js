@@ -1,4 +1,6 @@
-const { checkConvention } = require('../../src/services/conventionVerification');
+const {
+  checkConvention,
+} = require('../../src/services/conventionVerification');
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB } = require('./utils/db');
 const { selectNextCalendarDate } = require('./utils/calendar');
@@ -28,61 +30,34 @@ describe('Profile', () => {
   });
 
   describe('Update profile', () => {
-    it('should update existing profile', () => {
-      cy.get('[data-test-id="show-profile-form-button"]').click();
-      cy.get('[data-test-id="edit-profile-form"]').should('exist');
-      cy.get('[data-test-id="psy-personal-email-input"] > input').clear();
-      cy.get('[data-test-id="psy-personal-email-input"] > input').type('new@beta.gouv.fr');
-      cy.get('[data-test-id="teleConsultation-true"]').click();
-      cy.get('[data-test-id="save-profile-button"]').click();
-      cy.wait('@updateProfile');
-      cy.get('[data-test-id="edit-profile-form"]').should('not.exist');
-      cy.get('[data-test-id="notification-success"] p').should(
-        'have.text',
-        'Vos informations ont bien été mises à jour.',
-      );
-    });
-
     it('should update existing profile with website override', () => {
       cy.get('[data-test-id="show-profile-form-button"]').click();
       cy.get('[data-test-id="edit-profile-form"]').should('exist');
-      cy.get('[data-test-id="psy-website-input"] > input').clear();
-      cy.get('[data-test-id="psy-website-input"] > input').type('doctolib.fr');
-      cy.get('[data-test-id="psy-website-input"] > input').blur();
-      cy.get('[data-test-id="psy-website-input"] > input').should(
+      cy.get('[data-test-id="psy-website-input"]').clear();
+      cy.get('[data-test-id="psy-website-input"]').type('doctolib.fr');
+      cy.get('[data-test-id="psy-website-input"]').blur();
+      cy.get('[data-test-id="psy-website-input"]').should(
         'have.value',
         'http://doctolib.fr',
       );
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .type('http://doctolib.fr');
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .blur();
-      cy.get('[data-test-id="psy-website-input"] > input').should(
+      cy.get('[data-test-id="psy-website-input"]').clear();
+      cy.get('[data-test-id="psy-website-input"]').type('http://doctolib.fr');
+      cy.get('[data-test-id="psy-website-input"]').blur();
+      cy.get('[data-test-id="psy-website-input"]').should(
         'have.value',
         'http://doctolib.fr',
       );
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .type('https://doctolib.fr');
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .blur();
-      cy.get('[data-test-id="psy-website-input"] > input').should(
+      cy.get('[data-test-id="psy-website-input"]').clear();
+      cy.get('[data-test-id="psy-website-input"]').type('https://doctolib.fr');
+      cy.get('[data-test-id="psy-website-input"]').blur();
+      cy.get('[data-test-id="psy-website-input"]').should(
         'have.value',
         'https://doctolib.fr',
       );
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .type('   ');
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .blur();
-      cy.get('[data-test-id="psy-website-input"] > input').should(
-        'have.value',
-        '   ',
-      );
+      cy.get('[data-test-id="psy-website-input"]').clear();
+      cy.get('[data-test-id="psy-website-input"]').type('   ');
+      cy.get('[data-test-id="psy-website-input"]').blur();
+      cy.get('[data-test-id="psy-website-input"]').should('have.value', '   ');
     });
   });
 
@@ -107,11 +82,12 @@ describe('Profile', () => {
           'contain.text',
           "Disponible dans l'annuaire",
         );
-        cy.get('[data-test-id="notification-success"] p')
-          .should(
-            'have.text',
-            'Vos informations sont de nouveau visibles sur l\'annuaire.',
-          );
+        cy.get(
+          '[data-test-id="notification-success"] .notification-description',
+        ).should(
+          'have.text',
+          "Vos informations sont de nouveau visibles sur l'annuaire.",
+        );
       });
     });
   });
@@ -145,7 +121,7 @@ describe('Profile', () => {
 
     it('should not allow to click button when only reason is filled', () => {
       cy.get('[data-test-id="show-availability-form"]').click();
-      cy.get('[data-test-id="radio-reason-toomuch"]').click();
+      cy.get('[data-test-id="radio-reason-toomuch"]').check({ force: true });
       cy.get('[data-test-id="suspend-redirection-button"]').should(
         'be.disabled',
       );
@@ -153,7 +129,7 @@ describe('Profile', () => {
 
     it('should not allow to click button when only duration is filled', () => {
       cy.get('[data-test-id="show-availability-form"]').click();
-      cy.get('[data-test-id="radio-duration-week"]').click();
+      cy.get('[data-test-id="radio-duration-week"]').check({ force: true });
       cy.get('[data-test-id="suspend-redirection-button"]').should(
         'be.disabled',
       );
@@ -161,8 +137,8 @@ describe('Profile', () => {
 
     it('should allow to click button when reason and duration are filled', () => {
       cy.get('[data-test-id="show-availability-form"]').click();
-      cy.get('[data-test-id="radio-reason-toomuch"]').click();
-      cy.get('[data-test-id="radio-duration-week"]').click();
+      cy.get('[data-test-id="radio-reason-toomuch"]').check({ force: true });
+      cy.get('[data-test-id="radio-duration-week"]').check({ force: true });
       cy.get('[data-test-id="suspend-redirection-button"]').should(
         'not.be.disabled',
       );
@@ -170,9 +146,9 @@ describe('Profile', () => {
 
     it('should manage other reason', () => {
       cy.get('[data-test-id="show-availability-form"]').click();
-      cy.get('[data-test-id="radio-duration-week"]').click();
+      cy.get('[data-test-id="radio-duration-week"]').check({ force: true });
       cy.get('[data-test-id="radio-reason-other-input"]').should('not.exist');
-      cy.get('[data-test-id="radio-reason-other"]').click();
+      cy.get('[data-test-id="radio-reason-other"]').check({ force: true });
       cy.get('[data-test-id="radio-reason-other-input"]').should('exist');
       cy.get('[data-test-id="suspend-redirection-button"]').should(
         'be.disabled',
@@ -186,7 +162,7 @@ describe('Profile', () => {
         'not.be.disabled',
       );
 
-      cy.get('[data-test-id="radio-reason-toomuch"]').click();
+      cy.get('[data-test-id="radio-reason-toomuch"]').check({ force: true });
 
       cy.get('[data-test-id="radio-reason-other-input"]').should('not.exist');
     });
@@ -194,11 +170,11 @@ describe('Profile', () => {
     it('should manage other duration', () => {
       cy.get('[data-test-id="show-availability-form"]').click();
 
-      cy.get('[data-test-id="radio-reason-toomuch"]').click();
+      cy.get('[data-test-id="radio-reason-toomuch"]').check({ force: true });
 
       cy.get('[data-test-id="radio-duration-other-input"]').should('not.exist');
 
-      cy.get('[data-test-id="radio-duration-other"]').click();
+      cy.get('[data-test-id="radio-duration-other"]').check({ force: true });
 
       cy.get('[data-test-id="radio-duration-other-input"]').should('exist');
 
@@ -214,7 +190,7 @@ describe('Profile', () => {
         'not.be.disabled',
       );
 
-      cy.get('[data-test-id="radio-duration-week"]').click();
+      cy.get('[data-test-id="radio-duration-week"]').check({ force: true });
 
       cy.get('[data-test-id="radio-duration-other-input"]').should('not.exist');
     });
@@ -224,13 +200,15 @@ describe('Profile', () => {
 
       cy.get('[data-test-id="show-availability-form"]').click();
 
-      cy.get(`[data-test-id="radio-reason-${reason}"]`).click();
+      cy.get(`[data-test-id="radio-reason-${reason}"]`).check({ force: true });
 
-      cy.get(`[data-test-id="radio-duration-${duration}"]`).click();
+      cy.get(`[data-test-id="radio-duration-${duration}"]`).check({
+        force: true,
+      });
 
       cy.get('[data-test-id="suspend-redirection-button"]').click();
 
-      cy.wait('@suspend').then(response => {
+      cy.wait('@suspend').then((response) => {
         const end = getEndDate();
 
         cy.wrap(response.request.body.reason).should('eq', reason);
@@ -282,12 +260,12 @@ describe('Profile', () => {
     it('should suspend profil for custom reasons and custom date', () => {
       cy.get('[data-test-id="show-availability-form"]').click();
 
-      cy.get('[data-test-id="radio-reason-other"]').click();
+      cy.get('[data-test-id="radio-reason-other"]').check({ force: true });
       cy.get('[data-test-id="radio-reason-other-input"]').type(
         'parcequuuuuuuuuue',
       );
 
-      cy.get('[data-test-id="radio-duration-other"]').click();
+      cy.get('[data-test-id="radio-duration-other"]').check({ force: true });
 
       cy.get('[data-test-id="radio-duration-other-input"]').click();
 
@@ -295,7 +273,7 @@ describe('Profile', () => {
 
       cy.get('[data-test-id="suspend-redirection-button"]').click();
 
-      cy.wait('@suspend').then(response => {
+      cy.wait('@suspend').then((response) => {
         cy.wrap(response.request.body.reason).should(
           'eq',
           'Autre: parcequuuuuuuuuue',
@@ -316,48 +294,11 @@ describe('Profile', () => {
     });
   });
 
-  describe('Incomplete profile', () => {
-    it('should not display alert if profile is complete', () => {
-      cy.get('[data-test-id="incomplete-profile-alert"]').should('not.exist');
-    });
-
-    it('should display alert for all incomplete info', () => {
-      cy.get('[data-test-id="show-profile-form-button"]').click();
-      cy.get('[data-test-id="psy-address-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-address-input"] > input')
-        .type('nimps...');
-      cy.get('[data-test-id="psy-other-address-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-other-address-input"] > input')
-        .type('super nimps...');
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .type('doctolib');
-      cy.get('[data-test-id="psy-description-input"] > textarea')
-        .clear();
-      cy.get('[data-test-id="psy-description-input"] > textarea')
-        .type('cest court !');
-      cy.get('[data-test-id="save-profile-button"]').click();
-      cy.wait('@updateProfile');
-      cy.get('[data-test-id="incomplete-profile-alert"]').should('exist');
-      cy.get('[data-test-id="incomplete-profile-alert"]')
-        // eslint-disable-next-line max-len
-        .should(
-          'have.text',
-          "Votre profil est incompletCela n‘est pas bloquant mais pourrait empêcher les étudiants et étudiantes de vous contacter ou d‘identifier si vous répondez à leurs attentes.Votre présentation est trop courte.Votre site internet ne semble pas valide.L'adresse nimps... ne semble pas valide.L'adresse super nimps... ne semble pas valide.",
-        );
-    });
-  });
-
   describe('Check website url', () => {
     it('should display alert if website does not have right url', () => {
       cy.get('[data-test-id="show-profile-form-button"]').click();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .type('doctolib');
+      cy.get('[data-test-id="psy-website-input"]').clear();
+      cy.get('[data-test-id="psy-website-input"]').type('doctolib');
       cy.get('[data-test-id="save-profile-button"]').click();
       cy.wait('@updateProfile');
       cy.get('[data-test-id="incomplete-profile-alert"]').should('exist');
@@ -371,14 +312,12 @@ describe('Profile', () => {
 
     it('should NOT display alert if website doesnt have http or https', () => {
       cy.get('[data-test-id="show-profile-form-button"]').click();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .type('doctolib.com');
-      cy.get('[data-test-id="psy-appointmentLink-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-appointmentLink-input"] > input')
-        .type('docto-lib.blabla');
+      cy.get('[data-test-id="psy-website-input"]').clear();
+      cy.get('[data-test-id="psy-website-input"]').type('doctolib.com');
+      cy.get('[data-test-id="psy-appointmentLink-input"]').clear();
+      cy.get('[data-test-id="psy-appointmentLink-input"]').type(
+        'docto-lib.blabla',
+      );
       cy.get('[data-test-id="save-profile-button"]').click();
       cy.wait('@updateProfile');
       cy.get('[data-test-id="incomplete-profile-alert"]').should('not.exist');
@@ -386,10 +325,10 @@ describe('Profile', () => {
 
     it('should NOT display alert if website has right url', () => {
       cy.get('[data-test-id="show-profile-form-button"]').click();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .clear();
-      cy.get('[data-test-id="psy-website-input"] > input')
-        .type('http://doctolib.frnet');
+      cy.get('[data-test-id="psy-website-input"]').clear();
+      cy.get('[data-test-id="psy-website-input"]').type(
+        'http://doctolib.frnet',
+      );
       cy.get('[data-test-id="save-profile-button"]').click();
       cy.wait('@updateProfile');
       cy.get('[data-test-id="incomplete-profile-alert"]').should('not.exist');

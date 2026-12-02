@@ -10,16 +10,17 @@ import {
 import loginInformations from '../services/loginInformations';
 import date from '../utils/date';
 import db from '../db/db';
-import ejs from 'ejs';
 import { psychologistsTable, studentsTable } from '../db/tables';
 import loginController from './loginController';
-import sendStudentMailTemplate from '../services/sendStudentMailTemplate';
 import sendSecondStepMail from '../services/sendSecondStepMail';
 import validation from '../utils/validation';
 import verifyINEWithBirthDate from '../services/verifyStudentINE';
-import send from '../utils/email';
 import signInAttempts from '../services/signInAttempts';
 import config from '../utils/config';
+import s3Service from '../services/s3';
+import { sendWelcomeMail as emailWelcome } from '../services/email/sendWelcomeEmail';
+import { sendPendingEligibilityEmail } from '../services/email/sendPendingEligibilityEmail';
+import linkPatientsToStudent from '../services/linkPatientsToStudent';
 
 type MulterRequest = Request & { file: Express.Multer.File };
 
@@ -64,22 +65,7 @@ const sendStudentSecondStepMail = async (
 };
 
 const sendWelcomeMail = async (email): Promise<void> => {
-  try {
-    const loginUrl = loginInformations.generateLoginUrl();
-    const token = await loginController.getOrCreateToken(email, 'student', 2);
-    await sendStudentMailTemplate(
-      email,
-      loginUrl,
-      token,
-      'studentWelcome',
-      'Bienvenue !',
-    );
-  } catch (err) {
-    console.error(err);
-    throw err instanceof CustomError
-      ? err
-      : new CustomError("Erreur lors de l'envoi du mail de connexion", 500);
-  }
+  emailWelcome(email);
 };
 
 const verifyStudentToken = async (
@@ -123,6 +109,7 @@ const signIn = async (req: Request, res: Response): Promise<void> => {
       studyFieldOther,
       gender,
       livingPostcode,
+      apiInesCheck,
     } = req.body;
     const tokenRow = await dbLoginToken.getByEmail(email);
 
@@ -178,25 +165,33 @@ const signIn = async (req: Request, res: Response): Promise<void> => {
         return;
       }
 
-      const isINEValid = await verifyINEWithBirthDate(ine, rawDateOfBirth);
+      const resCheckIne = await verifyINEWithBirthDate(ine, rawDateOfBirth);
 
-      if (!isINEValid) {
+      if (resCheckIne.status === 'technical_error') {
+        console.warn('Erreur API INES', resCheckIne.error);
+        res.status(502).json({
+          message:
+            'Le service de vérification INE est momentanément indisponible',
+        });
+        return;
+      }
+
+      if (resCheckIne.status === 'not_found') {
         const { shouldSendCertificate } =
           await signInAttempts.checkAndIncrementAttempts(
             tokenRow.token,
             currentAttempts,
           );
 
-        res.status(422).json({
-          shouldSendCertificate,
-        });
+        res.status(422).json({ shouldSendCertificate });
         return;
       }
+
       res.status(200).json({
         message: "L'étudiant peut être créé sans erreur.",
       });
     } else {
-      await dbStudents.create({
+      const student = await dbStudents.create({
         email,
         ine,
         firstNames,
@@ -211,9 +206,39 @@ const signIn = async (req: Request, res: Response): Promise<void> => {
         studyFieldOther,
         gender,
         livingPostcode,
+        apiInesCheck,
+      });
+      s3Service
+        .finalizePendingCertificate(tokenRow.token, student.id)
+        .catch((err) => {
+          console.error(
+            `[finalizePendingCertificate] failed for student ${student.id}`,
+            err,
+          );
+        });
+
+      linkPatientsToStudent(student).catch((err) => {
+        console.error(
+          `[linkPatientToStudent] failed for student ${student.id}`,
+          err,
+        );
       });
 
-      await sendWelcomeMail(email);
+      if (apiInesCheck) {
+        sendWelcomeMail(email).catch((err) => {
+          console.error(
+            `[sendWelcomeMail] failed for student ${student.id}`,
+            err,
+          );
+        });
+      } else {
+        sendPendingEligibilityEmail(email).catch((err) => {
+          console.error(
+            `[sendWelcomeMail] failed for student ${student.id}`,
+            err,
+          );
+        });
+      }
 
       res.status(200).json({
         message: 'Un email vous a été envoyé.',
@@ -246,26 +271,7 @@ const sendCertificate = async (
     throw new CustomError('Token expiré', 401);
   }
 
-  const html = await ejs.renderFile(
-    './views/emails/sendStudentCertificate.ejs',
-    {
-      email,
-      ine,
-    },
-  );
-
-  await send(
-    // TODO : replace mail by env var
-    'support-santepsyetudiant@beta.gouv.fr',
-    'Nouveau certificat de scolarité reçu',
-    html,
-    [
-      {
-        filename: req.file.originalname,
-        content: req.file.buffer,
-      },
-    ],
-  );
+  await s3Service.uploadPendingCertificate(tokenRow.token, req.file);
 
   res.status(200).json({
     message: 'Certificat envoyé.',

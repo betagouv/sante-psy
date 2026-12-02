@@ -3,20 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=18 <19",
-    "pnpm": ">=10"
+    "node": ">=24"
   },
   "dependencies": {
-    "@dataesr/react-dsfr": "^3.10.0",
-    "@gouvfr/dsfr": "^1.13.0",
-    "axios": "^1.16.0",
+    "@codegouvfr/react-dsfr": "^1.36.0",
+    "axios": "^1.21.0",
     "classnames": "^2.3.2",
     "date-fns": "^2.29.3",
     "leaflet": "^1.9.3",
     "mobx": "^6.7.0",
     "mobx-react": "^7.6.0",
     "path": "^0.12.7",
-    "qs": "^6.11.0",
+    "qs": "^6.16.1",
     "react": "^18.2.0",
     "react-datepicker": "^8.1.0",
     "react-dom": "18.2.0",
@@ -25,7 +23,8 @@
     "react-refresh": "^0.14.0",
     "react-router-dom": "^6.7.0",
     "react-router-hash-link": "^2.4.3",
-    "sanitize-html": "^2.12.1",
+    "react-select": "^5.10.2",
+    "sanitize-html": "^2.18.1",
     "uuid": "^14.0.0",
     "wait-on": "^7.2.0"
   },
@@ -49,7 +48,7 @@
     "concurrently": "^7.6.0",
     "copy-webpack-plugin": "^11.0.0",
     "css-loader": "^6.7.3",
-    "cypress": "^13.6.6",
+    "cypress": "^15.21.2",
     "eslint": "^8.32.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-prettier": "^8.6.0",
@@ -92,6 +91,7 @@
     "webpack-dev-server": "^5.2.2"
   },
   "scripts": {
+    "postinstall": "rm -rf assets/dsfr && mkdir -p assets && cp -r node_modules/@codegouvfr/react-dsfr/dsfr assets/dsfr",
     "build": "node scripts/build.js --env.PROD",
     "build:analyze": "node scripts/build.js --env.PRODANALYSER",
     "start": "webpack serve --config config/webpack.dev.hot.js --open \"Google Chrome\"",

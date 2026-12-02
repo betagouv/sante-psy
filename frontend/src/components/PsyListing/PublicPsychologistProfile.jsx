@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { Alert, Badge, Button } from '@dataesr/react-dsfr';
+import { Alert } from '@codegouvfr/react-dsfr/Alert';
+import { Badge } from '@codegouvfr/react-dsfr/Badge';
+import { Button } from '@codegouvfr/react-dsfr/Button';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 
 import Page from 'components/Page/Page';
@@ -15,7 +17,7 @@ import { useStore } from 'stores/index';
 import { ButtonLogin } from 'components/Login/Login';
 import styles from './publicPsychologistProfile.cssmodule.scss';
 
-const getZoomLevel = psychologist => {
+const getZoomLevel = (psychologist) => {
   if (!psychologist.otherLongitude || !psychologist.otherLatitude) {
     return 13;
   }
@@ -45,14 +47,21 @@ const getZoomLevel = psychologist => {
 
 const ContactSection = ({ psychologist }) => {
   const {
-    userStore: { user },
+    userStore: { user, role },
   } = useStore();
   const isUserConnected = !!user;
+  const isIneligibleStudent = user && role === 'student' && !user?.isEligible;
   const navigate = useNavigate();
   return (
     <>
       <h3>Contacter le psychologue</h3>
-      {isUserConnected ? (
+      {isIneligibleStudent ? (
+        <Alert
+          severity="warning"
+          title="Tu n'es pas encore éligible."
+          description=""
+        />
+      ) : isUserConnected ? (
         <>
           <div className={styles.optionalSeparator} />
           {psychologist.phone && (
@@ -62,14 +71,19 @@ const ContactSection = ({ psychologist }) => {
                 <div data-test-id="psy-info">{psychologist.phone}</div>
               </div>
               <Button
-                secondary
+                priority="secondary"
                 onClick={() => {
                   if (__MATOMO__) {
-                    _paq.push(['trackEvent', 'PsychologistProfile', 'Contact', 'phone']);
+                    _paq.push([
+                      'trackEvent',
+                      'PsychologistProfile',
+                      'Contact',
+                      'phone',
+                    ]);
                   }
                   window.location.href = `tel:${psychologist.phone}`;
                 }}
-                icon="ri-phone-fill"
+                iconId="fr-icon-phone-fill"
               />
             </div>
           )}
@@ -80,14 +94,19 @@ const ContactSection = ({ psychologist }) => {
                 <div data-test-id="psy-info">{psychologist.email}</div>
               </div>
               <Button
-                secondary
+                priority="secondary"
                 onClick={() => {
                   if (__MATOMO__) {
-                    _paq.push(['trackEvent', 'PsychologistProfile', 'Contact', 'email']);
+                    _paq.push([
+                      'trackEvent',
+                      'PsychologistProfile',
+                      'Contact',
+                      'email',
+                    ]);
                   }
                   window.location.href = `mailto:${psychologist.email}`;
                 }}
-                icon="ri-mail-fill"
+                iconId="fr-icon-mail-fill"
               />
             </div>
           )}
@@ -104,19 +123,28 @@ const ContactSection = ({ psychologist }) => {
             <div className={styles.contactInfo}>
               <div>
                 <h5>Site web</h5>
-                <a href={string.prefixUrl(psychologist.website)} target="_blank" rel="noreferrer">
+                <a
+                  href={string.prefixUrl(psychologist.website)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   {psychologist.website}
                 </a>
               </div>
               <Button
-                secondary
+                priority="secondary"
                 onClick={() => {
                   if (__MATOMO__) {
-                    _paq.push(['trackEvent', 'PsychologistProfile', 'Contact', 'website']);
+                    _paq.push([
+                      'trackEvent',
+                      'PsychologistProfile',
+                      'Contact',
+                      'website',
+                    ]);
                   }
                   window.open(string.prefixUrl(psychologist.website), '_blank');
                 }}
-                icon="ri-link"
+                iconId="fr-icon-link"
               />
             </div>
           )}
@@ -128,25 +156,41 @@ const ContactSection = ({ psychologist }) => {
               </div>
               {window.innerWidth <= 769 ? (
                 <Button
-                  secondary
+                  priority="secondary"
                   onClick={() => {
                     if (__MATOMO__) {
-                      _paq.push(['trackEvent', 'PsychologistProfile', 'Contact', 'appointment']);
+                      _paq.push([
+                        'trackEvent',
+                        'PsychologistProfile',
+                        'Contact',
+                        'appointment',
+                      ]);
                     }
-                    window.open(string.prefixUrl(psychologist.appointmentLink), '_blank');
+                    window.open(
+                      string.prefixUrl(psychologist.appointmentLink),
+                      '_blank',
+                    );
                   }}
-                  icon="ri-calendar-fill"
+                  iconId="fr-icon-calendar-fill"
                 >
                   RDV
                 </Button>
               ) : (
                 <Button
-                  secondary
+                  priority="secondary"
                   onClick={() => {
                     if (__MATOMO__) {
-                      _paq.push(['trackEvent', 'PsychologistProfile', 'Contact', 'appointment']);
+                      _paq.push([
+                        'trackEvent',
+                        'PsychologistProfile',
+                        'Contact',
+                        'appointment',
+                      ]);
                     }
-                    window.open(string.prefixUrl(psychologist.appointmentLink), '_blank');
+                    window.open(
+                      string.prefixUrl(psychologist.appointmentLink),
+                      '_blank',
+                    );
                   }}
                 >
                   Prendre rendez-vous
@@ -155,11 +199,13 @@ const ContactSection = ({ psychologist }) => {
             </div>
           )}
           <Alert
-            type="warning"
-            title="Vous n‘avez aucune avance de frais à prévoir"
+            severity="warning"
+            title="Vous n'avez aucune avance de frais à prévoir"
             description="Le psychologue ne doit en aucun cas vous demander un complément financier ou une avance."
           />
+
           <Alert
+            severity="info"
             title="Attention, en cas de séance non honorée et sans excuse valable"
             description="Le psychologue peut se réserver le droit de refuser un étudiant."
           />
@@ -167,17 +213,20 @@ const ContactSection = ({ psychologist }) => {
       ) : (
         <div className={styles.flexColumn}>
           <Alert
-            type="warning"
+            severity="warning"
             title="Pour obtenir les coordonnées du psychologue, il te faut créer ton espace étudiant."
             description={
               <>
-                <p>Tu ne pourras pas bénéficier de séances gratuites si tu n&apos;as pas créé ton espace étudiant au préalable.</p>
+                <p>
+                  Tu ne pourras pas bénéficier de séances gratuites si tu
+                  n&apos;as pas créé ton espace étudiant au préalable.
+                </p>
                 <p>Tu pourras y retrouver ton historique des séances.</p>
                 <br />
                 <Button
-                  tertiary
-                  icon="ri-information-line"
-                  size="sm"
+                  priority="tertiary"
+                  iconId="fr-icon-information-line"
+                  size="small"
                   iconPosition="left"
                   onClick={() => navigate('/espace-etudiant')}
                 >
@@ -186,7 +235,12 @@ const ContactSection = ({ psychologist }) => {
               </>
             }
           />
-          <ButtonLogin onClick={() => navigate('/inscription')}>Créer mon espace étudiant</ButtonLogin>
+          <ButtonLogin onClick={() => navigate('/inscription')}>
+            Créer mon espace étudiant
+          </ButtonLogin>
+          <ButtonLogin secondary onClick={() => navigate('/login')}>
+            Me connecter
+          </ButtonLogin>
         </div>
       )}
     </>
@@ -201,7 +255,7 @@ const PublicPsychologistProfile = () => {
   useEffect(() => {
     setError();
     agent.Psychologist.getProfile(psyId)
-      .then(response => {
+      .then((response) => {
         setPsychologist(response);
         if (__MATOMO__) {
           _paq.push(['trackEvent', 'PsychologistProfile', 'View', psyId]);
@@ -231,9 +285,16 @@ const PublicPsychologistProfile = () => {
               attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            <Marker position={[psychologist.latitude, psychologist.longitude]} />
+            <Marker
+              position={[psychologist.latitude, psychologist.longitude]}
+            />
             {psychologist.otherLongitude && psychologist.otherLatitude && (
-              <Marker position={[psychologist.otherLatitude, psychologist.otherLongitude]} />
+              <Marker
+                position={[
+                  psychologist.otherLatitude,
+                  psychologist.otherLongitude,
+                ]}
+              />
             )}
           </MapContainer>
         </div>
@@ -246,9 +307,15 @@ const PublicPsychologistProfile = () => {
         { href: '/', label: 'Accueil' },
         { href: '/trouver-un-psychologue', label: 'Trouver un psychologue' },
       ]}
-      currentBreadCrumb={psychologist && `${psychologist.firstNames} ${psychologist.lastName.toUpperCase()}`}
+      currentBreadCrumb={
+        psychologist &&
+        `${psychologist.firstNames} ${psychologist.lastName.toUpperCase()}`
+      }
       title={<b>Psychologue</b>}
-      description={psychologist && `${psychologist.firstNames} ${psychologist.lastName.toUpperCase()}`}
+      description={
+        psychologist &&
+        `${psychologist.firstNames} ${psychologist.lastName.toUpperCase()}`
+      }
       dataTestId="publicPsyProfilePage"
     >
       {error && <Notification message={error} type="error" />}
@@ -258,12 +325,14 @@ const PublicPsychologistProfile = () => {
             <h3 className={styles.title} data-test-id="psy-info">
               Présentation
             </h3>
-            <div className={styles.descriptionInput}>{psychologist.description}</div>
+            <div className={styles.descriptionInput}>
+              {psychologist.description}
+            </div>
             {psychologist.teleconsultation && (
               <>
                 <div className={styles.separator} />
                 <h5>Consultation à distance</h5>
-                <Badge icon="ri-webcam-fill" text="Téléconsultation disponible" colorFamily="green-bourgeon" />
+                <Badge severity="success">Téléconsultation disponible</Badge>
               </>
             )}
             <div className={styles.displayDesktop}>{otherInfo}</div>

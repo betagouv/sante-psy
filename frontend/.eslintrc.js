@@ -8,7 +8,6 @@ module.exports = {
   globals: {
     _paq: false,
     __MATOMO__: false,
-    __PIXEL_ADS__: false,
     __API__: false,
   },
   parser: '@babel/eslint-parser',
@@ -64,6 +63,10 @@ module.exports = {
     'react/function-component-definition': 'off',
     'import/order': 'off',
     'import/prefer-default-export': 'off',
+    'no-shadow': 'off',
+    'react/no-unescaped-entities': 'off',
+    'no-nested-ternary': 'off',
+    'dot-notation': 'off',
   },
   settings: {
     'import/resolver': { webpack: { config: 'config/webpack.base.js' } },

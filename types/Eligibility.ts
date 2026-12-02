@@ -1,11 +1,7 @@
-export type Inscription = {
-    dateDebutInscription: string,
-    dateFinInscription: string,
-    statut: string,
-    regime: string,
-    codeCommune: string,
-    etablissement: {
-      uai: string,
-      nom: string
-    }
-}
+export type EligibilityStatus = 'ELIGIBLE' | 'NOT_ELIGIBLE' | 'PENDING';
+
+export type Eligibility = {
+  status: EligibilityStatus;
+  isProfileComplete: boolean;
+  canPsyDeclareAppointment: boolean;
+};

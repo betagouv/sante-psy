@@ -2,6 +2,7 @@ import db from './db';
 import { Student } from '../types/Student';
 import { studentsTable } from './tables';
 import date from '../utils/date';
+import { Patient } from '../types/Patient';
 
 type DuplicateCheckResult =
   | { status: 'alreadyRegistered' }
@@ -57,6 +58,7 @@ type CreateStudentParams = {
   studyFieldOther?: string;
   gender?: string;
   livingPostcode?: string;
+  apiInesCheck: boolean;
 };
 
 const create = async ({
@@ -74,6 +76,7 @@ const create = async ({
   studyFieldOther,
   gender,
   livingPostcode,
+  apiInesCheck = false,
 }: CreateStudentParams): Promise<Student> => {
   try {
     const [student] = (await db(studentsTable)
@@ -93,6 +96,7 @@ const create = async ({
         gender,
         school_postcode: schoolPostcode,
         living_postcode: livingPostcode,
+        api_ines_check: apiInesCheck,
       })
       .returning('*')) as Student[];
 
@@ -140,10 +144,156 @@ const getByEmailAndIne = async (
   }
 };
 
+const savePendingEmailChange = async (
+  studentId: string,
+  pendingEmail: string,
+  token: string,
+  expiresAt: Date,
+): Promise<string> => {
+  try {
+    await db(studentsTable).where({ id: studentId }).update({
+      pending_email: pendingEmail.toLowerCase(),
+      pending_email_token: token,
+      pending_email_expiration_date: expiresAt,
+    });
+
+    return token;
+  } catch (err) {
+    console.error('Error while saving pending email change', err);
+    throw new Error(
+      "Erreur lors de la sauvegarde de la demande de changement d'email",
+    );
+  }
+};
+
+const getByEmailChangeToken = async (
+  token: string,
+): Promise<Student | null> => {
+  try {
+    const student = await db(studentsTable)
+      .where({ pending_email_token: token })
+      .where('pending_email_expiration_date', '>', new Date())
+      .first();
+
+    return student ?? null;
+  } catch (err) {
+    console.error('Error while getting student by email change token', err);
+    throw new Error('Erreur lors de la vérification du token');
+  }
+};
+
+const confirmEmailChange = async (studentId: string): Promise<void> => {
+  try {
+    const student = await db(studentsTable).where({ id: studentId }).first();
+
+    await db(studentsTable).where({ id: studentId }).update({
+      email: student.pending_email,
+      pending_email: null,
+      pending_email_token: null,
+      pending_email_expiration_date: null,
+    });
+  } catch (err) {
+    console.error('Error while confirming email change', err);
+    throw new Error("Erreur lors de la confirmation du changement d'email");
+  }
+};
+
+const deleteEmailChangeInfo = async (token: string): Promise<void> => {
+  await db(studentsTable).where({ pending_email_token: token }).update({
+    pending_email: null,
+    pending_email_token: null,
+    pending_email_expiration_date: null,
+  });
+};
+
+type UpdatePersonalDataParams = {
+  acceptedCGUs?: boolean;
+  schoolType?: string;
+  schoolName?: string;
+  schoolPostcode?: string;
+  studyLevel?: string;
+  studyField?: string;
+  studyFieldOther?: string | null;
+  gender?: string;
+  livingPostcode?: string;
+};
+
+const updatePersonalData = async (
+  studentId: string,
+  {
+    acceptedCGUs,
+    schoolType,
+    schoolName,
+    schoolPostcode,
+    studyLevel,
+    studyField,
+    studyFieldOther,
+    gender,
+    livingPostcode,
+  }: UpdatePersonalDataParams,
+): Promise<number> => {
+  try {
+    const updated = await db(studentsTable).where({ id: studentId }).update({
+      has_accepted_cgu: acceptedCGUs,
+      school_type: schoolType,
+      school_name: schoolName,
+      school_postcode: schoolPostcode,
+      study_level: studyLevel,
+      study_field: studyField,
+      study_field_other: studyFieldOther,
+      gender,
+      living_postcode: livingPostcode,
+      last_update_personal_data: date.now(),
+    });
+
+    return updated;
+  } catch (err) {
+    console.error('Error while updating student personal data', err);
+    throw new Error("Erreur lors de la mise à jour des données de l'étudiant");
+  }
+};
+
+const getByIneAndBirthDate = async (
+  ine: string,
+  birthDate: string | Date,
+): Promise<Student | null> => {
+  try {
+    const result = await db(studentsTable)
+      .where('dateOfBirth', birthDate)
+      .andWhere('ine', ine)
+      .first();
+    return result;
+  } catch (err) {
+    console.error('Error while getting the student by birthDate and ine', err);
+    return null;
+  }
+};
+
+const getFromPatient = async (
+  patient: Patient,
+): Promise<Student | undefined> => {
+  try {
+    if (patient.student_id) {
+      return await db(studentsTable).where('id', patient.student_id).first();
+    }
+    return await getByIneAndBirthDate(patient.INE, patient.dateOfBirth);
+  } catch (err) {
+    console.error('Error while getting a student from a patient', err);
+    return undefined;
+  }
+};
+
 export default {
   checkDuplicates,
   create,
   getById,
   getByEmail,
   getByEmailAndIne,
+  savePendingEmailChange,
+  getByEmailChangeToken,
+  confirmEmailChange,
+  deleteEmailChangeInfo,
+  updatePersonalData,
+  getByIneAndBirthDate,
+  getFromPatient,
 };

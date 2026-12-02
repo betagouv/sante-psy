@@ -1,11 +1,26 @@
 import express from 'express';
 
 import access from '../utils/access';
+import { updateValidators } from '../controllers/validators/studentValidators';
+import studentsController from '../controllers/studentsController';
+import uploadCertificate from '../middlewares/uploadCertificate';
 
 const router = express.Router();
 
-router.use(access.requireStudentRole);
+router.put(
+  '/:studentId',
+  access.checkStudentParam,
+  updateValidators,
+  studentsController.update,
+);
 
-// Student routes will be added here as needed
+router.put(
+  '/:studentId/certificate/:univYear',
+  access.checkStudentParam,
+  uploadCertificate.single('file'),
+  studentsController.updateCertificate,
+);
+
+router.use(access.requireStudentRole);
 
 export default router;
