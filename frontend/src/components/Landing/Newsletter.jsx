@@ -4,7 +4,6 @@ import { Alert } from '@codegouvfr/react-dsfr/Alert';
 import { Input } from '@codegouvfr/react-dsfr/Input';
 import { useLocation } from 'react-router-dom';
 import agent from 'services/agent';
-import useConsentAds from 'src/utils/googleAds/useConsentAds';
 import styles from './newsletter.cssmodule.scss';
 
 const Newsletter = ({ emailRef, withTracking, withText }) => {
@@ -12,9 +11,6 @@ const Newsletter = ({ emailRef, withTracking, withText }) => {
   const [email, setEmail] = useState('');
   const [notification, setNotification] = useState();
   const from = new URLSearchParams(searchParams).get('from');
-
-  const { trackFacebookAds, trackGoogleAdsNewsletter } =
-    useConsentAds(withTracking);
 
   const onSubmit = (event) => {
     event.preventDefault();
@@ -41,9 +37,6 @@ const Newsletter = ({ emailRef, withTracking, withText }) => {
         _paq.push(['trackEvent', from, 'SendStudentMail']);
       }
     }
-
-    trackFacebookAds();
-    trackGoogleAdsNewsletter();
   };
 
   return notification ? (
