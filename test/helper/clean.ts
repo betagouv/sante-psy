@@ -13,11 +13,17 @@ import {
 } from '../../db/tables';
 import db from '../../db/db';
 
-const dataCursor = async (): Promise<void> => { await db(dsApiCursorTable).del(); };
+const dataCursor = async (): Promise<void> => {
+  await db(dsApiCursorTable).del();
+};
 
-const dataToken = async (): Promise<void> => { await db(loginTokenTable).del(); };
+const dataToken = async (): Promise<void> => {
+  await db(loginTokenTable).del();
+};
 
-const appointments = async (): Promise<void> => { await db(appointmentsTable).del(); };
+const appointments = async (): Promise<void> => {
+  await db(appointmentsTable).del();
+};
 
 const patients = async (): Promise<void> => {
   await appointments();
@@ -28,18 +34,18 @@ const studentsNewsletter = async (): Promise<void> => {
   await db(studentsNewsletterTable).del();
 };
 
-const psychologists = async ():Promise<void> => {
+const psychologists = async (): Promise<void> => {
   await patients();
   await db(lastConnectionsTable).del();
   await db(suspensionReasonsTable).del();
   await db(psychologistsTable).del();
 };
 
-const students = async ():Promise<void> => {
+const students = async (): Promise<void> => {
   await db(studentsTable).del();
 };
 
-const universities = async ():Promise<void> => {
+const universities = async (): Promise<void> => {
   await psychologists();
   await db(universitiesTable).del();
 };
