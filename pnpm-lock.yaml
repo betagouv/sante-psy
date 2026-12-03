@@ -236,8 +236,8 @@ importers:
   frontend:
     dependencies:
       '@codegouvfr/react-dsfr':
-        specifier: ^1.36.0
-        version: 1.36.0
+        specifier: ^1.36.1
+        version: 1.36.1
       axios:
         specifier: ^1.21.0
         version: 1.21.0
@@ -1225,8 +1225,8 @@ packages:
     resolution: {integrity: sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==}
     engines: {node: '>=6.9.0'}
 
-  '@codegouvfr/react-dsfr@1.36.0':
-    resolution: {integrity: sha512-+rhqdCynxyzWTeNmUbBTzsnikiTsx5IRvahlMRohObrJEReiZowAs2x8qW/OeewaNLCwyTWzRGg7fbY3Sw1qnw==}
+  '@codegouvfr/react-dsfr@1.36.1':
+    resolution: {integrity: sha512-VKz8QS2htayZx7axdJAJ48l+GHD7DYzHn7ovpRN/1jbGLt0wfOXjjrFC+CuXaXmXbLJ0RuUAewbRMftSZdiCiA==}
     hasBin: true
     peerDependencies:
       '@gouvfr/dsfr-chart': ^1.0.0
@@ -3013,6 +3013,9 @@ packages:
 
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
+  csstype@3.2.4:
+    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
   cypress@15.21.2:
     resolution: {integrity: sha512-LcO9+YBGT0zlLd9+mD6/O30S1GcvJqBFTOCQ+uTd3nwFi+fTvogSskE3W/BWgDd/iHFkJzuIun5fcDl1aVLKRQ==}
@@ -8127,7 +8130,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@codegouvfr/react-dsfr@1.36.0':
+  '@codegouvfr/react-dsfr@1.36.1':
     dependencies:
       tsafe: 1.8.12
       yargs-parser: 21.1.1
@@ -9027,7 +9030,7 @@ snapshots:
 
   '@types/react@19.2.17':
     dependencies:
-      csstype: 3.2.3
+      csstype: 3.2.4
 
   '@types/responselike@1.0.3':
     dependencies:
@@ -10146,6 +10149,8 @@ snapshots:
       rrweb-cssom: 0.6.0
 
   csstype@3.2.3: {}
+
+  csstype@3.2.4: {}
 
   cypress@15.21.2:
     dependencies:
