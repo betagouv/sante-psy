@@ -3,7 +3,8 @@ import { URL } from 'url';
 
 dotenv.config();
 
-const hostnameWithProtocol = process.env.HOSTNAME_WITH_PROTOCOL || 'http://localhost:8080';
+const hostnameWithProtocol =
+  process.env.HOSTNAME_WITH_PROTOCOL || 'http://localhost:8080';
 const { protocol } = new URL(hostnameWithProtocol);
 
 const secret = process.env.SECRET;
@@ -12,9 +13,11 @@ if (!secret || !secretLogs) {
   console.error('Mandatory configurations SECRET or SECRET_LOG is/are missing');
 }
 
-const contactEmail = process.env.CONTACT_EMAIL || 'contact-santepsyetudiants@beta.gouv.fr';
+const contactEmail =
+  process.env.CONTACT_EMAIL || 'contact-santepsyetudiants@beta.gouv.fr';
 
-const getBooleanEnv = (value: string, defaultValue: string): boolean => (value || defaultValue) === 'true';
+const getBooleanEnv = (value: string, defaultValue: string): boolean =>
+  (value || defaultValue) === 'true';
 
 export default {
   appName: 'Santé Psy Étudiant',
@@ -23,18 +26,25 @@ export default {
   publicAnnouncement: process.env.PUBLIC_ANNOUNCEMENT || '',
   port: process.env.PORT || 8080,
   teamEmail: process.env.TEAM_EMAIL || 'equipe-santepsyetudiants@beta.gouv.fr',
-  sendingEmail: process.env.SENDING_EMAIL || 'contact@santepsyetudiant.beta.gouv.fr',
+  sendingEmail:
+    process.env.SENDING_EMAIL || 'contact@santepsyetudiant.beta.gouv.fr',
   contactEmail,
   databaseUrl: process.env.DATABASE_URL,
-  dateOfBirthDeploymentDate: process.env.DATE_OF_BIRTH_FEATURE_DATE || '20/04/2021',
+  testDatabaseUrl: process.env.DATABASE_URL_TEST,
+  dateOfBirthDeploymentDate:
+    process.env.DATE_OF_BIRTH_FEATURE_DATE || '20/04/2021',
   demarchesSimplifiees: {
     apiToken: process.env.API_TOKEN,
-    apiUrl: process.env.API_URL
-    || 'https://www.demarches-simplifiees.fr/api/v2/graphql',
+    apiUrl:
+      process.env.API_URL ||
+      'https://www.demarches-simplifiees.fr/api/v2/graphql',
     id: process.env.DEMARCHES_SIMPLIFIEES_ID,
     url: process.env.DEMARCHES_SIMPLIFIEES_URL,
-    autoAcceptDepartments: process.env.DEMARCHES_SIMPLIFIEES_AUTO_ACCEPT_DEPARTMENTS || [],
-    waitingForConventionDepartments: process.env.DEMARCHES_SIMPLIFIEES_WAITING_FOR_CONVENTION_DEPARTMENTS || [],
+    autoAcceptDepartments:
+      process.env.DEMARCHES_SIMPLIFIEES_AUTO_ACCEPT_DEPARTMENTS || [],
+    waitingForConventionDepartments:
+      process.env.DEMARCHES_SIMPLIFIEES_WAITING_FOR_CONVENTION_DEPARTMENTS ||
+      [],
     instructor: process.env.DEMARCHES_SIMPLIFIEES_INSTRUCTOR,
     champs: process.env.DEMARCHES_SIMPLIFIEES_CHAMPS,
     annotations: process.env.DEMARCHES_SIMPLIFIEES_ANNOTATIONS,
@@ -42,7 +52,10 @@ export default {
   sentryDNS: process.env.SENTRY_DNS || '',
   feature: {
     importData: getBooleanEnv(process.env.FEATURE_IMPORT_DATA, 'false'),
-    checkMultipleFiles: getBooleanEnv(process.env.FEATURE_CHECK_MULTIPLE_FILES, 'false'),
+    checkMultipleFiles: getBooleanEnv(
+      process.env.FEATURE_CHECK_MULTIPLE_FILES,
+      'false',
+    ),
     sendSummary: getBooleanEnv(process.env.FEATURE_SEND_SUMMARY, 'false'),
     autoAccept: getBooleanEnv(process.env.FEATURE_AUTO_ACCEPT, 'false'),
     autoVerify: getBooleanEnv(process.env.FEATURE_AUTO_VERIFY, 'false'),
@@ -69,8 +82,11 @@ export default {
     requireTLS: getBooleanEnv(process.env.MAIL_REQUIRE_TLS, 'true'),
   },
   statistics: {
-    base: process.env.METABASE_URL || 'https://stats.santepsyetudiant.beta.gouv.fr',
-    dashboard: process.env.METABASE_DASHBOARD || '/public/dashboard/a3834fd4-aa00-4ee2-a119-11dd2156e082',
+    base:
+      process.env.METABASE_URL || 'https://stats.santepsyetudiant.beta.gouv.fr',
+    dashboard:
+      process.env.METABASE_DASHBOARD ||
+      '/public/dashboard/a3834fd4-aa00-4ee2-a119-11dd2156e082',
     nbInstaFollower: process.env.INSTAGRAM_FOLLOWER || '22 100',
   },
   crisp: {
@@ -80,7 +96,10 @@ export default {
   },
   minScoreAddress: parseFloat(process.env.MIN_SCORE_ADDRESS || '0.55'),
   maxSignInAttempts: parseInt(process.env.MAX_SIGNIN_ATTEMPTS || '2', 10),
-  maxValidEmailAttempts: parseInt(process.env.MAX_VALID_EMAIL_ATTEMPTS || '3', 10),
+  maxValidEmailAttempts: parseInt(
+    process.env.MAX_VALID_EMAIL_ATTEMPTS || '3',
+    10,
+  ),
   brevoApiKey: process.env.BREVO_API_KEY,
   brevoSmsSender: process.env.BREVO_SMS_SENDER,
 };
