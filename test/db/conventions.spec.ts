@@ -30,7 +30,9 @@ describe('DB Conventions', () => {
         });
         expect.fail('Should have thrown');
       } catch (err) {
-        expect(err.message).to.include('chk_end_after_start');
+        expect(err.message).to.include(
+          'end_date must be greater than or equal to start_date',
+        );
       }
     });
   });

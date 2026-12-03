@@ -51,7 +51,6 @@ const universities = async (): Promise<void> => {
 };
 
 export const cleanConventions = async (): Promise<void> => {
-  await universities();
   await db(conventionsTable).del();
 };
 

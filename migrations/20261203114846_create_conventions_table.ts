@@ -43,15 +43,12 @@ export async function up(knex: Knex): Promise<void> {
   });
 
   await knex.raw(`
-    ALTER TABLE conventions
-    ADD CONSTRAINT chk_end_after_start
-    CHECK (end_date >= start_date)
-  `);
-
-  await knex.raw(`
     CREATE OR REPLACE FUNCTION check_convention_overlap()
     RETURNS TRIGGER AS $$
     BEGIN
+      IF NEW.end_date < NEW.start_date THEN
+        RAISE EXCEPTION 'end_date must be greater than or equal to start_date';
+      END IF;
       IF EXISTS (
         SELECT 1 FROM conventions
         WHERE psychologist_id = NEW.psychologist_id
