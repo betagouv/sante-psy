@@ -51,7 +51,7 @@
     "@sentry/types": "^7.33.0",
     "@types/chai": "^4.3.4",
     "@types/jsonwebtoken": "^9.0.1",
-    "@types/node": "^18.11.18",
+    "@types/node": "^26.6.11",
     "axios": "^1.21.0",
     "compression": "^1.8.2",
     "cookie-parser": "^1.4.6",
