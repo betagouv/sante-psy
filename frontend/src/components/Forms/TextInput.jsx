@@ -55,6 +55,7 @@ export const TextInput = ({
         type="text"
         value={innerValue}
         onChange={(e) => onChange(e.target.value)}
+        onBlur={() => setTouched(true)}
         required
         disabled={disabled}
         placeholder={placeholder}
