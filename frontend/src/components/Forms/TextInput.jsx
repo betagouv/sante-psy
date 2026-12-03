@@ -37,6 +37,12 @@ export const TextInput = ({
 
   const inputId = `${id}-input`;
 
+  const onChange = (newValue) => {
+    const formattedNewValue = formatter ? formatter(newValue) : newValue;
+    setInnerValue(formattedNewValue);
+    if (formattedNewValue) setTouched(true);
+  };
+
   return (
     <div className="fr-input-group">
       <label className="fr-label" htmlFor={inputId}>
@@ -48,9 +54,7 @@ export const TextInput = ({
         id={inputId}
         type="text"
         value={innerValue}
-        onChange={(e) =>
-          setInnerValue(formatter ? formatter(e.target.value) : e.target.value)
-        }
+        onChange={(e) => onChange(e.target.value)}
         onBlur={() => setTouched(true)}
         required
         disabled={disabled}
