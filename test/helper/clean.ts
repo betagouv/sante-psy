@@ -9,6 +9,7 @@ import {
   lastConnectionsTable,
   studentsNewsletterTable,
   studentsTable,
+  conventionsTable,
 } from '../../db/tables';
 import db from '../../db/db';
 
@@ -41,6 +42,11 @@ const students = async ():Promise<void> => {
 const universities = async ():Promise<void> => {
   await psychologists();
   await db(universitiesTable).del();
+};
+
+export const cleanConventions = async (): Promise<void> => {
+  await universities();
+  await db(conventionsTable).del();
 };
 
 export default {
