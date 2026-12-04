@@ -10,6 +10,7 @@ export type Appointment = {
   createdAt?: string;
   badges?: string[];
   univYear?: string;
+  convention_id?: string | null;
 };
 
 export type AppointmentWithPatient = Appointment & EnrichedPatient;
