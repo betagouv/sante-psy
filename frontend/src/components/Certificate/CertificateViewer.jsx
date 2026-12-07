@@ -4,11 +4,12 @@ import agent from 'services/agent';
 
 const DEFAULT_STYLE = { width: '100%', height: '80vh' };
 
-const NewAppointmentSeeCertificate = ({
+const CertificateViewer = ({
   studentId,
   univYear,
   style,
   className,
+  fetchCertificate = agent.Psychologist.seeCertificate,
 }) => {
   const [certificateUrl, setCertificateUrl] = useState(null);
   const [certificateNotFound, setCertificateNotFound] = useState(false);
@@ -16,12 +17,9 @@ const NewAppointmentSeeCertificate = ({
     let objectUrl = null;
     setCertificateNotFound(false);
 
-    const fetchCertificate = async () => {
+    const loadCertificate = async () => {
       try {
-        const res = await agent.Psychologist.seeCertificate(
-          univYear,
-          studentId,
-        );
+        const res = await fetchCertificate(univYear, studentId);
         objectUrl = URL.createObjectURL(res); // res IS the blob directly
         setCertificateUrl(objectUrl);
       } catch (err) {
@@ -33,12 +31,12 @@ const NewAppointmentSeeCertificate = ({
       }
     };
 
-    fetchCertificate();
+    loadCertificate();
 
     return () => {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [univYear, studentId]);
+  }, [univYear, studentId, fetchCertificate]);
 
   if (certificateNotFound) {
     return (
@@ -66,4 +64,4 @@ const NewAppointmentSeeCertificate = ({
   );
 };
 
-export default NewAppointmentSeeCertificate;
+export default CertificateViewer;

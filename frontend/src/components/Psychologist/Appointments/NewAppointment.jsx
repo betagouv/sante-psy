@@ -17,7 +17,7 @@ import styles from './newAppointment.cssmodule.scss';
 import { getUnivYear } from 'services/univYears';
 import NewAppointmentDatePicker from './NewAppointmentDatePicker';
 import NewAppointmentPatientsList from './NewAppointmentPatientsList';
-import NewAppointmentSeeCertificate from './NewAppointmentSeeCertificate';
+import CertificateViewer from 'components/Certificate/CertificateViewer';
 import {
   StatusIncompleteProfile,
   StatusNoStudentAccount,
@@ -340,7 +340,7 @@ const NewAppointment = () => {
       eligibilityInfo?.eligibility.canPsyDeclareAppointment &&
       requiresCertificateCheck &&
       selectedUnivYear ? (
-        <NewAppointmentSeeCertificate
+        <CertificateViewer
           studentId={patient.student.id}
           univYear={selectedUnivYear}
         />

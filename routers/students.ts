@@ -21,6 +21,12 @@ router.put(
   studentsController.updateCertificate,
 );
 
+router.get(
+  '/:studentId/certificate/:univYear',
+  access.checkStudentParam,
+  studentsController.seeCertificate,
+);
+
 router.use(access.requireStudentRole);
 
 export default router;

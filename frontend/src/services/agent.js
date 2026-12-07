@@ -141,6 +141,10 @@ const Student = {
   updatePersonalData: (id, data) => client.put(`/student/${id}`, data),
   updateCertificate: (id, univYear, file) =>
     client.put(`/student/${id}/certificate/${univYear}`, file),
+  seeCertificate: (univYear, studentId) =>
+    client.get(`/student/${studentId}/certificate/${univYear}`, {
+      responseType: 'blob',
+    }),
   sendStudentSecondStepMail: (email) =>
     client.post('/student/signInSecondStepMail', { email }),
   verifyStudentToken: (token) => client.post(`/student/signIn/${token}`),

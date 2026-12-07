@@ -5,7 +5,7 @@ import { Alert } from '@codegouvfr/react-dsfr/Alert';
 import { ButtonsGroup } from '@codegouvfr/react-dsfr/ButtonsGroup';
 import { HashLink } from 'react-router-hash-link';
 import { Stack } from 'components/Utils/Stack';
-import NewAppointmentSeeCertificate from '../Appointments/NewAppointmentSeeCertificate';
+import CertificateViewer from 'components/Certificate/CertificateViewer';
 import { getUnivYear } from 'services/univYears';
 import {
   StatusNotEligible,
@@ -71,7 +71,7 @@ const ConfirmNewPatient = ({ foundStudent, onCancel }) => {
         ))}
       </div>
       <div className={styles.certificateColumn}>
-        <NewAppointmentSeeCertificate
+        <CertificateViewer
           studentId={student.id}
           univYear={getUnivYear(new Date(), '-')}
         />

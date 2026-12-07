@@ -12,6 +12,7 @@ import CustomError from '../utils/CustomError';
 import db from '../db/db';
 import { studentsTable } from '../db/tables';
 import s3Service from '../services/s3';
+import streamStudentCertificate from '../utils/certificate';
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -244,6 +245,12 @@ const updateCertificate = async (
   res.status(200).json({ message: 'Certificat mis à jour avec succès.' });
 };
 
+// Access restricted to the student himself by access.checkStudentParam
+const seeCertificate = async (req: Request, res: Response): Promise<void> => {
+  const { studentId, univYear } = req.params;
+  await streamStudentCertificate(res, studentId, univYear);
+};
+
 export default {
   getStudentAppointments,
   requestEmailChange,
@@ -253,4 +260,5 @@ export default {
   deleteEmailChangeInfo,
   update: asyncHelper(update),
   updateCertificate: asyncHelper(updateCertificate),
+  seeCertificate: asyncHelper(seeCertificate),
 };

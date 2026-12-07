@@ -3,7 +3,7 @@ import validation from '../utils/validation';
 import db from '../db/db';
 import { appointmentsTable, patientsTable, studentsTable } from '../db/tables';
 import { getEndUnivYearStr, getStartUnivYearStr } from '../utils/univYears';
-import s3Service from '../services/s3';
+import streamStudentCertificate from '../utils/certificate';
 import { getStudentEligibility } from '../db/studentEligibility';
 
 export const checkStudentEligibility = async (
@@ -80,27 +80,5 @@ export const seeStudentCertificate = async (
     return;
   }
 
-  try {
-    const result = await s3Service.getCertificateStream(studentId, univYear);
-    if (!result) {
-      res.status(404).json({ message: 'Certificat non trouvé' });
-      return;
-    }
-
-    res.setHeader('Content-Type', result.contentType || 'application/pdf');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    if (result.contentLength) {
-      res.setHeader('Content-Length', result.contentLength.toString());
-    }
-    res.setHeader('Content-Disposition', 'inline; filename="certificate.pdf"');
-
-    result.stream.pipe(res);
-    result.stream.on('error', (err) => {
-      console.error('[S3] stream error while sending certificate', err);
-      if (!res.headersSent) res.status(500).end();
-    });
-  } catch (err) {
-    console.error('error: ', err);
-    res.status(500).json({ message: 'Une erreur est survenue.' });
-  }
+  await streamStudentCertificate(res, studentId, univYear);
 };
