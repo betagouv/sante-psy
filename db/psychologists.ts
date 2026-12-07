@@ -3,7 +3,6 @@
 import date from '../utils/date';
 import { psychologistsTable, suspensionReasonsTable } from './tables';
 import { DossierState } from '../types/DossierState';
-import dbUniversities from './universities';
 import {
   addFrenchLanguageIfMissing,
   editablePsyFields,
@@ -28,30 +27,6 @@ const getAllAccepted = async (
     console.error('Impossible de récupérer les psychologistes', err);
     throw new Error('Impossible de récupérer les psychologistes');
   }
-};
-
-const saveAssignedUniversity = async (
-  psychologistId: string,
-  assignedUniversityId: string,
-): Promise<number> => {
-  const updatedPsy = await db(psychologistsTable)
-    .where({
-      dossierNumber: psychologistId,
-    })
-    .update({
-      assignedUniversityId,
-      updatedAt: date.now(),
-    });
-
-  console.log(
-    `Psy id ${psychologistId} updated with assignedUniversityId ${assignedUniversityId}`,
-  );
-
-  if (!updatedPsy) {
-    throw new Error('No psychologist found for this id');
-  }
-
-  return updatedPsy;
 };
 
 const selectFields = (): string[] => [
@@ -93,9 +68,7 @@ const getAllActive = async (): Promise<Psychologist[]> => {
       .from(psychologistsTable)
       .whereNot('archived', true)
       .where('state', DossierState.accepte)
-      .andWhere('active', true)
-      .whereNotNull('assignedUniversityId')
-      .andWhere('isConventionSigned', true);
+      .andWhere('active', true);
   } catch (err) {
     console.error('Impossible de récupérer les psychologistes', err);
     throw new Error('Impossible de récupérer les psychologistes');
@@ -112,9 +85,7 @@ const getAllActiveFiltered = async (
       .from(psychologistsTable)
       .whereNot('archived', true)
       .where('state', DossierState.accepte)
-      .andWhere('active', true)
-      .whereNotNull('assignedUniversityId')
-      .andWhere('isConventionSigned', true);
+      .andWhere('active', true);
 
     /* Filters */
     if (filters.nameAndSpeciality) {
@@ -221,7 +192,6 @@ function sleep(ms: number): Promise<void> {
  */
 const upsertMany = async (psyList: Psychologist[]): Promise<void> => {
   const updatedAt = date.now();
-  const universities = await dbUniversities.getAll();
   const psychologists = await getByIds(psyList.map((psy) => psy.dossierNumber));
   const psychologistsToInsert = [];
 
@@ -236,10 +206,6 @@ const upsertMany = async (psyList: Psychologist[]): Promise<void> => {
         psychologistsToInsert.push({
           ...psy,
           languages: addFrenchLanguageIfMissing(psy.languages),
-          assignedUniversityId: dbUniversities.getAssignedUniversityId(
-            psy,
-            universities,
-          ),
           ...(coordinates && {
             longitude: coordinates.longitude,
             latitude: coordinates.latitude,
@@ -333,54 +299,6 @@ const getNotYetAcceptedByEmail = async (email: string): Promise<Psychologist> =>
     })
     .andWhere('personalEmail', email)
     .first();
-
-const updateConventionInfo = async (
-  psychologistId: string,
-  isConventionSigned: boolean,
-): Promise<number> => {
-  const updated = await db(psychologistsTable)
-    .where({
-      dossierNumber: psychologistId,
-    })
-    .update({
-      isConventionSigned,
-      updatedAt: date.now(),
-    });
-  if (!updated) {
-    throw new Error('No psychologist found for this id');
-  }
-  return updated;
-};
-
-const getConventionInfo = async (
-  psychologistId: string,
-): Promise<{
-  universityName: string;
-  universityId: string;
-  isConventionSigned: boolean;
-}> =>
-  db
-    .from(psychologistsTable)
-    .select(
-      `${'universities'}.name as universityName`,
-      `${'universities'}.id as universityId`,
-      `${psychologistsTable}.isConventionSigned`,
-    )
-    .innerJoin(
-      'universities',
-      `${psychologistsTable}.assignedUniversityId`,
-      `${'universities'}.id`,
-    )
-    .where(`${psychologistsTable}.dossierNumber`, psychologistId)
-    .first();
-
-const deleteConventionInfo = async (email: string): Promise<number> =>
-  db
-    .from(psychologistsTable)
-    .update({
-      isConventionSigned: null,
-    })
-    .where('personalEmail', email);
 
 const update = async (psychologist: Psychologist): Promise<number> => {
   try {
@@ -491,14 +409,10 @@ export default {
   countByArchivedAndState,
   countAcceptedByPersonalEmail,
   upsertMany,
-  saveAssignedUniversity,
   activate,
   reactivate,
   suspend,
   update,
-  getConventionInfo,
-  updateConventionInfo,
-  deleteConventionInfo,
   inactive,
   active,
   seeTutorial,

@@ -22,18 +22,26 @@ export const mails = [
 const NB_ADDITIONAL_PSYS = 20;
 export const seed = async (knex: Knex): Promise<void> => {
   const psyList = [
-    ...mails.map((mail, index) => create.getOnePsy(
-      {
+    ...mails.map((mail) =>
+      create.getOnePsy({
         personalEmail: mail,
         createdAt: new Date('2023-01-01T00:00:00Z'),
-      },
-    )),
-    create.getOnePsy({ personalEmail: 'archived@beta.gouv.fr', archived: true }),
+      }),
+    ),
+    create.getOnePsy({
+      personalEmail: 'archived@beta.gouv.fr',
+      archived: true,
+    }),
     create.getOnePsy({ personalEmail: 'empty@beta.gouv.fr' }),
-    create.getOnePsy({ personalEmail: 'construction@beta.gouv.fr', state: DossierState.enConstruction }),
-    create.getOnePsy({ personalEmail: 'refuse@beta.gouv.fr', state: DossierState.refuse }),
-    ...Array.from({ length: NB_ADDITIONAL_PSYS }, () => create.getOnePsy({
-    })),
+    create.getOnePsy({
+      personalEmail: 'construction@beta.gouv.fr',
+      state: DossierState.enConstruction,
+    }),
+    create.getOnePsy({
+      personalEmail: 'refuse@beta.gouv.fr',
+      state: DossierState.refuse,
+    }),
+    ...Array.from({ length: NB_ADDITIONAL_PSYS }, () => create.getOnePsy({})),
   ];
 
   await knex(psychologistsTable).insert(psyList);

@@ -22,7 +22,9 @@ describe('DB Psychologists', () => {
 
   beforeEach(async () => {
     await clean.universities();
-    getAddressCoordinatesStub = sinon.stub(getAddressCoordinates, 'default').returns(null);
+    getAddressCoordinatesStub = sinon
+      .stub(getAddressCoordinates, 'default')
+      .returns(null);
   });
 
   afterEach(async () => {
@@ -35,7 +37,7 @@ describe('DB Psychologists', () => {
       await dbPsychologists.upsertMany([psy]);
 
       const savedPsy = await dbPsychologists.getById(psy.dossierNumber);
-      const exist = (savedPsy !== undefined);
+      const exist = savedPsy !== undefined;
       exist.should.be.equal(true);
     });
 
@@ -128,7 +130,10 @@ describe('DB Psychologists', () => {
 
     it('should set coordinates when inserting psychologist in PG', async () => {
       const psy = create.getOnePsy();
-      getAddressCoordinatesStub.returns({ longitude: LONGITUDE_PARIS, latitude: LATITUDE_PARIS });
+      getAddressCoordinatesStub.returns({
+        longitude: LONGITUDE_PARIS,
+        latitude: LATITUDE_PARIS,
+      });
 
       await dbPsychologists.upsertMany([psy]);
 
@@ -139,8 +144,13 @@ describe('DB Psychologists', () => {
 
     it('should update psy coordinates if address changed', async () => {
       getAddressCoordinatesStub
-        .onFirstCall().returns({ longitude: LONGITUDE_PARIS, latitude: LATITUDE_PARIS })
-        .onSecondCall().returns({ longitude: LONGITUDE_MARSEILLE, latitude: LATITUDE_MARSEILLE });
+        .onFirstCall()
+        .returns({ longitude: LONGITUDE_PARIS, latitude: LATITUDE_PARIS })
+        .onSecondCall()
+        .returns({
+          longitude: LONGITUDE_MARSEILLE,
+          latitude: LATITUDE_MARSEILLE,
+        });
 
       // First save psy from DS
       const psyDS = create.getOnePsy();
@@ -180,15 +190,23 @@ describe('DB Psychologists', () => {
 
   describe('getAllActive', () => {
     it('should only return not archived and accepted psychologists', async () => {
-      await create.insertOnePsy({ isConventionSigned: true });
-      const archivedPsy = create.getOnePsy({ personalEmail: 'archived@psy.fr' });
+      await create.insertOnePsy();
+      const archivedPsy = create.getOnePsy({
+        personalEmail: 'archived@psy.fr',
+      });
       archivedPsy.archived = true;
       archivedPsy.lastName = 'ArchivedPsy';
-      const constructionPsy = create.getOnePsy({ personalEmail: 'construction@psy.fr' });
+      const constructionPsy = create.getOnePsy({
+        personalEmail: 'construction@psy.fr',
+      });
       constructionPsy.state = DossierState.enConstruction;
       constructionPsy.lastName = 'ConstructionPsy';
       const inactivePsy = create.getOneInactivePsy(new Date());
-      await dbPsychologists.upsertMany([archivedPsy, constructionPsy, inactivePsy]);
+      await dbPsychologists.upsertMany([
+        archivedPsy,
+        constructionPsy,
+        inactivePsy,
+      ]);
 
       const shouldBeOne = await dbPsychologists.getAllActive();
       shouldBeOne.length.should.be.equal(1);
@@ -208,23 +226,35 @@ describe('DB Psychologists', () => {
       constructionPsy.lastName = 'ConstructionPsy';
       constructionPsy.dossierNumber = 'a2e447cd-2d57-4f83-8884-ab05a2633644';
 
-      await dbPsychologists.upsertMany([acceptedPsy, archivedPsy, constructionPsy]);
+      await dbPsychologists.upsertMany([
+        acceptedPsy,
+        archivedPsy,
+        constructionPsy,
+      ]);
 
       const result = await dbPsychologists.getAllAccepted(['personalEmail']);
       expect(result).to.have.length(2);
       expect(result[0]).to.have.all.keys('personalEmail');
       expect(result[1]).to.have.all.keys('personalEmail');
-      expect(result[0].personalEmail).to.be.oneOf([acceptedPsy.personalEmail, archivedPsy.personalEmail]);
-      expect(result[1].personalEmail).to.be.oneOf([acceptedPsy.personalEmail, archivedPsy.personalEmail]);
+      expect(result[0].personalEmail).to.be.oneOf([
+        acceptedPsy.personalEmail,
+        archivedPsy.personalEmail,
+      ]);
+      expect(result[1].personalEmail).to.be.oneOf([
+        acceptedPsy.personalEmail,
+        archivedPsy.personalEmail,
+      ]);
       expect(result[0].personalEmail).to.not.be.eql(result[1].personalEmail);
     });
 
     it('should return only multiple selected data from accepted psychologists', async () => {
       const psy = await create.insertOnePsy();
 
-      const result = await dbPsychologists.getAllAccepted(['personalEmail',
+      const result = await dbPsychologists.getAllAccepted([
+        'personalEmail',
         'dossierNumber',
-        'assignedUniversityId']);
+        'assignedUniversityId',
+      ]);
       expect(result).to.have.length(1);
       expect(result[0]).to.have.all.keys(
         'personalEmail',
@@ -240,20 +270,26 @@ describe('DB Psychologists', () => {
   describe('getAcceptedByEmail', () => {
     it('should return a psy if we enter a known login email', async () => {
       const psy = await create.insertOnePsy();
-      const result = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
+      const result = await dbPsychologists.getAcceptedByEmail(
+        psy.personalEmail,
+      );
       result.email.should.be.equal(psy.email);
       result.personalEmail.should.be.equal(psy.personalEmail);
     });
 
     it('should return a psy if we enter a known login email capitalized', async () => {
       const psy = await create.insertOnePsy();
-      const result = await dbPsychologists.getAcceptedByEmail(psy.personalEmail.toUpperCase());
+      const result = await dbPsychologists.getAcceptedByEmail(
+        psy.personalEmail.toUpperCase(),
+      );
       result.email.should.be.equal(psy.email);
       result.personalEmail.should.be.equal(psy.personalEmail);
     });
 
     it('should return undefined if we enter a unknown email', async () => {
-      const unknownPsy = await dbPsychologists.getAcceptedByEmail('unknown@unknown.org');
+      const unknownPsy = await dbPsychologists.getAcceptedByEmail(
+        'unknown@unknown.org',
+      );
 
       assert.isUndefined(unknownPsy);
     });
@@ -268,60 +304,83 @@ describe('DB Psychologists', () => {
     });
 
     it('should return undefined if known email but not accepte state', async () => {
-      const psy = await create.insertOnePsy(
-        { personalEmail: 'loginemail@beta.gouv.fr', state: DossierState.sansSuite },
+      const psy = await create.insertOnePsy({
+        personalEmail: 'loginemail@beta.gouv.fr',
+        state: DossierState.sansSuite,
+      });
+      const unknownPsy = await dbPsychologists.getAcceptedByEmail(
+        psy.personalEmail,
       );
-      const unknownPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
       assert.isUndefined(unknownPsy);
     });
 
     it('should return undefined if known email but enConstruction state', async () => {
-      const psy = await create.insertOnePsy(
-        { personalEmail: 'loginemail@beta.gouv.fr', state: DossierState.enConstruction },
+      const psy = await create.insertOnePsy({
+        personalEmail: 'loginemail@beta.gouv.fr',
+        state: DossierState.enConstruction,
+      });
+      const unknownPsy = await dbPsychologists.getAcceptedByEmail(
+        psy.personalEmail,
       );
-      const unknownPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
       assert.isUndefined(unknownPsy);
     });
 
     it('should return undefined if known email but enInstruction state', async () => {
-      const psy = await create.insertOnePsy(
-        { personalEmail: 'loginemail@beta.gouv.fr', state: DossierState.enInstruction },
+      const psy = await create.insertOnePsy({
+        personalEmail: 'loginemail@beta.gouv.fr',
+        state: DossierState.enInstruction,
+      });
+      const unknownPsy = await dbPsychologists.getAcceptedByEmail(
+        psy.personalEmail,
       );
-      const unknownPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
       assert.isUndefined(unknownPsy);
     });
 
     it('should return undefined if known email but refusé state', async () => {
-      const psy = await create.insertOnePsy(
-        { personalEmail: 'loginemail@beta.gouv.fr', state: DossierState.refuse },
+      const psy = await create.insertOnePsy({
+        personalEmail: 'loginemail@beta.gouv.fr',
+        state: DossierState.refuse,
+      });
+      const unknownPsy = await dbPsychologists.getAcceptedByEmail(
+        psy.personalEmail,
       );
-      const unknownPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
       assert.isUndefined(unknownPsy);
     });
   });
 
   describe('getNotYetAcceptedByEmail', () => {
     it('should return a psy if we enter a known login email enConstruction', async () => {
-      const psy = await create.insertOnePsy(
-        { personalEmail: 'loginemail@beta.gouv.fr', state: DossierState.enConstruction },
+      const psy = await create.insertOnePsy({
+        personalEmail: 'loginemail@beta.gouv.fr',
+        state: DossierState.enConstruction,
+      });
+      const result = await dbPsychologists.getNotYetAcceptedByEmail(
+        psy.personalEmail,
       );
-      const result = await dbPsychologists.getNotYetAcceptedByEmail(psy.personalEmail);
       result.email.should.be.equal(psy.email);
       result.personalEmail.should.be.equal(psy.personalEmail);
     });
 
     it('should return a psy if we enter a known login email enInstruction', async () => {
-      const psy = await create.insertOnePsy(
-        { personalEmail: 'loginemail@beta.gouv.fr', state: DossierState.enInstruction },
+      const psy = await create.insertOnePsy({
+        personalEmail: 'loginemail@beta.gouv.fr',
+        state: DossierState.enInstruction,
+      });
+      const result = await dbPsychologists.getNotYetAcceptedByEmail(
+        psy.personalEmail,
       );
-      const result = await dbPsychologists.getNotYetAcceptedByEmail(psy.personalEmail);
       result.email.should.be.equal(psy.email);
       result.personalEmail.should.be.equal(psy.personalEmail);
     });
 
     it('should return undefined if we enter a known login email accepted', async () => {
-      const psy = await create.insertOnePsy({ personalEmail: 'loginemail@beta.gouv.fr', state: DossierState.accepte });
-      const result = await dbPsychologists.getNotYetAcceptedByEmail(psy.personalEmail);
+      const psy = await create.insertOnePsy({
+        personalEmail: 'loginemail@beta.gouv.fr',
+        state: DossierState.accepte,
+      });
+      const result = await dbPsychologists.getNotYetAcceptedByEmail(
+        psy.personalEmail,
+      );
       assert.isUndefined(result);
     });
   });
@@ -398,14 +457,20 @@ describe('DB Psychologists', () => {
       date.setDate(date.getDate() + 50);
       date.setHours(0, 0, 0, 0);
 
-      await dbPsychologists.suspend(activePsy.dossierNumber, date, 'because i say so');
+      await dbPsychologists.suspend(
+        activePsy.dossierNumber,
+        date,
+        'because i say so',
+      );
 
       const psy = await dbPsychologists.getById(activePsy.dossierNumber);
       psy.active.should.be.equal(false);
       psy.selfModified.should.be.equal(false);
       psy.inactiveUntil.should.be.eql(date);
 
-      const reason = await dbSuspensionReasons.getByPsychologist(activePsy.dossierNumber);
+      const reason = await dbSuspensionReasons.getByPsychologist(
+        activePsy.dossierNumber,
+      );
       reason.reason.should.be.equal('because i say so');
       reason.until.getFullYear().should.be.equal(date.getFullYear());
       reason.until.getMonth().should.be.equal(date.getMonth());
@@ -428,7 +493,12 @@ describe('DB Psychologists', () => {
       const inactivePsy1 = create.getOneInactivePsy(yesterday);
       const inactivePsy2 = create.getOneInactivePsy(now);
       const inactivePsy3 = create.getOneInactivePsy(tomorrow);
-      await dbPsychologists.upsertMany([activePsy, inactivePsy1, inactivePsy2, inactivePsy3]);
+      await dbPsychologists.upsertMany([
+        activePsy,
+        inactivePsy1,
+        inactivePsy2,
+        inactivePsy3,
+      ]);
 
       await dbPsychologists.reactivate();
 

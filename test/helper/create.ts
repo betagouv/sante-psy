@@ -75,11 +75,13 @@ const getFirstNames = (): string => {
   return firstNames;
 };
 
-const getEmailFromNames = (firstNames, lastName): string => `${[firstNames, lastName].join(' ')
-  .replaceAll(' ', '.')
-  .toLowerCase()}@test.com`
-  .normalize('NFKD')
-  .replace(/[^\w.@-]/g, '');
+const getEmailFromNames = (firstNames, lastName): string =>
+  `${[firstNames, lastName]
+    .join(' ')
+    .replaceAll(' ', '.')
+    .toLowerCase()}@test.com`
+    .normalize('NFKD')
+    .replace(/[^\w.@-]/g, '');
 
 type AddressElements = {
   streetAddress: string;
@@ -87,7 +89,7 @@ type AddressElements = {
   postcode: string;
   longitude: number;
   latitude: number;
-}
+};
 const getRandomAddressElements = (): AddressElements => {
   const streetAddress = faker.address.streetAddress();
   const city = faker.address.city();
@@ -117,11 +119,12 @@ type Address = {
 };
 
 const getAddress = (): Address => {
-  const {
-    streetAddress, city, postcode, longitude, latitude,
-  } = getRandomAddressElements();
+  const { streetAddress, city, postcode, longitude, latitude } =
+    getRandomAddressElements();
 
-  const [departement, region] = faker.helpers.arrayElement(Object.entries(geo.departementToRegion));
+  const [departement, region] = faker.helpers.arrayElement(
+    Object.entries(geo.departementToRegion),
+  );
   let ret: Address = {
     address: `${streetAddress} ${postcode} ${city}`,
     departement,
@@ -147,7 +150,6 @@ const getAddress = (): Address => {
       otherLatitude,
       otherCity,
       otherPostcode,
-
     };
   }
   return ret;
@@ -156,7 +158,8 @@ const getAddress = (): Address => {
 // faker can give address with accent wich are not considered as valid...
 const getFakeAddress = (): string => {
   let website = '';
-  const isWebsite = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/[^\s]*)?$/i;
+  const isWebsite =
+    /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/[^\s]*)?$/i;
 
   while (!isWebsite.test(website)) {
     website = faker.internet.domainName() + faker.internet.domainSuffix();
@@ -168,7 +171,8 @@ const getBillingAddress = (): string | null => {
   const shouldHaveBillingAddress = Math.random() < 0.1;
 
   // eslint-disable-next-line max-len
-  return shouldHaveBillingAddress ? `Service facturier - ${faker.address.streetAddress()} ${faker.address.zipCode('#####')} ${faker.address.city()}`
+  return shouldHaveBillingAddress
+    ? `Service facturier - ${faker.address.streetAddress()} ${faker.address.zipCode('#####')} ${faker.address.city()}`
     : null;
 };
 
@@ -217,7 +221,8 @@ const getOnePsy = (psychologist: Partial<Psychologist> = {}): Psychologist => {
     teleconsultation: faker.datatype.boolean(),
     description: faker.lorem.paragraphs(2),
     // eslint-disable-next-line max-len
-    training: '["Connaissance et pratique des outils diagnostic psychologique","Connaissance des troubles psychopathologiques du jeune adulte : dépressions","risques suicidaires","addictions","comportements à risque","troubles alimentaires","décompensation schizophrénique","psychoses émergeantes ainsi qu’une pratique de leur repérage","Connaissance et pratique des dispositifs d’accompagnement psychologique et d’orientation (CMP...)"]',
+    training:
+      '["Connaissance et pratique des outils diagnostic psychologique","Connaissance des troubles psychopathologiques du jeune adulte : dépressions","risques suicidaires","addictions","comportements à risque","troubles alimentaires","décompensation schizophrénique","psychoses émergeantes ainsi qu’une pratique de leur repérage","Connaissance et pratique des dispositifs d’accompagnement psychologique et d’orientation (CMP...)"]',
     languages: faker.helpers.arrayElement(languages),
     createdAt: new Date(),
     active: true,
@@ -252,11 +257,12 @@ const insertOnePsy = async (
   return psy;
 };
 
-const getOneInactivePsy = (inactiveUntil: Date = new Date()): Psychologist => getOnePsy({
-  personalEmail: `inactive@${inactiveUntil}.fr`,
-  inactiveUntil,
-  active: !inactiveUntil,
-});
+const getOneInactivePsy = (inactiveUntil: Date = new Date()): Psychologist =>
+  getOnePsy({
+    personalEmail: `inactive@${inactiveUntil}.fr`,
+    inactiveUntil,
+    active: !inactiveUntil,
+  });
 
 const getOnePsyDS = (
   champValue = faker.datatype.string(),
@@ -291,7 +297,10 @@ const getOnePsyDS = (
   },
 });
 
-const getOnePatient = (index: number, patient: Partial<Patient> & { psychologistId: string }): Patient => {
+const getOnePatient = (
+  index: number,
+  patient: Partial<Patient> & { psychologistId: string },
+): Patient => {
   const firstName = faker.name.firstName();
   const lastName = faker.name.lastName();
   const email = getEmailFromNames(firstName, lastName);
@@ -312,7 +321,10 @@ const getOnePatient = (index: number, patient: Partial<Patient> & { psychologist
   };
 };
 
-const getOneIncompletePatient = (index: number, patient: Partial<Patient> & { psychologistId: string }): Patient => ({
+const getOneIncompletePatient = (
+  index: number,
+  patient: Partial<Patient> & { psychologistId: string },
+): Patient => ({
   id: uuid.generateFromString(`patient-${patient.psychologistId}-${index}`),
   firstNames: faker.name.firstName(),
   lastName: faker.name.lastName(),
@@ -359,14 +371,19 @@ const getOneStudent = (student: Partial<Student> = {}): Student => {
     firstNames: firstName,
     lastName,
     email,
-    dateOfBirth: faker.date.past(50, new Date(new Date().setFullYear(new Date().getFullYear() - 15))),
+    dateOfBirth: faker.date.past(
+      50,
+      new Date(new Date().setFullYear(new Date().getFullYear() - 15)),
+    ),
     ine: faker.phone.number('###########'),
     createdAt: new Date(),
     ...student,
   };
 };
 
-const insertOneStudent = async (student: Partial<Student> = {}): Promise<Student> => {
+const insertOneStudent = async (
+  student: Partial<Student> = {},
+): Promise<Student> => {
   const stud = getOneStudent(student);
   await db(studentsTable).insert(stud);
   return stud;

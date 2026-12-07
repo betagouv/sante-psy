@@ -33,21 +33,27 @@ describe('Import Data from DS to PG', () => {
 
   it('should get a cursor, then all psychologist from DS API, then save cursor and psylist', async () => {
     // eslint-disable-next-line max-len
-    const cursor = '{"id":1,"cursor":"test","createdAt":"2021-02-19T13:16:45.382Z","updatedAt":"2021-02-19T13:16:45.380Z"}';
+    const cursor =
+      '{"id":1,"cursor":"test","createdAt":"2021-02-19T13:16:45.382Z","updatedAt":"2021-02-19T13:16:45.380Z"}';
     const dsApiData = {
       psychologists: [create.getOnePsy()],
       cursor: 'test',
     };
-    getLatestCursorSavedStub = sinon.stub(dbDsApiCursor, 'getLatestCursorSaved')
+    getLatestCursorSavedStub = sinon
+      .stub(dbDsApiCursor, 'getLatestCursorSaved')
       .returns(Promise.resolve(cursor));
-    getPsychologistListStub = sinon.stub(importDossier, 'getPsychologistList')
+    getPsychologistListStub = sinon
+      .stub(importDossier, 'getPsychologistList')
       .returns(Promise.resolve(dsApiData));
-    savePsychologistInPGStub = sinon.stub(dbPsychologists, 'upsertMany')
+    savePsychologistInPGStub = sinon
+      .stub(dbPsychologists, 'upsertMany')
       .returns(Promise.resolve());
-    getNumberOfPsychologistsStub = sinon.stub(dbPsychologists, 'countByArchivedAndState')
+    getNumberOfPsychologistsStub = sinon
+      .stub(dbPsychologists, 'countByArchivedAndState')
       .returns(Promise.resolve([{ count: 1 }]));
-    saveLatestCursorStub = sinon.stub(dbDsApiCursor, 'saveLatestCursor')
-    .returns(Promise.resolve());
+    saveLatestCursorStub = sinon
+      .stub(dbDsApiCursor, 'saveLatestCursor')
+      .returns(Promise.resolve());
 
     await cronDemarchesSimplifiees.importLatestDataFromDSToPG();
 
@@ -162,7 +168,10 @@ describe('DS integration tests', () => {
     teleconsultation: false,
     description: '',
     languages: 'Français',
-    training: ['Psychologie Clinique', 'Psychopathologie et/ou Psychologie de la santé'],
+    training: [
+      'Psychologie Clinique',
+      'Psychopathologie et/ou Psychologie de la santé',
+    ],
     diploma: 'Psychologie clinique de la santé',
     diplomaYear: '2015',
     archived: false,
@@ -231,10 +240,15 @@ describe('DS integration tests', () => {
     result.should.be.true;
 
     await verifyPsy(anaisId, anais, paulUniversity.id);
-    await verifyPsy(doniaId, {
-      ...donia,
-      description: 'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
-      selfModified: true,
-    }, xavierUniversity.id);
+    await verifyPsy(
+      doniaId,
+      {
+        ...donia,
+        description:
+          'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
+        selfModified: true,
+      },
+      xavierUniversity.id,
+    );
   }).timeout(30000);
 });

@@ -1,8 +1,5 @@
 import date from '../utils/date';
-import departementToUniversityName from '../utils/departementToUniversityName';
 import { universitiesTable } from './tables';
-import department from '../utils/department';
-import { Psychologist } from '../types/Psychologist';
 import db from './db';
 import { University } from '../types/University';
 
@@ -15,15 +12,16 @@ const upsertMany = async (universitiesList: University[]): Promise<void> => {
 
     try {
       return db(universitiesTable)
-      .insert(university)
-      .onConflict(upsertingKey)
-      .merge({ // update every field and add updatedAt
-        name: university.name,
-        emailSSU: university.emailSSU,
-        emailUniversity: university.emailUniversity,
-        billingEmail: university.billingEmail,
-        updatedAt,
-      });
+        .insert(university)
+        .onConflict(upsertingKey)
+        .merge({
+          // update every field and add updatedAt
+          name: university.name,
+          emailSSU: university.emailSSU,
+          emailUniversity: university.emailUniversity,
+          billingEmail: university.billingEmail,
+          updatedAt,
+        });
     } catch (err) {
       console.error(`Error to insert ${university}`, err);
       return Promise.resolve([]);
@@ -34,7 +32,7 @@ const upsertMany = async (universitiesList: University[]): Promise<void> => {
   console.debug('UPSERT universities done');
 };
 
-const getById = async (universityId: string) : Promise<University> => {
+const getById = async (universityId: string): Promise<University> => {
   try {
     return db(universitiesTable).where('id', universityId).first();
   } catch (err) {
@@ -54,9 +52,11 @@ const getAll = async (): Promise<University[]> => {
 
 const insertByName = async (name: string): Promise<University> => {
   try {
-    const universityArray = await db(universitiesTable).insert({
-      name,
-    }).returning('*');
+    const universityArray = await db(universitiesTable)
+      .insert({
+        name,
+      })
+      .returning('*');
     return universityArray[0];
   } catch (err) {
     console.error("Erreur de sauvegarde de l'université", err);
@@ -64,42 +64,19 @@ const insertByName = async (name: string): Promise<University> => {
   }
 };
 
-const getAssignedUniversityId = (psychologist: Psychologist, universities: University[]): string | null => {
-  if (psychologist.assignedUniversityId) {
-    return psychologist.assignedUniversityId;
-  }
-
-  const departement = department.getNumberFromString(psychologist.departement);
-  if (!departement) {
-    console.log(`No departement found - psy id ${psychologist.dossierNumber}`);
-    return null;
-  }
-
-  const correspondingUniName: string = departementToUniversityName[departement];
-  if (!correspondingUniName) {
-    console.log(`No corresponding uni name found for - departement ${departement}`);
-    return null;
-  }
-
-  const foundUni = universities.find((uni) => uni.name.trim() === correspondingUniName);
-  if (foundUni) {
-    return foundUni.id;
-  }
-  return null;
-};
-
 const getEmailsTo = (university: University): string | undefined => {
   if (university.emailUniversity) {
     return university.emailUniversity.split(' ; ').join(',');
   }
-  return university.emailSSU ? university.emailSSU.split(' ; ').join(',') : undefined;
+  return university.emailSSU
+    ? university.emailSSU.split(' ; ').join(',')
+    : undefined;
 };
 
 export default {
   upsertMany,
   getById,
   getAll,
-  getAssignedUniversityId,
   getEmailsTo,
   insertByName,
 };
