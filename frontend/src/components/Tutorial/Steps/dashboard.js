@@ -10,14 +10,9 @@ const steps = [
   {
     placement: 'top-start',
     target: '#convention-form',
-    shouldSkip: user => Promise.resolve(user.convention),
-    content: "Il est important de nous signaler quand votre convention est signée. N'oubliez pas de mettre ce champ à jour.",
-  },
-  {
-    placement: 'top-start',
-    target: '#show-convention-form',
-    shouldSkip: user => Promise.resolve(!user.convention || user.convention.isConventionSigned),
-    content: "Ce bouton nous permet de suivre l'état de votre convention. Il est important de nous signaler quand celle-ci est signée.",
+    shouldSkip: (user) => Promise.resolve(user.convention),
+    content:
+      "Il est important de nous signaler quand votre convention est signée. N'oubliez pas de mettre ce champ à jour.",
   },
   {
     placement: 'top-start',

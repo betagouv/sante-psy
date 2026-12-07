@@ -36,8 +36,11 @@ const steps = [
   {
     placement: 'top-start',
     target: '#no-convention-alert',
-    shouldSkip: user => Promise.resolve(user.convention && user.convention.isConventionSigned),
-    content: 'Avant de pouvoir accéder à vos informations de facturation, vous devez signer votre convention.',
+    //TODO: replace this
+    // shouldSkip: user => Promise.resolve(user.convention && user.convention.isConventionSigned),
+    shouldSkip: (user) => Promise.resolve(true),
+    content:
+      'Avant de pouvoir accéder à vos informations de facturation, vous devez signer votre convention.',
   },
   {
     placement: 'top-start',

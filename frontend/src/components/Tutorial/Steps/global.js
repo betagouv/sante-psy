@@ -21,14 +21,12 @@ const steps = [
   {
     placement: 'top-start',
     target: '#show-public-profile-button',
-    shouldSkip: () => agent.Psychologist.getProfile().then(psychologist => !psychologist.active),
-    content: 'Pour voir ce à quoi les étudiants ont accès, vous pouvez cliquer sur ce bouton.',
-  },
-  {
-    placement: 'top-start',
-    target: '#show-convention-form',
-    shouldSkip: user => Promise.resolve(!user.convention || user.convention.isConventionSigned),
-    content: "Ce bouton nous permet de suivre l'état de votre convention. Il est important de nous signaler quand celle-ci est signée.",
+    shouldSkip: () =>
+      agent.Psychologist.getProfile().then(
+        (psychologist) => !psychologist.active,
+      ),
+    content:
+      'Pour voir ce à quoi les étudiants ont accès, vous pouvez cliquer sur ce bouton.',
   },
   {
     placement: 'top-start',

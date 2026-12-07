@@ -20,11 +20,9 @@ describe('psyLoginController', async () => {
         },
       ]);
       const psy = create.getOnePsy({
-        assignedUniversityId: universityId,
         useFirstNames: 'George',
         useLastName: 'Sand',
       });
-      psy.isConventionSigned = true;
       await dbPsychologists.upsertMany([psy]);
 
       return chai
@@ -48,7 +46,6 @@ describe('psyLoginController', async () => {
             'adeli',
             'address',
             'otherAddress',
-            'convention',
             'active',
             'hasSeenTutorial',
             'createdAt',
@@ -61,15 +58,6 @@ describe('psyLoginController', async () => {
           res.body.user.email.should.equal(psy.email);
           res.body.user.adeli.should.equal(psy.adeli);
           res.body.user.active.should.equal(psy.active);
-          res.body.user.convention.should.have.all.keys(
-            'isConventionSigned',
-            'universityName',
-            'universityId',
-          );
-          res.body.user.convention.isConventionSigned.should.equal(true);
-          res.body.user.convention.universityName.should.equal(
-            'Monster university',
-          );
           res.body.user.address.should.equal(psy.address);
         });
     });

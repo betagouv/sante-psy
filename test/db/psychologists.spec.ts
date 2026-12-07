@@ -1,6 +1,5 @@
 import { assert, expect } from 'chai';
 import sinon from 'sinon';
-import dbUniversities from '../../db/universities';
 import dbPsychologists from '../../db/psychologists';
 import dbSuspensionReasons from '../../db/suspensionReasons';
 import clean from '../helper/clean';
@@ -324,105 +323,6 @@ describe('DB Psychologists', () => {
       const psy = await create.insertOnePsy({ personalEmail: 'loginemail@beta.gouv.fr', state: DossierState.accepte });
       const result = await dbPsychologists.getNotYetAcceptedByEmail(psy.personalEmail);
       assert.isUndefined(result);
-    });
-  });
-
-  describe('updateConventionInfo', () => {
-    it('should update conventionInfo', async () => {
-      const psy = await create.insertOnePsy();
-      const savedPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
-      // Check that fields are not set pre-test
-      expect(savedPsy.isConventionSigned).to.be.false;
-
-      await dbPsychologists.updateConventionInfo(
-        savedPsy.dossierNumber,
-        true, // isConventionSigned
-      );
-
-      const updatedPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
-      expect(updatedPsy.isConventionSigned).to.equal(true);
-    });
-
-    it('should not update conventionInfo if psychologistId is unknown', async () => {
-      const unknownPsyId = '390e285c-ed4a-4ce4-ac30-59bb3adf0675';
-
-      try {
-        await dbPsychologists.updateConventionInfo(
-          unknownPsyId,
-          true, // isConventionSigned
-        );
-        expect.fail('updateConventionInfo should have thrown error');
-      } catch (err) {
-        // pass
-      }
-    });
-  });
-
-  describe('getConventionInfo', () => {
-    it('should return assignedUniID, name and signedConvention,', async () => {
-      const univName = 'Fake Uni';
-      const university = await dbUniversities.insertByName(univName);
-      const isConventionSigned = true;
-      const psy = create.getOnePsy({ assignedUniversityId: university.id });
-      await dbPsychologists.upsertMany([psy]);
-      const savedPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
-
-      await dbPsychologists.updateConventionInfo(
-        savedPsy.dossierNumber,
-        isConventionSigned, // isConventionSigned
-      );
-
-      const currentConvention = await dbPsychologists.getConventionInfo(savedPsy.dossierNumber);
-      expect(currentConvention.isConventionSigned).to.equal(isConventionSigned);
-      expect(currentConvention.universityId).to.equal(university.id);
-      expect(currentConvention.universityName).to.equal(univName);
-    });
-
-    it('should return undefined if no university is linked to the psy', async () => {
-      const psy = create.getOnePsy({ assignedUniversityId: null });
-      await dbPsychologists.upsertMany([psy]);
-      const savedPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
-
-      const currentConvention = await dbPsychologists.getConventionInfo(savedPsy.dossierNumber);
-
-      expect(currentConvention).to.equal(undefined);
-      expect(currentConvention).to.equal(undefined);
-    });
-  });
-
-  describe('saveAssignedUniversity', () => {
-    it('should update assignedUniversityId', async () => {
-      const univName = 'Fake Uni';
-      const university = await dbUniversities.insertByName(univName);
-      const psy = create.getOnePsy({ assignedUniversityId: null });
-      await dbPsychologists.upsertMany([psy]);
-      const savedPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
-      // Check that fields are not set pre-test
-      expect(savedPsy.assignedUniversityId).to.not.equal(university.id);
-
-      await dbPsychologists.saveAssignedUniversity(
-        savedPsy.dossierNumber,
-        university.id,
-      );
-
-      const updatedPsy = await dbPsychologists.getAcceptedByEmail(psy.personalEmail);
-
-      expect(updatedPsy.assignedUniversityId).to.equal(university.id);
-    });
-
-    it('should not update assignedUniversityId if psychologistId is unknown', async () => {
-      const univUUID = '736bd860-3928-457e-9f40-3f367c36be30';
-      const unknownPsyId = '390e285c-ed4a-4ce4-ac30-59bb3adf0675';
-
-      try {
-        await dbPsychologists.saveAssignedUniversity(
-          unknownPsyId,
-          univUUID,
-        );
-        expect.fail('saveAssignedUniversity should have thrown error');
-      } catch (err) {
-        // pass
-      }
     });
   });
 

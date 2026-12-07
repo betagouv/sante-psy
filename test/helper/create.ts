@@ -219,7 +219,6 @@ const getOnePsy = (psychologist: Partial<Psychologist> = {}): Psychologist => {
     // eslint-disable-next-line max-len
     training: '["Connaissance et pratique des outils diagnostic psychologique","Connaissance des troubles psychopathologiques du jeune adulte : dépressions","risques suicidaires","addictions","comportements à risque","troubles alimentaires","décompensation schizophrénique","psychoses émergeantes ainsi qu’une pratique de leur repérage","Connaissance et pratique des dispositifs d’accompagnement psychologique et d’orientation (CMP...)"]',
     languages: faker.helpers.arrayElement(languages),
-    isConventionSigned: false,
     createdAt: new Date(),
     active: true,
     acceptationDate: null,
@@ -229,17 +228,17 @@ const getOnePsy = (psychologist: Partial<Psychologist> = {}): Psychologist => {
   };
 };
 
-const insertOnePsy = async (psychologist: Partial<Psychologist> = {}, withUniversity = true): Promise<Psychologist> => {
-  let universityId = null;
+const insertOnePsy = async (
+  psychologist: Partial<Psychologist> = {},
+  withUniversity = true,
+): Promise<Psychologist> => {
   if (withUniversity) {
     const university = getOneUniversity(faker.company.name());
     await dbUniversities.upsertMany([university]);
-    universityId = university.id;
   }
 
   const psy = getOnePsy({
     ...psychologist,
-    assignedUniversityId: universityId,
   });
   await dbPsychologists.upsertMany([psy]);
 

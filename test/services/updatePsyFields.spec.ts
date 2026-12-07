@@ -104,8 +104,6 @@ describe('Update psy fields', () => {
         diploma: 'diploma',
         diplomaYear: '05 février 2002',
         dossierNumber: 'dossierNumber',
-        assignedUniversityId: 'assignedUniversityId',
-        isConventionSigned: true,
         selfModified: true,
         active: true,
         hasSeenTutorial: false,
@@ -127,8 +125,8 @@ describe('Update psy fields', () => {
         expect(editablePsy).to.not.have.own.property(key);
       });
 
-      ['dossierNumber',
-        'isConventionSigned',
+      [
+        'dossierNumber',
         'selfModified',
         'active',
         'inactiveUntil',

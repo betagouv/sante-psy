@@ -1,7 +1,4 @@
 /* eslint-disable cypress/no-unnecessary-waiting */
-const {
-  checkConvention,
-} = require('../../src/services/conventionVerification');
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB, resetTutorial } = require('./utils/db');
 
@@ -36,7 +33,6 @@ describe('Global tutorial', () => {
     cy.intercept('PUT', '/api/psychologist/*/seeTutorial').as('seeTutorial');
     resetDB();
     loginDefaultPsy();
-    checkConvention();
     resetTutorial();
 
     cy.visit('/psychologue/tableau-de-bord');
@@ -66,7 +62,6 @@ describe('Other tutorials', () => {
 
     resetDB();
     loginDefaultPsy();
-    checkConvention();
   });
   tutorials.map((tutorial) =>
     it(`Should display tutorial for ${tutorial.page}`, () => {

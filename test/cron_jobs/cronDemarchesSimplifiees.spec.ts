@@ -75,11 +75,7 @@ describe('checkForMultipleAcceptedDossiers', () => {
   });
 
   it('should notify if two accepted dossiers for the same person', async () => {
-    const university = await create.createUniversity();
-    const psy = create.getOnePsy({
-      assignedUniversityId: university.id,
-      isConventionSigned: true,
-    });
+    const psy = create.getOnePsy();
     psy.state = DossierState.accepte;
     psy.dossierNumber = '27172a9b-5081-4502-9022-b17510ba40a1';
     await dbPsychologists.upsertMany([psy]);
@@ -136,7 +132,6 @@ describe('DS integration tests', () => {
     archived: false,
     state: DossierState.accepte,
     personalEmail: 'anais.altun@beta.gouv.fr',
-    isConventionSigned: null,
     selfModified: false,
     hasSeenTutorial: false,
     acceptationDate: new Date('2025-01-29T00:00:00.000Z'),
@@ -173,7 +168,6 @@ describe('DS integration tests', () => {
     archived: false,
     state: DossierState.accepte,
     personalEmail: 'donia.benharara@beta.gouv.fr',
-    isConventionSigned: null,
     selfModified: false,
     hasSeenTutorial: false,
     acceptationDate: new Date('2025-01-29T00:00:00.000Z'),
@@ -183,22 +177,18 @@ describe('DS integration tests', () => {
     await clean.psychologists();
   });
 
-  const verifyPsy = async (id, expected, universityId = undefined) => {
+  const verifyPsy = async (id, expected) => {
     const {
       createdAt,
       updatedAt,
       dossierNumber,
       inactiveUntil,
       active,
-      assignedUniversityId,
       useFirstNames,
       useLastName,
       ...psy
     } = await dbPsychologists.getById(id);
     psy.should.eql(expected);
-    if (universityId) {
-      assignedUniversityId.should.equals(universityId);
-    }
   };
 
   it('should import all data from DS', async () => {
@@ -214,26 +204,28 @@ describe('DS integration tests', () => {
     const xavierUniversity = await dbUniversities.insertByName('xavierU');
 
     // @ts-expect-error => test
-    await dbPsychologists.upsertMany([{
-      ...anais,
-      training: JSON.stringify(anais.training),
-      dossierNumber: anaisId,
-      firstNames: 'Paulo',
-      description: 'Biz dev indispensable le jour, master en deguisement la nuit',
-      selfModified: false,
-      assignedUniversityId: paulUniversity.id,
-    },
-    // @ts-expect-error => test
-    {
-      ...donia,
-      training: JSON.stringify(donia.training),
-      dossierNumber: doniaId,
-      firstNames: 'Raviere',
-      diploma: 'BTS de claquettes',
-      description: 'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
-      selfModified: true,
-      assignedUniversityId: xavierUniversity.id,
-    }]);
+    await dbPsychologists.upsertMany([
+      {
+        ...anais,
+        training: JSON.stringify(anais.training),
+        dossierNumber: anaisId,
+        firstNames: 'Paulo',
+        description:
+          'Biz dev indispensable le jour, master en deguisement la nuit',
+        selfModified: false,
+      },
+      // @ts-expect-error => test
+      {
+        ...donia,
+        training: JSON.stringify(donia.training),
+        dossierNumber: doniaId,
+        firstNames: 'Raviere',
+        diploma: 'BTS de claquettes',
+        description:
+          'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
+        selfModified: true,
+      },
+    ]);
 
     const result = await cronDemarchesSimplifiees.importEveryDataFromDSToPG();
     result.should.be.true;

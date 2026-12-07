@@ -1,7 +1,6 @@
 import express from 'express';
 
 import psyProfileController from '../controllers/psyProfileController';
-import conventionController from '../controllers/conventionController';
 import access from '../utils/access';
 import { emailValidator } from '../controllers/validators/studentValidators';
 import {
@@ -12,12 +11,6 @@ import {
 const router = express.Router();
 
 router.use(access.requirePsyRole);
-
-router.post(
-  '/convention',
-  conventionController.updateValidators,
-  conventionController.update,
-);
 
 router.post('/activate', psyProfileController.activate);
 router.post(

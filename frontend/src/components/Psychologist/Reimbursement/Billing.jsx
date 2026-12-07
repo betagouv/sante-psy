@@ -66,7 +66,8 @@ const Billing = () => {
     month.month,
     month.year,
   );
-  const canGenerateBill = user.convention && user.convention.isConventionSigned;
+  //TODO: replace this
+  const canGenerateBill = true; //user.convention && user.convention.isConventionSigned;
   return (
     <>
       <CallOut>

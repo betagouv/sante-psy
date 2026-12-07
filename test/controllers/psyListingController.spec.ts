@@ -16,7 +16,6 @@ describe('psyListingController', () => {
       lastName: 'Hugo',
       description: 'Psychologue spécialisé en anxiété',
       languages: 'français, anglais, arabe',
-      isConventionSigned: true,
     });
     psyActive2 = await create.insertOnePsy({
       personalEmail: 'active2@beta.gouv.fr',
@@ -26,13 +25,11 @@ describe('psyListingController', () => {
       useLastName: 'Sand',
       description: 'Psychologue en gestion du stress et amie de Victor',
       languages: 'Francais, espagnol',
-      isConventionSigned: true,
     });
     await create.getOneInactivePsy();
     await create.insertOnePsy({
       personalEmail: 'archived@beta.gouv.fr',
       archived: true,
-      isConventionSigned: true,
     });
   });
 

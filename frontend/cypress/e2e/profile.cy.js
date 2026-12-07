@@ -1,6 +1,3 @@
-const {
-  checkConvention,
-} = require('../../src/services/conventionVerification');
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB } = require('./utils/db');
 const { selectNextCalendarDate } = require('./utils/calendar');
@@ -16,7 +13,6 @@ describe('Profile', () => {
 
     resetDB();
     loginDefaultPsy();
-    checkConvention();
 
     cy.visit('/psychologue/tableau-de-bord');
     cy.wait('@config');
@@ -242,15 +238,6 @@ describe('Profile', () => {
     it('should suspend profile forever because of reimbursements not there', () => {
       checkSuspension(
         'reimbursments',
-        'forever',
-        () => new Date('9999/12/30'),
-        () => new Date('10000/01/01'),
-      );
-    });
-
-    it('should suspend profile forever because of convention not signed', () => {
-      checkSuspension(
-        'convention',
         'forever',
         () => new Date('9999/12/30'),
         () => new Date('10000/01/01'),

@@ -66,14 +66,6 @@ const Config = { get: () => clientWithoutErrorManagement.get('/config') };
 
 const Contact = { send: (message) => client.post('/contact', message) };
 
-const Convention = {
-  save: (convention) =>
-    client.post(
-      `/psychologist/${store.userStore.user.dossierNumber}/convention`,
-      convention,
-    ),
-};
-
 const Patient = {
   create: (patient) => client.post('/patients/', patient),
   delete: (id) => client.delete(`/patients/${id}`),
@@ -177,7 +169,6 @@ export default {
   Auth,
   Config,
   Contact,
-  Convention,
   Patient,
   Psychologist,
   Statistics,

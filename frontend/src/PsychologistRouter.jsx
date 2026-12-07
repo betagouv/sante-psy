@@ -15,7 +15,6 @@ import Notification from 'components/Notification/Notification';
 import GlobalNotification from 'components/Notification/GlobalNotification';
 import Billing from 'components/Psychologist/Reimbursement/Billing';
 import BillingInfoPage from 'components/Psychologist/Reimbursement/BillingInfoPage';
-import ConventionForm from 'components/Psychologist/PsyDashboard/PsySection/ConventionForm';
 import SuspendProfile from 'components/Psychologist/PsyDashboard/PsySection/SuspendProfile';
 import EditProfile from 'components/Psychologist/PsyDashboard/PsySection/EditProfile';
 
@@ -47,18 +46,6 @@ const PsychologistRouter = () => {
           title: (
             <>
               Mes informations <b>Annuaire</b>
-            </>
-          ),
-        };
-      case 'ma-convention':
-        return {
-          breadCrumbs: [
-            { href: '/psychologue/tableau-de-bord', label: 'Tableau de bord' },
-          ],
-          currentBreadCrumb: 'Ma convention',
-          title: (
-            <>
-              Ma <b>convention</b>
             </>
           ),
         };
@@ -153,12 +140,6 @@ const PsychologistRouter = () => {
   return (
     <Page {...getPageProps()} psyPage withContact>
       <Announcement />
-      {user.convention && user.convention.isConventionSigned === null && (
-        <Notification type="info">
-          Veuillez indiquer l&lsquo;état de votre conventionnement sur la page{' '}
-          <HashLink to="/psychologue/ma-convention">Ma convention</HashLink>
-        </Notification>
-      )}
       {user && !user.active && (
         <Notification type="warning">
           Votre profil n&lsquo;est plus visible dans l&lsquo;annuaire.{' '}
@@ -193,11 +174,6 @@ const PsychologistRouter = () => {
           exact
           path="/informations-facturation"
           element={<BillingInfoPage />}
-        />
-        <Route
-          exact
-          path="/ma-convention"
-          element={<ConventionForm checkDefaultValue />}
         />
         <Route exact path="/ma-disponibilite" element={<SuspendProfile />} />
         <Route

@@ -279,7 +279,6 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
   if (role === 'psy') {
     const psy = await dbPsychologists.getById(userId);
     if (psy) {
-      const convention = await dbPsychologists.getConventionInfo(userId);
       let inactiveReason;
       let inactiveUntil;
       if (!psy.active) {
@@ -304,7 +303,6 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
           address: psy.address,
           otherAddress: psy.otherAddress,
           email: psy.email,
-          convention,
           active: psy.active,
           hasSeenTutorial: psy.hasSeenTutorial,
           createdAt: psy.createdAt,
@@ -344,7 +342,6 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
     // Backward compatibility: check both tables if role is missing
     const psy = await dbPsychologists.getById(userId);
     if (psy) {
-      const convention = await dbPsychologists.getConventionInfo(userId);
       const { reason: inactiveReason, until: inactiveUntil } = psy.active
         ? { reason: undefined, until: undefined }
         : await dbSuspensions.getByPsychologist(psy.dossierNumber);
@@ -361,7 +358,6 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
           address: psy.address,
           otherAddress: psy.otherAddress,
           email: psy.email,
-          convention,
           active: psy.active,
           hasSeenTutorial: psy.hasSeenTutorial,
           createdAt: psy.createdAt,

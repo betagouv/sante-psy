@@ -1,9 +1,6 @@
-const {
-  checkConvention,
-} = require('../../src/services/conventionVerification');
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB } = require('./utils/db');
-const { removeConvention, suspend } = require('./utils/psychologist');
+const { suspend } = require('./utils/psychologist');
 
 describe('Appointments', () => {
   beforeEach(() => {
@@ -17,7 +14,6 @@ describe('Appointments', () => {
 
     resetDB();
     loginDefaultPsy();
-    checkConvention();
 
     cy.visit('/psychologue/mes-seances');
     cy.wait('@config');
@@ -47,21 +43,6 @@ describe('Appointments', () => {
       cy.get(
         '[data-test-id="notification-info"] .notification-description',
       ).should('not.exist');
-    });
-
-    it('should display convention reminder only when no convention', () => {
-      // Only error message is the announcement
-      cy.get('[data-test-id="notification-info"]').should('have.length', 1);
-      removeConvention('login@beta.gouv.fr');
-      cy.reload();
-      // Now we have both
-      cy.get('[data-test-id="notification-info"] .notification-description')
-        .should('have.length', 2)
-        .last()
-        .should(
-          'have.text',
-          'Veuillez indiquer l‘état de votre conventionnement sur la page Ma convention',
-        );
     });
   });
 

@@ -43,33 +43,6 @@ const ConventionAvailabilitySection = ({ user }) => {
   return (
     <section className={styles.psyDashboardCard}>
       <Button
-        id="show-convention-form"
-        data-test-id="show-convention-form"
-        priority="secondary"
-        className={styles.psyDashboardConvention}
-        linkProps={{
-          to: '/psychologue/ma-convention',
-        }}
-        iconId="fr-icon-edit-line"
-        iconPosition="right"
-      >
-        {user.convention && user.convention.isConventionSigned ? (
-          <span>
-            <img src={greenCircleIcon} alt="green circle" />
-            <p>
-              Convention : <b>Signée</b>
-            </p>
-          </span>
-        ) : (
-          <span>
-            <img src={redCircleIcon} alt="red circle" />
-            <p>
-              Convention : <b>Pas encore signée</b>
-            </p>
-          </span>
-        )}
-      </Button>
-      <Button
         priority="secondary"
         className={styles.psyDashboardAvailability}
         linkProps={{

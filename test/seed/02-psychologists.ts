@@ -1,11 +1,7 @@
 import create from '../helper/create';
 
 import { DossierState } from '../../types/DossierState';
-import uuid from '../../utils/uuid';
-import universities from '../../utils/universities';
-import {
-  psychologistsTable,
-} from '../../db/tables';
+import { psychologistsTable } from '../../db/tables';
 import { Knex } from 'knex';
 
 export const mails = [
@@ -29,8 +25,6 @@ export const seed = async (knex: Knex): Promise<void> => {
     ...mails.map((mail, index) => create.getOnePsy(
       {
         personalEmail: mail,
-        assignedUniversityId: uuid.generateFromString(`university-${universities[index + 1]}`),
-        isConventionSigned: mail !== 'login@beta.gouv.fr',
         createdAt: new Date('2023-01-01T00:00:00Z'),
       },
     )),
