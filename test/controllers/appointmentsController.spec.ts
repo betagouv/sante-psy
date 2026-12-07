@@ -1,7 +1,7 @@
 import chai, { expect } from 'chai';
 import sinon from 'sinon';
 import app from '../../index';
-import clean from '../helper/clean';
+import clean, { cleanConventions } from '../helper/clean';
 import create from '../helper/create';
 import dbAppointments from '../../db/appointments';
 import dbPatients from '../../db/patients';
@@ -15,6 +15,9 @@ import {
   ERROR_MESSAGE_APPOINTMENT_BEFORE_LAST_MONTH,
   ERROR_MESSAGE_APPOINTMENT_TOO_MANY_APPOINTMENTS,
 } from '../../controllers/appointmentsController';
+import { createConvention } from '../../db/conventions';
+import { University } from '../../types/University';
+import { Patient } from '../../types/Patient';
 
 const postAppointment = ({
   psyId = null,
@@ -44,6 +47,12 @@ const confirmResError = async (res, psyId = null, errorMessage = '') => {
     expect(appointmentArray).to.have.length(0);
   }
 };
+
+const getClock = (str) =>
+  sinon.useFakeTimers({
+    now: new Date(str),
+    toFake: ['Date'], // only fake Date, not setTimeout/setInterval/etc.
+  });
 
 async function insertPatientInfoInDb(psy: Psychologist) {
   const student = await create.insertOneStudent();
@@ -717,6 +726,113 @@ describe('appointmentsController', () => {
           expect(patientAppointments2).to.have.length(4);
           return Promise.resolve();
         });
+    });
+  });
+
+  describe('needs active convention', () => {
+    let psy: Psychologist;
+    let university: University;
+    let patient: Patient;
+    let clock: sinon.SinonFakeTimers;
+
+    beforeEach(async () => {
+      await cleanConventions();
+      await clean.appointments();
+      await clean.patients();
+      await clean.students();
+      psy = await create.insertOnePsy({ createdAt: new Date('2020-01-01') });
+      university = await create.createUniversity();
+      const student = await create.insertOneStudent();
+      patient = await dbPatients.insert(psy.dossierNumber, student.id);
+
+      // psy has convention 2027-01-01 <-> 2027-12-31
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2027-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
+    });
+
+    afterEach(async () => {
+      clock.restore();
+      await cleanConventions();
+      await clean.appointments();
+      await clean.patients();
+      await clean.students();
+    });
+
+    it('should allow appointment before trigger date without convention', async () => {
+      clock = getClock('2027-01-12');
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2026-12-31'),
+      });
+      expect(res.status).to.equal(200);
+    });
+
+    it('should allow appointment after trigger date when within convention range', async () => {
+      clock = getClock('2027-06-30');
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2027-06-15'),
+      });
+      expect(res.status).to.equal(200);
+    });
+
+    it('should reject appointment after trigger date when outside convention range', async () => {
+      clock = getClock('2028-01-31');
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2028-01-15'),
+      });
+      expect(res.status).to.equal(400);
+      expect(res.body.message).to.include('convention active');
+    });
+
+    it('should reject appointment after trigger date when psy has no convention at all', async () => {
+      clock = getClock('2027-07-01');
+      const psyWithoutConvention = await create.insertOnePsy({
+        createdAt: new Date('2020-01-01'),
+      });
+      const student2 = await create.insertOneStudent();
+      const patient2 = await dbPatients.insert(
+        psyWithoutConvention.dossierNumber,
+        student2.id,
+      );
+
+      const res = await postAppointment({
+        psyId: psyWithoutConvention.dossierNumber,
+        patientId: patient2.id,
+        date: new Date('2027-06-15'),
+      });
+      expect(res.status).to.equal(400);
+      expect(res.body.message).to.include('convention active');
+    });
+
+    it('should store convention_id on appointment when convention is active even before trigger date', async () => {
+      clock = getClock('2027-01-15');
+      await cleanConventions();
+      const earlyConvention = await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2026-01-01'),
+        endDate: new Date('2026-12-31'),
+      });
+
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2026-12-15'),
+      });
+
+      expect(res.status).to.equal(200);
+
+      const appointments = await dbAppointments.getAll(psy.dossierNumber);
+      expect(appointments[0].convention_id).to.equal(earlyConvention.id);
     });
   });
 });

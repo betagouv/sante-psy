@@ -220,6 +220,7 @@ const insert = async (
   appointmentDate: Date,
   patientId: string,
   psychologistId: string,
+  conventionId?: string | null,
 ): Promise<Appointment> => {
   try {
     const insertedArray = await db(appointmentsTable)
@@ -227,6 +228,7 @@ const insert = async (
         psychologistId,
         appointmentDate,
         patientId,
+        convention_id: conventionId,
       })
       .returning('*');
     return insertedArray[0];

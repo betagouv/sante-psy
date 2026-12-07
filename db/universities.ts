@@ -7,7 +7,7 @@ import db from './db';
 import { University } from '../types/University';
 
 const upsertMany = async (universitiesList: University[]): Promise<void> => {
-  console.log(`UPSERT of ${universitiesList.length} universities....`);
+  console.debug(`UPSERT of ${universitiesList.length} universities....`);
   const updatedAt = date.now(); // use to perform UPSERT in PG
 
   const upsertArray = universitiesList.map((university) => {
@@ -31,7 +31,7 @@ const upsertMany = async (universitiesList: University[]): Promise<void> => {
   });
 
   await Promise.all(upsertArray);
-  console.log('UPSERT universities done');
+  console.debug('UPSERT universities done');
 };
 
 const getById = async (universityId: string) : Promise<University> => {

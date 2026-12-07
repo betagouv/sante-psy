@@ -2,6 +2,8 @@ import { Convention, ConventionTerminationReason } from '../types/Convention';
 import db from './db';
 import { conventionsTable } from './tables';
 
+export const CONVENTION_REQUIRED_FROM = new Date('2027-01-01');
+
 type CreateConventionParams = {
   psychologistId: string;
   universityId: string;
@@ -70,3 +72,13 @@ export const getConventionsByPsychologistId = async (
     throw new Error('Erreur lors de la récupération des conventions');
   }
 };
+
+export const getActiveConventionForPsyAtDate = async (
+  psychologistId: string,
+  date: Date,
+): Promise<Convention | undefined> =>
+  db(conventionsTable)
+    .where({ psychologist_id: psychologistId })
+    .where('start_date', '<=', date)
+    .where('end_date', '>=', date)
+    .first();
