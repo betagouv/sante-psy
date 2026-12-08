@@ -7,7 +7,7 @@ import agent from 'services/agent';
 import ScrollToTop from 'components/ScrollToTop/ScrollToTop';
 import styles from './seePatient.cssmodule.scss';
 import PatientAppointments from './PatientAppointments';
-import NewAppointmentSeeCertificate from '../Appointments/NewAppointmentSeeCertificate';
+import CertificateViewer from 'components/Certificate/CertificateViewer';
 import { getUnivYear } from 'services/univYears';
 import PatientStatus from './PatientStatus';
 import { Stack } from 'components/Utils/Stack';
@@ -57,7 +57,7 @@ const SeePatient = () => {
                 <h4>
                   Justificatif pour l'année {getUnivYear(new Date(), '-')}
                 </h4>
-                <NewAppointmentSeeCertificate
+                <CertificateViewer
                   studentId={patient.student.id}
                   univYear={getUnivYear(new Date(), '-')}
                   className={styles.certificatePreview}

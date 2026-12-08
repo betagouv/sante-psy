@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useStore } from 'stores';
 import { Link } from 'react-router-dom';
 import StudentHistory from './StudentHistory/StudentHistory';
+import StudentCertificatePreview from './Certificate/StudentCertificatePreview';
 import styles from './homepage.cssmodule.scss';
 import { Alert } from '@codegouvfr/react-dsfr/Alert';
 import { formatFrenchDateNoWeekday } from 'services/date';
@@ -40,6 +41,9 @@ const StudentHomepage = () => {
               </ul>
             }
           />
+          {user.needsToUploadCertificate === false && (
+            <StudentCertificatePreview studentId={user.id} />
+          )}
         </div>
         <div className={styles.headerProfile}>
           <div className={styles.firstNameGroup}>

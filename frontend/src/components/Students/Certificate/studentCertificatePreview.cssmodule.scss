@@ -1,0 +1,16 @@
+.box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--border-default-grey);
+}
+
+.certificateViewer {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 14rem);
+
+  @media (min-width: 48em) {
+    height: calc(80vh - 13rem);
+  }
+}
