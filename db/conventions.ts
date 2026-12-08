@@ -5,7 +5,11 @@ import {
   ConventionUniversity,
 } from '../types/Convention';
 import db from './db';
-import { conventionsTable, universitiesTable } from './tables';
+import {
+  appointmentsTable,
+  conventionsTable,
+  universitiesTable,
+} from './tables';
 
 export const CONVENTION_REQUIRED_FROM = new Date('2027-01-01');
 
@@ -46,6 +50,13 @@ export const createConvention = async ({
         comment,
       })
       .returning('*')) as Convention[];
+
+    // when creating a convention, we assign already existing appointments to it
+    await db(appointmentsTable)
+      .where({ psychologistId: convention.psychologist_id })
+      .andWhere('appointmentDate', '>=', convention.start_date)
+      .andWhere('appointmentDate', '<=', convention.end_date)
+      .update({ convention_id: convention.id });
 
     return convention;
   } catch (err) {
