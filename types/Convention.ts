@@ -18,3 +18,19 @@ export type Convention = {
   created_at: Date;
   updated_at: Date;
 };
+
+type ConventionPeriod = {
+  start_date: Date;
+  end_date: Date;
+  university_id: string;
+  termination_reason: ConventionTerminationReason | null;
+};
+export type ConventionStatus = {
+  currentConvention: {
+    start_date: Date;
+    end_date: Date;
+    university_id: string;
+  } | null;
+  isRadiated: boolean;
+  activePeriods: ConventionPeriod[];
+};

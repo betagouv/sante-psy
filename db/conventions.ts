@@ -1,4 +1,8 @@
-import { Convention, ConventionTerminationReason } from '../types/Convention';
+import {
+  Convention,
+  ConventionStatus,
+  ConventionTerminationReason,
+} from '../types/Convention';
 import db from './db';
 import { conventionsTable } from './tables';
 
@@ -70,6 +74,60 @@ export const getConventionsByPsychologistId = async (
   } catch (err) {
     console.error('Error while getting conventions by psychologist id', err);
     throw new Error('Erreur lors de la récupération des conventions');
+  }
+};
+
+export const getConventionStatusForPsychologist = async (
+  psychologistId: string,
+): Promise<ConventionStatus> => {
+  try {
+    const conventions = await getConventionsByPsychologistId(psychologistId);
+
+    if (conventions.length === 0) {
+      return {
+        currentConvention: null,
+        isRadiated: false,
+        activePeriods: [],
+      };
+    }
+
+    const today = new Date();
+
+    const currentConvention =
+      conventions.find(
+        (c) => new Date(c.start_date) <= today && new Date(c.end_date) >= today,
+      ) ?? null;
+
+    const isRadiated = conventions.some(
+      (c) => c.termination_reason === 'radiation',
+    );
+
+    const activePeriods = conventions.map((c) => ({
+      start_date: c.start_date,
+      end_date: c.end_date,
+      university_id: c.university_id,
+      termination_reason: c.termination_reason,
+    }));
+
+    return {
+      currentConvention: currentConvention
+        ? {
+            start_date: currentConvention.start_date,
+            end_date: currentConvention.end_date,
+            university_id: currentConvention.university_id,
+          }
+        : null,
+      isRadiated,
+      activePeriods,
+    };
+  } catch (err) {
+    console.error(
+      'Error while getting convention status for psychologist',
+      err,
+    );
+    throw new Error(
+      'Erreur lors de la récupération du statut de la convention',
+    );
   }
 };
 
