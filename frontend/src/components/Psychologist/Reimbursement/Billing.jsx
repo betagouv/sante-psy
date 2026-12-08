@@ -66,8 +66,6 @@ const Billing = () => {
     month.month,
     month.year,
   );
-  //TODO: replace this
-  const canGenerateBill = true; //user.convention && user.convention.isConventionSigned;
   return (
     <>
       <CallOut>
@@ -143,16 +141,13 @@ const Billing = () => {
               </div>
               <Button
                 id="billing-generation"
-                disabled={!canGenerateBill}
                 iconId="fr-icon-file-download-line"
                 onClick={() => {
-                  if (canGenerateBill) {
-                    billingInfoService.save(billingInfo);
-                    window.open(
-                      `/psychologue/bill/${month.month}/${month.year}`,
-                      '_blank',
-                    );
-                  }
+                  billingInfoService.save(billingInfo);
+                  window.open(
+                    `/psychologue/bill/${month.month}/${month.year}`,
+                    '_blank',
+                  );
                 }}
               >
                 Télécharger / Imprimer

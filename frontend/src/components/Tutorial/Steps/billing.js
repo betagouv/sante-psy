@@ -40,15 +40,6 @@ const steps = [
   },
   {
     placement: 'top-start',
-    target: '#no-convention-alert',
-    //TODO: replace this
-    // shouldSkip: user => Promise.resolve(user.convention && user.convention.isConventionSigned),
-    shouldSkip: (user) => Promise.resolve(true),
-    content:
-      'Avant de pouvoir accéder à vos informations de facturation, vous devez signer votre convention.',
-  },
-  {
-    placement: 'top-start',
     target: '#no-appointments',
     shouldSkip: async () => {
       const { haveAppointments, allExceeded } = await getAppointmentsForMonth(
@@ -92,17 +83,6 @@ const steps = [
   {
     placement: 'top-start',
     target: '#billing-generation',
-    shouldSkip: async (user) => {
-      if (!user.convention || !user.convention.isConventionSigned) {
-        return Promise.resolve(true);
-      }
-      const { haveAppointments, allExceeded } = await getAppointmentsForMonth(
-        new Date().getMonth() + 1,
-        new Date().getFullYear(),
-      );
-
-      return Promise.resolve(!haveAppointments || allExceeded);
-    },
     content:
       'Vous pouvez maintenant générer automatiquement une facture pré-remplie pour le mois séléctionné.',
   },
