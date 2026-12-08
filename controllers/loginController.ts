@@ -276,43 +276,7 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  if (role === 'psy') {
-    const psy = await dbPsychologists.getById(userId);
-    if (psy) {
-      let inactiveReason;
-      let inactiveUntil;
-      if (!psy.active) {
-        const suspension = await dbSuspensions.getByPsychologist(
-          psy.dossierNumber,
-        );
-        if (suspension) {
-          inactiveReason = suspension.reason;
-          inactiveUntil = suspension.until;
-        }
-      }
-
-      res.json({
-        role: 'psy',
-        user: {
-          dossierNumber: psy.dossierNumber,
-          firstNames: psy.firstNames,
-          lastName: psy.lastName,
-          useFirstNames: psy.useFirstNames,
-          useLastName: psy.useLastName,
-          adeli: psy.adeli,
-          address: psy.address,
-          otherAddress: psy.otherAddress,
-          email: psy.email,
-          active: psy.active,
-          hasSeenTutorial: psy.hasSeenTutorial,
-          createdAt: psy.createdAt,
-          inactiveReason,
-          inactiveUntil,
-        },
-      });
-      return;
-    }
-  } else if (role === 'student') {
+  if (role === 'student') {
     const student = await dbStudents.getById(userId);
     const currentUnivYear = getUnivYear(new Date());
 
