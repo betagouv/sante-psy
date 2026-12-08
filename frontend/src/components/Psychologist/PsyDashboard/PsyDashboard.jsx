@@ -23,7 +23,6 @@ const PsyProfile = () => {
     profilIssues: [],
     description: '',
   });
-  const [university, setUniversity] = useState();
 
   const loadPsychologist = () => {
     pullUser();
@@ -99,7 +98,9 @@ const PsyProfile = () => {
           <DescriptionSection psychologist={psychologist} />
         </div>
         <div className={styles.rightSection}>
-          <UnivContact university={university} />
+          <UnivContact
+            university={user.conventionStatus.currentConvention.university}
+          />
           <BillingInfoDashboard />
         </div>
       </div>

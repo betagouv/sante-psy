@@ -25,6 +25,7 @@ import {
   isStudentEligible,
   isStudentProfileComplete,
 } from '../db/studentEligibility';
+import { getConventionStatusForPsychologist } from '../db/conventions';
 
 const CONNEXION_EMAIL_SENT_MESSAGE = `Un email de connexion vient de vous être envoyé si votre adresse email 
       correspond bien à un utilisateur inscrit sur Santé Psy Étudiant. 
@@ -310,6 +311,10 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
         ? { reason: undefined, until: undefined }
         : await dbSuspensions.getByPsychologist(psy.dossierNumber);
 
+      const conventionStatus = await getConventionStatusForPsychologist(
+        psy.dossierNumber,
+      );
+
       res.json({
         role: 'psy',
         user: {
@@ -327,6 +332,7 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
           createdAt: psy.createdAt,
           inactiveReason,
           inactiveUntil,
+          conventionStatus,
         },
       });
       return;

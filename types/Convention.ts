@@ -19,17 +19,27 @@ export type Convention = {
   updated_at: Date;
 };
 
+export type ConventionUniversity = {
+  id: string;
+  name: string;
+  billingEmail: string;
+  emailSSU: string;
+  address: string;
+  city: string;
+  postalCode: string;
+};
+
 type ConventionPeriod = {
   start_date: Date;
   end_date: Date;
-  university_id: string;
+  university: ConventionUniversity;
   termination_reason: ConventionTerminationReason | null;
 };
 export type ConventionStatus = {
   currentConvention: {
     start_date: Date;
     end_date: Date;
-    university_id: string;
+    university: ConventionUniversity;
   } | null;
   isRadiated: boolean;
   activePeriods: ConventionPeriod[];

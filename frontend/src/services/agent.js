@@ -121,8 +121,6 @@ const Psychologist = {
 
 const Statistics = { getAll: () => client.get('/statistics') };
 
-const University = { getOne: (id) => client.get(`/universities/${id}`) };
-
 const Psy = {
   sendMail: (email) => client.post('/psychologist/sendMail', { email }),
   logout: () => client.post('/logout'),
@@ -174,6 +172,5 @@ export default {
   Statistics,
   Student,
   StudentNewsletter,
-  University,
   Psy,
 };

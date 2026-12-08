@@ -2,9 +2,10 @@ import {
   Convention,
   ConventionStatus,
   ConventionTerminationReason,
+  ConventionUniversity,
 } from '../types/Convention';
 import db from './db';
-import { conventionsTable } from './tables';
+import { conventionsTable, universitiesTable } from './tables';
 
 export const CONVENTION_REQUIRED_FROM = new Date('2027-01-01');
 
@@ -64,13 +65,37 @@ export const getConventionById = async (
   }
 };
 
-export const getConventionsByPsychologistId = async (
+type ConventionWithUniversity = Convention & {
+  university_name: string;
+  university_billingEmail: string;
+  university_emailSSU: string;
+  university_address: string;
+  university_postal_code: string;
+  university_city: string;
+};
+
+const getConventionsByPsychologistId = async (
   psychologistId: string,
-): Promise<Convention[]> => {
+): Promise<ConventionWithUniversity[]> => {
   try {
     return await db(conventionsTable)
       .where({ psychologist_id: psychologistId })
-      .orderBy('start_date', 'desc');
+      .join(
+        universitiesTable,
+        `${conventionsTable}.university_id`,
+        `${universitiesTable}.id`,
+      )
+      .select(
+        `${conventionsTable}.*`,
+        `${universitiesTable}.id as university_id`,
+        `${universitiesTable}.name as university_name`,
+        `${universitiesTable}.address as university_address`,
+        `${universitiesTable}.billingEmail as university_billingEmail`,
+        `${universitiesTable}.postal_code as university_postal_code`,
+        `${universitiesTable}.city as university_city`,
+        `${universitiesTable}.emailSSU as university_emailSSU`,
+      )
+      .orderBy(`${conventionsTable}.start_date`, 'desc');
   } catch (err) {
     console.error('Error while getting conventions by psychologist id', err);
     throw new Error('Erreur lors de la récupération des conventions');
@@ -102,10 +127,22 @@ export const getConventionStatusForPsychologist = async (
       (c) => c.termination_reason === 'radiation',
     );
 
+    const toUniversity = (
+      c: ConventionWithUniversity,
+    ): ConventionUniversity => ({
+      id: c.university_id,
+      name: c.university_name,
+      billingEmail: c.university_billingEmail,
+      emailSSU: c.university_emailSSU,
+      address: c.university_address,
+      postalCode: c.university_postal_code,
+      city: c.university_city,
+    });
+
     const activePeriods = conventions.map((c) => ({
       start_date: c.start_date,
       end_date: c.end_date,
-      university_id: c.university_id,
+      university: toUniversity(c),
       termination_reason: c.termination_reason,
     }));
 
@@ -114,7 +151,7 @@ export const getConventionStatusForPsychologist = async (
         ? {
             start_date: currentConvention.start_date,
             end_date: currentConvention.end_date,
-            university_id: currentConvention.university_id,
+            university: toUniversity(currentConvention),
           }
         : null,
       isRadiated,

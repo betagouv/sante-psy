@@ -49,6 +49,7 @@ describe('psyLoginController', async () => {
             'active',
             'hasSeenTutorial',
             'createdAt',
+            'conventionStatus',
           );
           res.body.user.dossierNumber.should.equal(psy.dossierNumber);
           res.body.user.firstNames.should.equal(psy.firstNames);

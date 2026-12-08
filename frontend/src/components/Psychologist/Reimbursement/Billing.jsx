@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { HashLink } from 'react-router-hash-link';
 import { useSearchParams } from 'react-router-dom';
 
 import { Input } from '@codegouvfr/react-dsfr/Input';
 import { CallOut } from '@codegouvfr/react-dsfr/CallOut';
 import { Button } from '@codegouvfr/react-dsfr/Button';
 import MonthPicker from 'components/Date/MonthPicker';
-import Notification from 'components/Notification/Notification';
 
 import { formatMonth } from 'services/date';
 import billingInfoService from 'services/billingInfo';
@@ -83,18 +81,6 @@ const Billing = () => {
       </CallOut>
       <div className="fr-my-2w">
         <h3>Générer ma facture</h3>
-        {!canGenerateBill && (
-          <div id="no-convention-alert">
-            <Notification type="info">
-              Veuillez attendre la signature de votre convention avant
-              d&lsquo;envoyer votre facture. Renseignez le statut de votre
-              convention dans la page{' '}
-              <HashLink to="/psychologue/tableau-de-bord">
-                Tableau de bord
-              </HashLink>
-            </Notification>
-          </div>
-        )}
         <div className="fr-mb-2w">
           <Button
             priority="tertiary"

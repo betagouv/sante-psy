@@ -3,7 +3,6 @@ import { expressjwt } from 'express-jwt';
 
 import psychologistRouter from './psychologist';
 import patientsRouter from './patients';
-import universitiesRouter from './universities';
 import appointmentsRouter from './appointments';
 import studentsRouter from './students';
 
@@ -37,7 +36,6 @@ router.post('/logout', loginController.deleteToken);
 
 router.use('/appointments', appointmentsRouter);
 router.use('/patients', patientsRouter);
-router.use('/universities', universitiesRouter);
 router.use('/psychologist/:psyId', access.checkPsyParam, psychologistRouter);
 
 router.post(

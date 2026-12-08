@@ -30,11 +30,6 @@ const PsyCardInfo = ({ psychologist, user }) => (
           Voir profil public
         </Button>
       )}
-      <b>
-        {user.convention
-          ? `Université ${user.convention.universityName}`
-          : "Vous n'êtes rattaché à aucune université"}
-      </b>
     </div>
     <div className={styles.psyDashboardCardSecondColumn}>
       <p>{psychologist.address}</p>
