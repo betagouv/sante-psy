@@ -1,7 +1,6 @@
 import { Response } from 'express';
 import s3Service from '../services/s3';
-
-const UNIV_YEAR_REGEX = /^\d{4}-\d{4}$/;
+import {UNIV_YEAR_REGEX} from './univYears';
 
 const streamStudentCertificate = async (
   res: Response,
