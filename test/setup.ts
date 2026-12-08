@@ -1,12 +1,13 @@
+import dotEnv from 'dotenv';
+dotEnv.config();
+process.env.UNIT_TEST = 'true';
+
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import chai from 'chai';
 import chaiHttp from 'chai-http';
 import knexConfig from '../knexfile';
 
-import dotEnv from 'dotenv';
 import knex from 'knex';
-
-dotEnv.config();
 
 process.env.UNIT_TEST = 'true';
 
