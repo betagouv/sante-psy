@@ -762,17 +762,7 @@ describe('appointmentsController', () => {
       await clean.students();
     });
 
-    it('should allow appointment before trigger date without convention', async () => {
-      clock = getClock('2027-01-12');
-      const res = await postAppointment({
-        psyId: psy.dossierNumber,
-        patientId: patient.id,
-        date: new Date('2026-12-31'),
-      });
-      expect(res.status).to.equal(200);
-    });
-
-    it('should allow appointment after trigger date when within convention range', async () => {
+    it('should allow appointment when within convention range', async () => {
       clock = getClock('2027-06-30');
       const res = await postAppointment({
         psyId: psy.dossierNumber,
@@ -782,7 +772,7 @@ describe('appointmentsController', () => {
       expect(res.status).to.equal(200);
     });
 
-    it('should reject appointment after trigger date when outside convention range', async () => {
+    it('should reject appointment when outside convention range', async () => {
       clock = getClock('2028-01-31');
       const res = await postAppointment({
         psyId: psy.dossierNumber,
@@ -793,7 +783,7 @@ describe('appointmentsController', () => {
       expect(res.body.message).to.include('convention active');
     });
 
-    it('should reject appointment after trigger date when psy has no convention at all', async () => {
+    it('should reject appointment when psy has no convention at all', async () => {
       clock = getClock('2027-07-01');
       const psyWithoutConvention = await create.insertOnePsy({
         createdAt: new Date('2020-01-01'),

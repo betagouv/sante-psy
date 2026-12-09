@@ -165,3 +165,13 @@ export const getConventionStatusForPsychologist = async (
     );
   }
 };
+
+export const getActiveConventionForPsyAtDate = async (
+  psychologistId: string,
+  date: Date,
+): Promise<Convention | undefined> =>
+  db(conventionsTable)
+    .where({ psychologist_id: psychologistId })
+    .where('start_date', '<=', date)
+    .where('end_date', '>=', date)
+    .first();
