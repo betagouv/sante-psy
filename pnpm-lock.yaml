@@ -236,8 +236,8 @@ importers:
   frontend:
     dependencies:
       '@codegouvfr/react-dsfr':
-        specifier: ^1.36.0
-        version: 1.36.0
+        specifier: ^1.36.1
+        version: 1.36.1
       axios:
         specifier: ^1.21.0
         version: 1.21.0
@@ -1225,8 +1225,8 @@ packages:
     resolution: {integrity: sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==}
     engines: {node: '>=6.9.0'}
 
-  '@codegouvfr/react-dsfr@1.36.0':
-    resolution: {integrity: sha512-+rhqdCynxyzWTeNmUbBTzsnikiTsx5IRvahlMRohObrJEReiZowAs2x8qW/OeewaNLCwyTWzRGg7fbY3Sw1qnw==}
+  '@codegouvfr/react-dsfr@1.36.1':
+    resolution: {integrity: sha512-VKz8QS2htayZx7axdJAJ48l+GHD7DYzHn7ovpRN/1jbGLt0wfOXjjrFC+CuXaXmXbLJ0RuUAewbRMftSZdiCiA==}
     hasBin: true
     peerDependencies:
       '@gouvfr/dsfr-chart': ^1.0.0
@@ -8130,7 +8130,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@codegouvfr/react-dsfr@1.36.0':
+  '@codegouvfr/react-dsfr@1.36.1':
     dependencies:
       tsafe: 1.8.12
       yargs-parser: 21.1.1
