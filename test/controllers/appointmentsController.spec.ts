@@ -71,8 +71,16 @@ describe('appointmentsController', () => {
 
   describe('create appointment', () => {
     let psy: Psychologist;
+    let university: University;
     before(async () => {
       psy = await create.insertOnePsy({ createdAt: new Date('2021-05-22') });
+      university = await create.createUniversity();
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2021-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
     });
     beforeEach(async () => {
       await clean.patients();
@@ -286,6 +294,18 @@ describe('appointmentsController', () => {
 
       const psy1 = await create.insertOnePsy({ createdAt: twoYearsAgo });
       const psy2 = await create.insertOnePsy({ createdAt: twoYearsAgo });
+      await createConvention({
+        psychologistId: psy1.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2021-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
+      await createConvention({
+        psychologistId: psy2.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2021-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
 
       // 2 patients, same person
       const dbPatient1 = await insertPatientInfoInDb(psy1);
