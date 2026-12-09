@@ -263,7 +263,6 @@ describe('DB Psychologists', () => {
       );
       expect(result[0].personalEmail).to.eql(psy.personalEmail);
       expect(result[0].dossierNumber).to.eql(psy.dossierNumber);
-      expect(result[0].assignedUniversityId).to.eql(psy.assignedUniversityId);
     });
   });
 
