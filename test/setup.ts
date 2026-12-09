@@ -1,4 +1,6 @@
+/* eslint-disable import/first */
 import dotEnv from 'dotenv';
+
 dotEnv.config();
 process.env.UNIT_TEST = 'true';
 

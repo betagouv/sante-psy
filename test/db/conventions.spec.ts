@@ -245,7 +245,7 @@ describe('DB Conventions', () => {
     });
   });
 
-  describe.only('convention assignment to appointments', () => {
+  describe('convention assignment to appointments', () => {
     it('should assign convention_id to appointments within the convention period', async () => {
       const startDate = new Date('2024-01-01');
       const endDate = new Date('2024-06-30');

@@ -36,22 +36,8 @@ const PsyProfile = () => {
       });
   };
 
-  const loadUnivInfo = () => {
-    const universityId = user?.convention?.universityId;
-    if (!universityId) return;
-
-    agent.University.getOne(universityId)
-      .then((response) => {
-        setUniversity({ ...response });
-      })
-      .catch(() => {
-        navigate(-1);
-      });
-  };
-
   useEffect(() => {
     loadPsychologist();
-    loadUnivInfo();
   }, []);
 
   return (

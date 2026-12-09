@@ -46,9 +46,8 @@ const Bill = () => {
         const response = await agent.Auth.getConnected();
         setUser(response.data.user);
 
-        const university =
-          storeUser.conventionStatus.currentConvention.university;
-        console.log('university', university);
+        const { university } = storeUser?.conventionStatus
+          ?.currentConvention ?? { university: undefined };
         if (
           university &&
           (university.address ||

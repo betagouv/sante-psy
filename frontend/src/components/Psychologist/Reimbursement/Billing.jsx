@@ -9,7 +9,6 @@ import MonthPicker from 'components/Date/MonthPicker';
 import { formatMonth } from 'services/date';
 import billingInfoService from 'services/billingInfo';
 import billingDataService from 'services/billingData';
-import { useStore } from 'stores/';
 import BillingTable from './BillingTable';
 import BillingHelper from './BillingHelper';
 import useAppointmentsByDate from './hooks/appointmentsByDate';
@@ -21,10 +20,6 @@ const Billing = () => {
     year: new Date().getFullYear(),
     month: new Date().getMonth() + 1,
   });
-
-  const {
-    userStore: { user },
-  } = useStore();
 
   const [valuesByDate, setValuesByDate] = useState({
     appointments: {},

@@ -222,7 +222,7 @@ const getOnePsy = (psychologist: Partial<Psychologist> = {}): Psychologist => {
     description: faker.lorem.paragraphs(2),
     // eslint-disable-next-line max-len
     training:
-      '["Connaissance et pratique des outils diagnostic psychologique","Connaissance des troubles psychopathologiques du jeune adulte : dépressions","risques suicidaires","addictions","comportements à risque","troubles alimentaires","décompensation schizophrénique","psychoses émergeantes ainsi qu’une pratique de leur repérage","Connaissance et pratique des dispositifs d’accompagnement psychologique et d’orientation (CMP...)"]',
+      '["Connaissance et pratique des outils diagnostic psychologique"]',
     languages: faker.helpers.arrayElement(languages),
     createdAt: new Date(),
     active: true,
