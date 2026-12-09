@@ -7,8 +7,6 @@ import {
 import db from './db';
 import { conventionsTable, universitiesTable } from './tables';
 
-export const CONVENTION_REQUIRED_FROM = new Date('2027-01-01');
-
 type CreateConventionParams = {
   psychologistId: string;
   universityId: string;
@@ -167,13 +165,3 @@ export const getConventionStatusForPsychologist = async (
     );
   }
 };
-
-export const getActiveConventionForPsyAtDate = async (
-  psychologistId: string,
-  date: Date,
-): Promise<Convention | undefined> =>
-  db(conventionsTable)
-    .where({ psychologist_id: psychologistId })
-    .where('start_date', '<=', date)
-    .where('end_date', '>=', date)
-    .first();

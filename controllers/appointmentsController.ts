@@ -12,10 +12,6 @@ import validation from '../utils/validation';
 import { AppointmentByYear } from '../types/Appointment';
 import _ from 'lodash';
 import { getUnivYear } from '../utils/univYears';
-import {
-  CONVENTION_REQUIRED_FROM,
-  getActiveConventionForPsyAtDate,
-} from '../db/conventions';
 
 export const ERROR_MESSAGE_APPOINTMENT_BEFORE_INSCRIPTION =
   "La date de la séance ne peut pas être antérieure à l'inscription au dispositif";
@@ -107,15 +103,7 @@ const create = async (req: Request, res: Response): Promise<void> => {
     }
   }
 
-  let conventionId: string | null = null;
-  const activeConvention = await getActiveConventionForPsyAtDate(psyId, date);
-  if (date >= CONVENTION_REQUIRED_FROM && !activeConvention) {
-    throw new CustomError(ERROR_MESSAGE_NO_ACTIVE_CONVENTION, 400);
-  } else {
-    conventionId = activeConvention?.id ?? null;
-  }
-
-  await dbAppointments.insert(date, patientId, psyId, conventionId);
+  await dbAppointments.insert(date, patientId, psyId);
   console.log(
     `Appointment created for patient id ${patientId} by psy id ${psyId}`,
   );
