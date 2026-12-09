@@ -12,8 +12,8 @@ services:
   db-test:
     image: postgres:14.20
     environment:
-      POSTGRES_USER: santepsy
-      POSTGRES_PASSWORD: santepsy
+      POSTGRES_USER: santepsy_test
+      POSTGRES_PASSWORD: santepsy_test
     ports:
       - '5433:5432'
   maildev:
