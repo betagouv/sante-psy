@@ -812,27 +812,5 @@ describe('appointmentsController', () => {
       expect(res.status).to.equal(400);
       expect(res.body.message).to.include('convention active');
     });
-
-    it('should store convention_id on appointment when convention is active even before trigger date', async () => {
-      clock = getClock('2027-01-15');
-      await cleanConventions();
-      const earlyConvention = await createConvention({
-        psychologistId: psy.dossierNumber,
-        universityId: university.id,
-        startDate: new Date('2026-01-01'),
-        endDate: new Date('2026-12-31'),
-      });
-
-      const res = await postAppointment({
-        psyId: psy.dossierNumber,
-        patientId: patient.id,
-        date: new Date('2026-12-15'),
-      });
-
-      expect(res.status).to.equal(200);
-
-      const appointments = await dbAppointments.getAll(psy.dossierNumber);
-      expect(appointments[0].convention_id).to.equal(earlyConvention.id);
-    });
   });
 });

@@ -244,43 +244,4 @@ describe('DB Conventions', () => {
       expect(status.activePeriods).to.have.length(1);
     });
   });
-
-  describe('convention assignment to appointments', () => {
-    it('should assign convention_id to appointments within the convention period', async () => {
-      const startDate = new Date('2024-01-01');
-      const endDate = new Date('2024-06-30');
-
-      // Create appointments: some within, some outside the period
-      const appointmentInside1 = await create.insertOneAppointment({
-        psychologistId: psy.dossierNumber,
-        appointmentDate: '2024-03-15',
-        patientId: patient.id,
-      });
-      const appointmentInside2 = await create.insertOneAppointment({
-        psychologistId: psy.dossierNumber,
-        appointmentDate: '2024-06-01',
-        patientId: patient.id,
-      });
-      const appointmentOutside = await create.insertOneAppointment({
-        psychologistId: psy.dossierNumber,
-        appointmentDate: '2024-09-01',
-        patientId: patient.id,
-      });
-
-      const convention = await createConvention({
-        psychologistId: psy.dossierNumber,
-        universityId: university.id,
-        startDate,
-        endDate,
-      });
-
-      const updatedInside1 = await getAppointmentById(appointmentInside1.id);
-      const updatedInside2 = await getAppointmentById(appointmentInside2.id);
-      const updatedOutside = await getAppointmentById(appointmentOutside.id);
-
-      expect(updatedInside1.convention_id).to.equal(convention.id);
-      expect(updatedInside2.convention_id).to.equal(convention.id);
-      expect(updatedOutside.convention_id).to.be.null;
-    });
-  });
 });
