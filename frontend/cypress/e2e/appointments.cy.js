@@ -1,6 +1,5 @@
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB } = require('./utils/db');
-const { suspend } = require('./utils/psychologist');
 
 describe('Appointments', () => {
   beforeEach(() => {
@@ -59,20 +58,6 @@ describe('Appointments', () => {
       cy.get(
         '[data-test-id="notification-success"] .notification-description',
       ).should('have.text', 'La séance a bien été supprimée.');
-    });
-  });
-
-  describe('Suspended profile', () => {
-    it('should display warning if psy is suspended', () => {
-      suspend().then(() => {
-        cy.reload();
-        cy.get(
-          '[data-test-id="notification-warning"] .notification-description',
-        ).should(
-          'have.text',
-          "Votre profil n‘est plus visible dans l‘annuaire. En cette période d'examens, les demandes d'étudiants sont en constante augmentation, nous sollicitons donc votre participation. Pour que les étudiants puissent vous contacter, rendez vous sur la page Ma disponibilité.",
-        );
-      });
     });
   });
 });

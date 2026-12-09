@@ -1,6 +1,5 @@
 import React from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { HashLink } from 'react-router-hash-link';
 import { observer } from 'mobx-react';
 
 import Announcement from 'components/Notification/Announcement';
@@ -11,7 +10,6 @@ import SeePatient from 'components/Psychologist/Patients/SeePatient';
 import AddNewPatient from 'components/Psychologist/Patients/AddNewPatient';
 import PsyProfile from 'components/Psychologist/PsyDashboard/PsyDashboard';
 import Page from 'components/Page/Page';
-import Notification from 'components/Notification/Notification';
 import GlobalNotification from 'components/Notification/GlobalNotification';
 import Billing from 'components/Psychologist/Reimbursement/Billing';
 import BillingInfoPage from 'components/Psychologist/Reimbursement/BillingInfoPage';
@@ -19,7 +17,6 @@ import SuspendProfile from 'components/Psychologist/PsyDashboard/PsySection/Susp
 import EditProfile from 'components/Psychologist/PsyDashboard/PsySection/EditProfile';
 
 import { useStore } from './stores';
-import { getInactiveMessage } from './utils/inactive';
 
 import './custom-month-picker.css';
 import './custom-date-picker.css';
@@ -140,16 +137,6 @@ const PsychologistRouter = () => {
   return (
     <Page {...getPageProps()} psyPage withContact>
       <Announcement />
-      {user && !user.active && (
-        <Notification type="warning">
-          Votre profil n&lsquo;est plus visible dans l&lsquo;annuaire.{' '}
-          {getInactiveMessage(user)}{' '}
-          <HashLink to="/psychologue/ma-disponibilite">
-            Ma disponibilité
-          </HashLink>
-          .
-        </Notification>
-      )}
       <GlobalNotification className="fr-my-2w" />
       <Routes>
         <Route

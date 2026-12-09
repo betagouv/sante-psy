@@ -42,7 +42,7 @@ const get = async (req: Request, res: Response): Promise<void> => {
   const userId = tokenData ? tokenData.userId || tokenData.psychologist : null;
   const extraInfo = tokenData && userId === req.params.psyId;
 
-  if (!extraInfo && !psychologist.active) {
+  if (!extraInfo) {
     throw new CustomError("Le psychologue n'existe pas.", 500);
   }
 
@@ -59,7 +59,6 @@ const get = async (req: Request, res: Response): Promise<void> => {
     teleconsultation,
     description,
     languages,
-    active,
     longitude,
     latitude,
     city,
@@ -84,7 +83,6 @@ const get = async (req: Request, res: Response): Promise<void> => {
     teleconsultation,
     description,
     languages,
-    active,
     address,
     longitude,
     latitude,
@@ -180,57 +178,6 @@ const update = async (req: Request, res: Response): Promise<void> => {
   });
 };
 
-const activate = async (req: Request, res: Response): Promise<void> => {
-  const psychologistId = req.auth.userId || req.auth.psychologist;
-
-  if (!psychologistId) {
-    res.status(403).json({ message: 'Non autorisé' });
-    return;
-  }
-
-  await dbPsychologists.activate(psychologistId);
-
-  res.json({
-    message: "Vos informations sont de nouveau visibles sur l'annuaire.",
-  });
-};
-
-const suspendValidators = [
-  check('date')
-    .isISO8601()
-    .withMessage(
-      'Vous devez spécifier une date de fin de suspension dans le futur.',
-    )
-    .isAfter()
-    .withMessage(
-      'Vous devez spécifier une date de fin de suspension dans le futur.',
-    ),
-  check('reason')
-    .trim()
-    .not()
-    .isEmpty()
-    .withMessage('Vous devez spécifier une raison.')
-    .customSanitizer(purifySanitizer)
-    .withMessage('Vous devez spécifier une raison.'),
-];
-
-const suspend = async (req: Request, res: Response): Promise<void> => {
-  validation.checkErrors(req);
-
-  const psychologistId = req.auth.userId || req.auth.psychologist;
-
-  if (!psychologistId) {
-    res.status(403).json({ message: 'Non autorisé' });
-    return;
-  }
-
-  await dbPsychologists.suspend(psychologistId, req.body.date, req.body.reason);
-
-  res.json({
-    message: "Vos informations ne sont plus visibles sur l'annuaire.",
-  });
-};
-
 const seeTutorial = async (req: Request, res: Response): Promise<void> => {
   const psychologistId = req.auth.userId || req.auth.psychologist;
 
@@ -317,12 +264,9 @@ const findStudentValidators = [checkIne, checkDateOfBirth];
 export default {
   getValidators,
   updateValidators,
-  suspendValidators,
   findStudentValidators,
   get: asyncHelper(get),
   update: asyncHelper(update),
-  activate: asyncHelper(activate),
-  suspend: asyncHelper(suspend),
   seeTutorial: asyncHelper(seeTutorial),
   findStudent: asyncHelper(findStudent),
   inviteStudent: asyncHelper(inviteStudent),

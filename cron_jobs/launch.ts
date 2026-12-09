@@ -1,5 +1,4 @@
 import cronDemarchesSimplifiees from './cronDemarchesSimplifiees';
-import cronPsychologists from './cronPsychologists';
 import cronStudents from './cronStudents';
 
 const runJob = async (job): Promise<void> => {
@@ -25,7 +24,6 @@ const cronJobs = {
     cronDemarchesSimplifiees.checkForMultipleAcceptedDossiers,
   autoAcceptPsychologists: cronDemarchesSimplifiees.autoAcceptPsychologists,
   autoVerifyPsychologists: cronDemarchesSimplifiees.autoVerifyPsychologists,
-  reactivatePsychologists: cronPsychologists.reactivatePsychologists,
 };
 
 const jobName = process.argv[2];

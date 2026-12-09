@@ -1,13 +1,23 @@
 // eslint-disable-next-line import/no-unresolved
 import { gql } from 'graphql-request';
 import config from '../../utils/config';
-import { getChampsIdFromField, getAnnotationsIdFromField } from '../champsAndAnnotations';
-import { DSResponse, FileInfo, GroupeInstructeur } from '../../types/DemarcheSimplifiee';
+import {
+  getChampsIdFromField,
+  getAnnotationsIdFromField,
+} from '../champsAndAnnotations';
+import {
+  DSResponse,
+  FileInfo,
+  GroupeInstructeur,
+} from '../../types/DemarcheSimplifiee';
 import { DossierState } from '../../types/DossierState';
 import sendGraphQLRequest from '../../utils/sendGraphQLRequest';
 import graphql from '../../utils/graphql';
 
-const getSimplePsyInfo = (cursor: string, state: DossierState): Promise<DSResponse> => {
+const getSimplePsyInfo = (
+  cursor: string,
+  state: DossierState,
+): Promise<DSResponse> => {
   const query = gql`
     {
       demarche (number: ${config.demarchesSimplifiees.id}) {
@@ -39,7 +49,9 @@ const getSimplePsyInfo = (cursor: string, state: DossierState): Promise<DSRespon
   return sendGraphQLRequest.executeQuery(query);
 };
 
-const getInstructors = (groupeInstructeurNumber: string): Promise<GroupeInstructeur> => {
+const getInstructors = (
+  groupeInstructeurNumber: string,
+): Promise<GroupeInstructeur> => {
   const query = gql`
     query getGroupeInstructeur($groupeInstructeurNumber: Int!) {
       groupeInstructeur(number: $groupeInstructeurNumber) {
@@ -61,7 +73,9 @@ const getInstructors = (groupeInstructeurNumber: string): Promise<GroupeInstruct
   return sendGraphQLRequest.executeQuery(query, variables);
 };
 
-const acceptPsychologist = (id: string): Promise<{errors: {message: string}}[]> => {
+const acceptPsychologist = (
+  id: string,
+): Promise<{ errors: { message: string } }[]> => {
   const query = gql`
     mutation dossierAccepter($input: DossierAccepterInput!) {
       dossierAccepter(input: $input) {
@@ -82,7 +96,10 @@ const acceptPsychologist = (id: string): Promise<{errors: {message: string}}[]> 
   return sendGraphQLRequest.executeMutation(query, variables);
 };
 
-const getDossiersWithAnnotationsAndMessages = (cursor: string, state: DossierState): Promise<DSResponse> => {
+const getDossiersWithAnnotationsAndMessages = (
+  cursor: string,
+  state: DossierState,
+): Promise<DSResponse> => {
   const query = gql`
   {
     demarche (number: ${config.demarchesSimplifiees.id}) {
@@ -121,9 +138,14 @@ const getDossiersWithAnnotationsAndMessages = (cursor: string, state: DossierSta
   return sendGraphQLRequest.executeQuery(query);
 };
 
-const addVerificationMessage = (id: string, message: string): Promise<{errors: {message: string}}[]> => {
+const addVerificationMessage = (
+  id: string,
+  message: string,
+): Promise<{ errors: { message: string } }[]> => {
   const query = gql`
-    mutation dossierModifierAnnotationText($input: DossierModifierAnnotationTextInput!) {
+    mutation dossierModifierAnnotationText(
+      $input: DossierModifierAnnotationTextInput!
+    ) {
       dossierModifierAnnotationText(input: $input) {
         errors {
           message
@@ -144,9 +166,13 @@ const addVerificationMessage = (id: string, message: string): Promise<{errors: {
   return sendGraphQLRequest.executeMutation(query, variables);
 };
 
-const verifyDossier = (id: string): Promise<{errors: {message: string}}[]> => {
+const verifyDossier = (
+  id: string,
+): Promise<{ errors: { message: string } }[]> => {
   const query = gql`
-    mutation dossierModifierAnnotationCheckbox($input: DossierModifierAnnotationCheckboxInput!) {
+    mutation dossierModifierAnnotationCheckbox(
+      $input: DossierModifierAnnotationCheckboxInput!
+    ) {
       dossierModifierAnnotationCheckbox(input: $input) {
         errors {
           message
@@ -167,9 +193,13 @@ const verifyDossier = (id: string): Promise<{errors: {message: string}}[]> => {
   return sendGraphQLRequest.executeMutation(query, variables);
 };
 
-const putDossierInInstruction = (id: string): Promise<{errors: {message: string}}[]> => {
+const putDossierInInstruction = (
+  id: string,
+): Promise<{ errors: { message: string } }[]> => {
   const query = gql`
-    mutation dossierPasserEnInstruction($input: DossierPasserEnInstructionInput!) {
+    mutation dossierPasserEnInstruction(
+      $input: DossierPasserEnInstructionInput!
+    ) {
       dossierPasserEnInstruction(input: $input) {
         errors {
           message
@@ -201,7 +231,9 @@ const putDossierInInstruction = (id: string): Promise<{errors: {message: string}
     mandatory field "usager.email" is used as the login email
  * @see https://demarches-simplifiees-graphql.netlify.app/demarche.doc.html
  */
-const requestPsychologist = async (afterCursor: string | undefined): Promise<DSResponse> => {
+const requestPsychologist = async (
+  afterCursor: string | undefined,
+): Promise<DSResponse> => {
   const paginationCondition = graphql.getWhereConditionAfterCursor(afterCursor);
   const query = gql`
     {
@@ -213,7 +245,6 @@ const requestPsychologist = async (afterCursor: string | undefined): Promise<DSR
             endCursor
           }
           nodes {
-              archived
               number
               groupeInstructeur {
                 label
@@ -247,11 +278,14 @@ const requestPsychologist = async (afterCursor: string | undefined): Promise<DSR
   return sendGraphQLRequest.executeQuery(query);
 };
 
-const createDirectUpload = (fileInfo: FileInfo, dossierId: string)
-: Promise<{
-  createDirectUpload:{
-    directUpload: {url: string, headers: string, signedBlobId: string}
-  }}> => {
+const createDirectUpload = (
+  fileInfo: FileInfo,
+  dossierId: string,
+): Promise<{
+  createDirectUpload: {
+    directUpload: { url: string; headers: string; signedBlobId: string };
+  };
+}> => {
   // eslint-disable-next-line max-len
   const mutation = `mutation createDirectUpload($dossierId: ID!, $filename: String!, $byteSize: Int!, $checksum: String!, $contentType: String!) {
     createDirectUpload(input: {
@@ -277,8 +311,11 @@ const createDirectUpload = (fileInfo: FileInfo, dossierId: string)
   return sendGraphQLRequest.executeMutation(mutation, variables);
 };
 
-const sendMessageWithAttachment = (message: string, attachment: string, dossierId: string)
-  : Promise<{errors: {message: string}}[]> => {
+const sendMessageWithAttachment = (
+  message: string,
+  attachment: string,
+  dossierId: string,
+): Promise<{ errors: { message: string } }[]> => {
   // eslint-disable-next-line max-len
   const mutation = `mutation dossierEnvoyerMessage($dossierId: ID!, $instructeurId: ID!, $body: String!, $attachment: ID) {
     dossierEnvoyerMessage(input: {

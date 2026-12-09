@@ -25,14 +25,6 @@ describe('Route should be XSRF protected', () => {
       url: '/api/patients/495614e8-89af-4406-ba02-9fc038b991f9',
     },
     {
-      method: 'post',
-      url: '/api/psychologist/495614e8-89af-4406-ba02-9fc038b991f9/activate',
-    },
-    {
-      method: 'post',
-      url: '/api/psychologist/495614e8-89af-4406-ba02-9fc038b991f9/suspend',
-    },
-    {
       method: 'put',
       url: '/api/psychologist/495614e8-89af-4406-ba02-9fc038b991f9',
     },

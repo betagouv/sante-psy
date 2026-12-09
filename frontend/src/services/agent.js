@@ -75,20 +75,10 @@ const Patient = {
 };
 
 const Psychologist = {
-  activate: () =>
-    client.post(`/psychologist/${store.userStore.user.dossierNumber}/activate`),
   find: (filters) =>
     client.get('/trouver-un-psychologue/reduced', { params: { filters } }),
   getProfile: (id) =>
     client.get(`/psychologist/${id || store.userStore.user.dossierNumber}`),
-  suspend: (reason, date) =>
-    client.post(`/psychologist/${store.userStore.user.dossierNumber}/suspend`, {
-      reason,
-      date,
-    }),
-  inactive: (reason, token) =>
-    client.post(`/psychologist/${token}/inactive`, { reason }),
-  active: (token) => client.post(`/psychologist/${token}/active`),
   updateProfile: (psychologist) =>
     client.put(
       `/psychologist/${store.userStore.user.dossierNumber}`,

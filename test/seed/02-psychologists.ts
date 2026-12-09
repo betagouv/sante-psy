@@ -30,7 +30,6 @@ export const seed = async (knex: Knex): Promise<void> => {
     ),
     create.getOnePsy({
       personalEmail: 'archived@beta.gouv.fr',
-      archived: true,
     }),
     create.getOnePsy({ personalEmail: 'empty@beta.gouv.fr' }),
     create.getOnePsy({

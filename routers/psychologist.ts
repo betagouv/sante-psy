@@ -12,13 +12,6 @@ const router = express.Router();
 
 router.use(access.requirePsyRole);
 
-router.post('/activate', psyProfileController.activate);
-router.post(
-  '/suspend',
-  psyProfileController.suspendValidators,
-  psyProfileController.suspend,
-);
-
 router.post(
   '/student-find',
   psyProfileController.findStudentValidators,

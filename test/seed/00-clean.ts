@@ -5,7 +5,6 @@ import {
   patientsTable,
   psychologistsTable,
   universitiesTable,
-  suspensionReasonsTable,
   lastConnectionsTable,
   lastConnectionsStudentsTable,
   studentsTable,
@@ -18,7 +17,6 @@ export const seed = async (knex: Knex): Promise<void> => {
 
   await knex(lastConnectionsTable).del();
   await knex(lastConnectionsStudentsTable).del();
-  await knex(suspensionReasonsTable).del();
   await knex(loginTokenTable).del();
   await knex(appointmentsTable).del();
   await knex(patientsTable).del();

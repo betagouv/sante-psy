@@ -5,7 +5,6 @@ import {
   dsApiCursorTable,
   loginTokenTable,
   universitiesTable,
-  suspensionReasonsTable,
   lastConnectionsTable,
   studentsNewsletterTable,
   studentsTable,
@@ -38,7 +37,6 @@ const studentsNewsletter = async (): Promise<void> => {
 const psychologists = async (): Promise<void> => {
   await patients();
   await db(lastConnectionsTable).del();
-  await db(suspensionReasonsTable).del();
   await db(psychologistsTable).del();
 };
 

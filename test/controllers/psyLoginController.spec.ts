@@ -46,7 +46,6 @@ describe('psyLoginController', async () => {
             'adeli',
             'address',
             'otherAddress',
-            'active',
             'hasSeenTutorial',
             'createdAt',
             'conventionStatus',
@@ -58,7 +57,6 @@ describe('psyLoginController', async () => {
           res.body.user.useLastName.should.equal(psy.useLastName);
           res.body.user.email.should.equal(psy.email);
           res.body.user.adeli.should.equal(psy.adeli);
-          res.body.user.active.should.equal(psy.active);
           res.body.user.address.should.equal(psy.address);
         });
     });

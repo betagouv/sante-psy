@@ -1,7 +1,7 @@
 /* eslint-disable no-continue */
 /* eslint-disable no-await-in-loop */
 import date from '../utils/date';
-import { psychologistsTable, suspensionReasonsTable } from './tables';
+import { psychologistsTable } from './tables';
 import { DossierState } from '../types/DossierState';
 import {
   addFrenchLanguageIfMissing,
@@ -12,22 +12,6 @@ import getAddressCoordinates from '../services/getAddressCoordinates';
 import { Psychologist, PsychologistFilters } from '../types/Psychologist';
 import db from './db';
 import { Coordinates } from '../types/Coordinates';
-
-const getAllAccepted = async (
-  selectedData: string[],
-): Promise<Psychologist[]> => {
-  try {
-    const psychologists = db
-      .column(...selectedData)
-      .select()
-      .from(psychologistsTable)
-      .where('state', DossierState.accepte);
-    return psychologists;
-  } catch (err) {
-    console.error('Impossible de récupérer les psychologistes', err);
-    throw new Error('Impossible de récupérer les psychologistes');
-  }
-};
 
 const selectFields = (): string[] => [
   'dossierNumber',
@@ -66,9 +50,7 @@ const getAllActive = async (): Promise<Psychologist[]> => {
       .select(selectFields())
       .select()
       .from(psychologistsTable)
-      .whereNot('archived', true)
-      .where('state', DossierState.accepte)
-      .andWhere('active', true);
+      .where('state', DossierState.accepte);
   } catch (err) {
     console.error('Impossible de récupérer les psychologistes', err);
     throw new Error('Impossible de récupérer les psychologistes');
@@ -83,9 +65,7 @@ const getAllActiveFiltered = async (
       .select(selectFields())
       .select()
       .from(psychologistsTable)
-      .whereNot('archived', true)
-      .where('state', DossierState.accepte)
-      .andWhere('active', true);
+      .where('state', DossierState.accepte);
 
     /* Filters */
     if (filters.nameAndSpeciality) {
@@ -262,14 +242,6 @@ const upsertMany = async (psyList: Psychologist[]): Promise<void> => {
   }
 };
 
-const countByArchivedAndState = async (): Promise<
-  { count: number; archived: boolean; state: DossierState }[]
-> =>
-  db(psychologistsTable)
-    .select('archived', 'state')
-    .count('*')
-    .groupBy('archived', 'state');
-
 const countAcceptedByPersonalEmail = async (): Promise<
   { count: number; personalEmail: string; state: DossierState }[]
 > =>
@@ -315,68 +287,6 @@ const update = async (psychologist: Psychologist): Promise<number> => {
   }
 };
 
-const activate = async (dossierNumber: string): Promise<number> => {
-  try {
-    return db(psychologistsTable).where({ dossierNumber }).update({
-      active: true,
-      inactiveUntil: null,
-    });
-  } catch (err) {
-    console.error("Erreur d'activation du psychologue", err);
-    throw new Error("Erreur d'activation du psychologue");
-  }
-};
-
-const suspend = async (
-  dossierNumber: string,
-  inactiveUntil: Date,
-  reason: string,
-): Promise<void> =>
-  db.transaction((trx) => {
-    const updateRequest = db(psychologistsTable)
-      .transacting(trx)
-      .where({ dossierNumber })
-      .update({
-        active: false,
-        inactiveUntil,
-      });
-    const createRequest = db(suspensionReasonsTable).transacting(trx).insert({
-      psychologistId: dossierNumber,
-      reason,
-      until: inactiveUntil,
-    });
-
-    Promise.all([updateRequest, createRequest])
-      .then(() => {
-        trx.commit();
-        console.log(
-          `Psychologue ${dossierNumber} suspendu jusqu'au ${inactiveUntil}`,
-        );
-      })
-      .catch((err) => {
-        trx.rollback();
-        console.error('Erreur de suspension du psychologue', err);
-        throw new Error('Erreur de suspension du psychologue');
-      });
-  });
-
-const reactivate = async (): Promise<number> =>
-  db(psychologistsTable)
-    .where({ active: false })
-    .andWhere('inactiveUntil', '<=', new Date().toISOString())
-    .update({ active: true, inactiveUntil: null });
-
-const inactive = async (token: string, reason: string): Promise<void> => {
-  const psy = await db('inactive_token').where({ token }).first();
-  await suspend(psy.id, new Date('9999-12-31'), reason);
-};
-
-const active = async (token: string): Promise<void> => {
-  const psy = await db('inactive_token').where({ token }).first();
-  await activate(psy.id);
-  await db('inactive_token').update({ confirm: true }).where({ token });
-};
-
 const resetTutorial = async (email: string): Promise<number> => {
   try {
     return db(psychologistsTable).where('personalEmail', email).update({
@@ -405,16 +315,9 @@ export default {
   getById,
   getAcceptedByEmail,
   getNotYetAcceptedByEmail,
-  getAllAccepted,
-  countByArchivedAndState,
   countAcceptedByPersonalEmail,
   upsertMany,
-  activate,
-  reactivate,
-  suspend,
   update,
-  inactive,
-  active,
   seeTutorial,
   resetTutorial,
 };

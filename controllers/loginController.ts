@@ -5,7 +5,6 @@ import ejs from 'ejs';
 import validation from '../utils/validation';
 import dbPsychologists from '../db/psychologists';
 import dbStudents from '../db/students';
-import dbSuspensions from '../db/suspensionReasons';
 import dbLoginToken from '../db/loginToken';
 import dbLastConnection from '../db/lastConnections';
 import dbLastConnectionStudent from '../db/lastConnectionsStudents';
@@ -307,10 +306,6 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
     // Backward compatibility: check both tables if role is missing
     const psy = await dbPsychologists.getById(userId);
     if (psy) {
-      const { reason: inactiveReason, until: inactiveUntil } = psy.active
-        ? { reason: undefined, until: undefined }
-        : await dbSuspensions.getByPsychologist(psy.dossierNumber);
-
       const conventionStatus = await getConventionStatusForPsychologist(
         psy.dossierNumber,
       );
@@ -327,11 +322,8 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
           address: psy.address,
           otherAddress: psy.otherAddress,
           email: psy.email,
-          active: psy.active,
           hasSeenTutorial: psy.hasSeenTutorial,
           createdAt: psy.createdAt,
-          inactiveReason,
-          inactiveUntil,
           conventionStatus,
         },
       });

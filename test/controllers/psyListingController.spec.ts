@@ -29,7 +29,6 @@ describe('psyListingController', () => {
     await create.getOneInactivePsy();
     await create.insertOnePsy({
       personalEmail: 'archived@beta.gouv.fr',
-      archived: true,
     });
   });
 

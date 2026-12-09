@@ -103,7 +103,6 @@ describe('Update psy fields', () => {
         title: 'M',
         firstNames: 'firstNames',
         lastName: 'lastName',
-        archived: true,
         state: DossierState.accepte,
         training: 'training',
         adeli: 'adeli',
@@ -111,9 +110,8 @@ describe('Update psy fields', () => {
         diplomaYear: '05 février 2002',
         dossierNumber: 'dossierNumber',
         selfModified: true,
-        active: true,
         hasSeenTutorial: false,
-        inactiveUntil: new Date(),
+        inivisibleUntil: new Date(),
         createdAt: creationDate,
         acceptationDate: null,
       };
@@ -131,13 +129,7 @@ describe('Update psy fields', () => {
         expect(editablePsy).to.not.have.own.property(key);
       });
 
-      [
-        'dossierNumber',
-        'selfModified',
-        'active',
-        'inactiveUntil',
-        'hasSeenTutorial',
-      ].forEach((key) => {
+      ['dossierNumber', 'selfModified', 'hasSeenTutorial'].forEach((key) => {
         expect(editablePsy).to.not.have.own.property(key);
         expect(nonEditablePsy).to.not.have.own.property(key);
       });

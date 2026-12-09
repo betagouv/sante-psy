@@ -47,9 +47,6 @@ describe('Import Data from DS to PG', () => {
     savePsychologistInPGStub = sinon
       .stub(dbPsychologists, 'upsertMany')
       .returns(Promise.resolve());
-    getNumberOfPsychologistsStub = sinon
-      .stub(dbPsychologists, 'countByArchivedAndState')
-      .returns(Promise.resolve([{ count: 1 }]));
     saveLatestCursorStub = sinon
       .stub(dbDsApiCursor, 'saveLatestCursor')
       .returns(Promise.resolve());
@@ -134,7 +131,6 @@ describe('DS integration tests', () => {
     training: [''],
     diploma: 'Psychologie',
     diplomaYear: '2005',
-    archived: false,
     state: DossierState.accepte,
     personalEmail: 'anais.altun@beta.gouv.fr',
     selfModified: false,
@@ -173,7 +169,6 @@ describe('DS integration tests', () => {
     ],
     diploma: 'Psychologie clinique de la santé',
     diplomaYear: '2015',
-    archived: false,
     state: DossierState.accepte,
     personalEmail: 'donia.benharara@beta.gouv.fr',
     selfModified: false,
@@ -190,8 +185,6 @@ describe('DS integration tests', () => {
       createdAt,
       updatedAt,
       dossierNumber,
-      inactiveUntil,
-      active,
       useFirstNames,
       useLastName,
       ...psy

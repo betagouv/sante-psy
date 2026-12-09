@@ -4,7 +4,6 @@ export const loginTokenTable = 'login_token';
 export const patientsTable = 'patients';
 export const psychologistsTable = 'psychologists';
 export const universitiesTable = 'universities';
-export const suspensionReasonsTable = 'suspension_reasons';
 export const lastConnectionsTable = 'last_connections';
 export const lastConnectionsStudentsTable = 'last_connections_students';
 export const studentsTable = 'students';

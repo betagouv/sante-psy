@@ -8,7 +8,6 @@ import statisticsController from '../controllers/statisticsController';
 
 import config from '../utils/config';
 import psyProfileController from '../controllers/psyProfileController';
-import psyInactiveController from '../controllers/psyInactiveController';
 import contactController from '../controllers/contactController';
 import studentNewsletterController from '../controllers/studentNewsletterController';
 import studentSignInController from '../controllers/studentSignInController';
@@ -129,11 +128,5 @@ router.post(
   contactController.sendValidators,
   contactController.send,
 );
-router.post(
-  '/psychologist/:token/inactive',
-  psyInactiveController.suspendValidators,
-  psyInactiveController.suspend,
-);
-router.post('/psychologist/:token/active', psyInactiveController.activate);
 
 export default router;

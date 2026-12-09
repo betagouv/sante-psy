@@ -1,7 +1,6 @@
 import { assert, expect } from 'chai';
 import sinon from 'sinon';
 import dbPsychologists from '../../db/psychologists';
-import dbSuspensionReasons from '../../db/suspensionReasons';
 import clean from '../helper/clean';
 import create from '../helper/create';
 import { DossierState } from '../../types/DossierState';
@@ -174,93 +173,6 @@ describe('DB Psychologists', () => {
     });
   });
 
-  describe('countByArchivedAndState', () => {
-    it('should return the number of elements in the psychologists table', async () => {
-      const shouldBeZero = await dbPsychologists.countByArchivedAndState();
-      shouldBeZero.should.have.length(0);
-
-      const psy = create.getOnePsy();
-      await dbPsychologists.upsertMany([psy]);
-      const shouldBeOne = await dbPsychologists.countByArchivedAndState();
-      shouldBeOne[0].count.should.be.equal('1');
-      shouldBeOne[0].archived.should.be.equal(psy.archived);
-      shouldBeOne[0].state.should.be.equal(psy.state);
-    });
-  });
-
-  describe('getAllActive', () => {
-    it('should only return not archived and accepted psychologists', async () => {
-      await create.insertOnePsy();
-      const archivedPsy = create.getOnePsy({
-        personalEmail: 'archived@psy.fr',
-      });
-      archivedPsy.archived = true;
-      archivedPsy.lastName = 'ArchivedPsy';
-      const constructionPsy = create.getOnePsy({
-        personalEmail: 'construction@psy.fr',
-      });
-      constructionPsy.state = DossierState.enConstruction;
-      constructionPsy.lastName = 'ConstructionPsy';
-      const inactivePsy = create.getOneInactivePsy(new Date());
-      await dbPsychologists.upsertMany([
-        archivedPsy,
-        constructionPsy,
-        inactivePsy,
-      ]);
-
-      const shouldBeOne = await dbPsychologists.getAllActive();
-      shouldBeOne.length.should.be.equal(1);
-    });
-  });
-
-  describe('getAllAccepted', () => {
-    it('should return only one selected data from accepted psychologists', async () => {
-      const acceptedPsy = create.getOnePsy();
-      const archivedPsy = create.getOnePsy();
-      archivedPsy.archived = true;
-      archivedPsy.lastName = 'ArchivedPsy';
-      archivedPsy.personalEmail = 'loginemail-archived@beta.gouv.fr';
-      archivedPsy.dossierNumber = '34e6352f-bdd0-48ce-83de-8de71cad295b';
-      const constructionPsy = create.getOnePsy();
-      constructionPsy.state = DossierState.enConstruction;
-      constructionPsy.lastName = 'ConstructionPsy';
-      constructionPsy.dossierNumber = 'a2e447cd-2d57-4f83-8884-ab05a2633644';
-
-      await dbPsychologists.upsertMany([
-        acceptedPsy,
-        archivedPsy,
-        constructionPsy,
-      ]);
-
-      const result = await dbPsychologists.getAllAccepted(['personalEmail']);
-      expect(result).to.have.length(2);
-      expect(result[0]).to.have.all.keys('personalEmail');
-      expect(result[1]).to.have.all.keys('personalEmail');
-      expect(result[0].personalEmail).to.be.oneOf([
-        acceptedPsy.personalEmail,
-        archivedPsy.personalEmail,
-      ]);
-      expect(result[1].personalEmail).to.be.oneOf([
-        acceptedPsy.personalEmail,
-        archivedPsy.personalEmail,
-      ]);
-      expect(result[0].personalEmail).to.not.be.eql(result[1].personalEmail);
-    });
-
-    it('should return only multiple selected data from accepted psychologists', async () => {
-      const psy = await create.insertOnePsy();
-
-      const result = await dbPsychologists.getAllAccepted([
-        'personalEmail',
-        'dossierNumber',
-      ]);
-      expect(result).to.have.length(1);
-      expect(result[0]).to.have.all.keys('personalEmail', 'dossierNumber');
-      expect(result[0].personalEmail).to.eql(psy.personalEmail);
-      expect(result[0].dossierNumber).to.eql(psy.dossierNumber);
-    });
-  });
-
   describe('getAcceptedByEmail', () => {
     it('should return a psy if we enter a known login email', async () => {
       const psy = await create.insertOnePsy();
@@ -424,98 +336,6 @@ describe('DB Psychologists', () => {
       expect(updatedPsy.email).to.equal(newEmail);
       expect(updatedPsy.updatedAt).to.not.be.null;
       expect(updatedPsy.selfModified).to.be.true;
-    });
-  });
-
-  describe('activate', () => {
-    it('should activate psy and remove inactiveUntil date', async () => {
-      const inactivePsy = create.getOneInactivePsy();
-      await dbPsychologists.upsertMany([inactivePsy]);
-
-      await dbPsychologists.activate(inactivePsy.dossierNumber);
-
-      const psy = await dbPsychologists.getById(inactivePsy.dossierNumber);
-      psy.active.should.be.equal(true);
-      psy.selfModified.should.be.equal(false);
-      assert.isNull(psy.inactiveUntil);
-    });
-  });
-
-  describe('suspend', () => {
-    it('should suspend psy', async () => {
-      const activePsy = create.getOnePsy();
-      await dbPsychologists.upsertMany([activePsy]);
-
-      const now = new Date();
-      const date = new Date();
-      date.setDate(date.getDate() + 50);
-      date.setHours(0, 0, 0, 0);
-
-      await dbPsychologists.suspend(
-        activePsy.dossierNumber,
-        date,
-        'because i say so',
-      );
-
-      const psy = await dbPsychologists.getById(activePsy.dossierNumber);
-      psy.active.should.be.equal(false);
-      psy.selfModified.should.be.equal(false);
-      psy.inactiveUntil.should.be.eql(date);
-
-      const reason = await dbSuspensionReasons.getByPsychologist(
-        activePsy.dossierNumber,
-      );
-      reason.reason.should.be.equal('because i say so');
-      reason.until.getFullYear().should.be.equal(date.getFullYear());
-      reason.until.getMonth().should.be.equal(date.getMonth());
-      reason.until.getDate().should.be.equal(date.getDate());
-      reason.createdAt.should.be.at.least(now);
-      const after = new Date();
-      after.setSeconds(after.getSeconds() + 1);
-      reason.createdAt.should.be.at.most(after);
-    });
-  });
-
-  describe('reactivate', () => {
-    it('should reactivate inactive psy with until date before now', async () => {
-      const activePsy = create.getOnePsy();
-      const now = new Date();
-      const yesterday = new Date();
-      yesterday.setDate(now.getDate() - 1);
-      const tomorrow = new Date();
-      tomorrow.setDate(now.getDate() + 1);
-      const inactivePsy1 = create.getOneInactivePsy(yesterday);
-      const inactivePsy2 = create.getOneInactivePsy(now);
-      const inactivePsy3 = create.getOneInactivePsy(tomorrow);
-      await dbPsychologists.upsertMany([
-        activePsy,
-        inactivePsy1,
-        inactivePsy2,
-        inactivePsy3,
-      ]);
-
-      await dbPsychologists.reactivate();
-
-      let psy = await dbPsychologists.getById(activePsy.dossierNumber);
-      psy.active.should.be.equal(true);
-      psy.selfModified.should.be.equal(false);
-      assert.isNull(psy.inactiveUntil);
-
-      psy = await dbPsychologists.getById(inactivePsy1.dossierNumber);
-      psy.active.should.be.equal(true);
-      psy.selfModified.should.be.equal(false);
-      assert.isNull(psy.inactiveUntil);
-
-      psy = await dbPsychologists.getById(inactivePsy2.dossierNumber);
-      psy.active.should.be.equal(true);
-      psy.selfModified.should.be.equal(false);
-      assert.isNull(psy.inactiveUntil);
-
-      tomorrow.setHours(0, 0, 0, 0);
-      psy = await dbPsychologists.getById(inactivePsy3.dossierNumber);
-      psy.active.should.be.equal(false);
-      psy.selfModified.should.be.equal(false);
-      psy.inactiveUntil.should.be.eql(tomorrow);
     });
   });
 });

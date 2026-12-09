@@ -15,6 +15,7 @@ const PsyCardInfo = ({ psychologist, user }) => (
       <b>
         {psychologist.firstNames} {psychologist.lastName}
       </b>
+      {/* TODO: repalce by visible annuaire ? */}
       {psychologist.active && (
         <Button
           id="show-public-profile-button"

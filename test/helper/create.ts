@@ -208,7 +208,6 @@ const getOnePsy = (psychologist: Partial<Psychologist> = {}): Psychologist => {
     title: 'Mme',
     firstNames,
     lastName,
-    archived: false,
     state: DossierState.accepte,
     adeli: `${getRandomInt()}829302942`,
     diploma: 'Psychologie clinique de la santé',
@@ -225,7 +224,6 @@ const getOnePsy = (psychologist: Partial<Psychologist> = {}): Psychologist => {
       '["Connaissance et pratique des outils diagnostic psychologique"]',
     languages: faker.helpers.arrayElement(languages),
     createdAt: new Date(),
-    active: true,
     acceptationDate: null,
     hasSeenTutorial: true,
     ...getAddress(),
@@ -260,8 +258,6 @@ const insertOnePsy = async (
 const getOneInactivePsy = (inactiveUntil: Date = new Date()): Psychologist =>
   getOnePsy({
     personalEmail: `inactive@${inactiveUntil}.fr`,
-    inactiveUntil,
-    active: !inactiveUntil,
   });
 
 const getOnePsyDS = (
@@ -273,7 +269,6 @@ const getOnePsyDS = (
 ): DSPsychologist => ({
   id: faker.datatype.string(),
   state: DossierState.accepte,
-  archived: false,
   usager: {
     email: faker.internet.exampleEmail(),
   },
