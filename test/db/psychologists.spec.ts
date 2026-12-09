@@ -253,14 +253,9 @@ describe('DB Psychologists', () => {
       const result = await dbPsychologists.getAllAccepted([
         'personalEmail',
         'dossierNumber',
-        'assignedUniversityId',
       ]);
       expect(result).to.have.length(1);
-      expect(result[0]).to.have.all.keys(
-        'personalEmail',
-        'dossierNumber',
-        'assignedUniversityId',
-      );
+      expect(result[0]).to.have.all.keys('personalEmail', 'dossierNumber');
       expect(result[0].personalEmail).to.eql(psy.personalEmail);
       expect(result[0].dossierNumber).to.eql(psy.dossierNumber);
     });
