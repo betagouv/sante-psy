@@ -3,7 +3,6 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 import config from '../../utils/config';
 import dbPsychologists from '../../db/psychologists';
-import dbUniversities from '../../db/universities';
 import dbDsApiCursor from '../../db/dsApiCursor';
 import importDossier from '../../services/demarchesSimplifiees/importDossier';
 import cronDemarchesSimplifiees from '../../cron_jobs/cronDemarchesSimplifiees';
@@ -209,11 +208,8 @@ describe('DS integration tests', () => {
   }).timeout(30000);
 
   it('should update psy info when existing', async () => {
-    const paulUniversity = await dbUniversities.insertByName('PaulU');
-    const xavierUniversity = await dbUniversities.insertByName('xavierU');
-
-    // @ts-expect-error => test
     await dbPsychologists.upsertMany([
+      // @ts-expect-error => test
       {
         ...anais,
         training: JSON.stringify(anais.training),
@@ -239,16 +235,12 @@ describe('DS integration tests', () => {
     const result = await cronDemarchesSimplifiees.importEveryDataFromDSToPG();
     result.should.be.true;
 
-    await verifyPsy(anaisId, anais, paulUniversity.id);
-    await verifyPsy(
-      doniaId,
-      {
-        ...donia,
-        description:
-          'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
-        selfModified: true,
-      },
-      xavierUniversity.id,
-    );
+    await verifyPsy(anaisId, anais);
+    await verifyPsy(doniaId, {
+      ...donia,
+      description:
+        'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
+      selfModified: true,
+    });
   }).timeout(30000);
 });
