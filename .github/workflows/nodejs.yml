@@ -48,7 +48,6 @@ jobs:
       - name: Run unit tests
         run: pnpm run test:ci
         env:
-          DATABASE_URL_TEST: postgres://santepsy:santepsy@localhost:5433/santepsy
           API_TOKEN: ${{ secrets.API_TOKEN }}
           DEMARCHES_SIMPLIFIEES_ID: ${{ secrets.DEMARCHES_SIMPLIFIEES_ID }}
       - name: Run app
