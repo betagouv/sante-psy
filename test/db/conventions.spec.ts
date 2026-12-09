@@ -8,20 +8,17 @@ import {
   createConvention,
   getConventionStatusForPsychologist,
 } from '../../db/conventions';
-import { getAppointmentById } from '../../db/appointments';
-import { Patient } from '../../types/Patient';
 
 describe('DB Conventions', () => {
   let psy: Psychologist;
   let university: University;
-  let patient: Patient;
 
   beforeEach(async () => {
     await cleanConventions();
     psy = await create.insertOnePsy();
     university = await create.createUniversity();
     const student = await create.insertOneStudent();
-    patient = await dbPatients.insert(psy.dossierNumber, student.id);
+    await dbPatients.insert(psy.dossierNumber, student.id);
   });
 
   afterEach(async () => {
