@@ -2,7 +2,6 @@
 import dotEnv from 'dotenv';
 
 dotEnv.config();
-process.env.UNIT_TEST = 'true';
 
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 import chai from 'chai';
