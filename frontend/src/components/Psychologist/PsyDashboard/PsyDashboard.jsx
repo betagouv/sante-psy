@@ -77,13 +77,13 @@ const PsyProfile = () => {
       <div className={styles.allSections}>
         <div className={styles.leftSection}>
           <PsyCardInfo psychologist={psychologist} user={user} />
+          <DescriptionSection psychologist={psychologist} />
           {user.conventionStatus.currentConvention && (
             <ConventionAvailabilitySection
               psychologist={psychologist}
               user={user}
             />
           )}
-          <DescriptionSection psychologist={psychologist} />
         </div>
         <div className={styles.rightSection}>
           <UnivContact conventionStatus={user.conventionStatus} />
