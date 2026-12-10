@@ -3,58 +3,39 @@ import { Button } from '@codegouvfr/react-dsfr/Button';
 
 import { formatStringToDDMMYYYY } from 'services/date';
 import styles from './psySection.cssmodule.scss';
+import Badge from '@codegouvfr/react-dsfr/Badge';
 
 const ConventionAvailabilitySection = ({ user }) => {
-  const greenCircleIcon = '/images/icons/icon-available-psy.svg';
-  const orangeCircleIcon = '/images/icons/icon-unavailable-psy.svg';
-  const redCircleIcon = '/images/icons/icon-invisible-psy.svg';
-
   const renderPsychologistAvailability = () => {
-    if (user.inactiveUntil) {
-      const isAlwaysInactive = user.inactiveUntil.startsWith('9999');
+    if (user.invisibleUntil) {
       return (
-        <section className={styles.psyDashboardCard}>
-          <img
-            src={isAlwaysInactive ? redCircleIcon : orangeCircleIcon}
-            alt="inactive icon"
-          />
-          <span className={styles.inactiveTexts}>
-            <p>Invisible dans l&apos;annuaire</p>
-            <p className={styles.inactiveSubtext}>
-              {isAlwaysInactive
-                ? "Les étudiants ne peuvent plus vous voir dans l'annuaire"
-                : `Date de fin : ${formatStringToDDMMYYYY(user.inactiveUntil)}`}
-            </p>
-          </span>
-        </section>
+        <Badge severity="warning">
+          Non visible jusqu'au {formatStringToDDMMYYYY(user.invisibleUntil)}
+        </Badge>
       );
     }
 
-    return (
-      <span>
-        <img src={greenCircleIcon} alt="green circle" />
-        <p>
-          <b>Disponible</b> dans l&apos;annuaire
-        </p>
-      </span>
-    );
+    return <Badge severity="success">Visible</Badge>;
   };
 
   return (
     <section className={styles.psyDashboardCard}>
-      <Button
-        priority="secondary"
-        className={styles.psyDashboardAvailability}
-        linkProps={{
-          to: '/psychologue/ma-disponibilite/',
-        }}
-        iconId="fr-icon-edit-line"
-        iconPosition="right"
-        id="show-availability-form"
-        data-test-id="show-availability-form"
-      >
+      <div>
+        <div style={{ display: 'flex', flexDirection: 'row', gap: '2rem' }}>
+          <h4>Visibilité dans l'annuaire</h4>
+          <Button
+            priority="secondary"
+            size="small"
+            linkProps={{
+              to: '/psychologue/ma-disponibilite/',
+            }}
+            iconId="fr-icon-edit-line"
+            iconPosition="right"
+            id="show-availability-form"
+          ></Button>
+        </div>
         {renderPsychologistAvailability()}
-      </Button>
+      </div>
     </section>
   );
 };
