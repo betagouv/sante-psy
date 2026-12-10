@@ -84,6 +84,16 @@ const Psychologist = {
       `/psychologist/${store.userStore.user.dossierNumber}`,
       psychologist,
     ),
+  makeVisible: (psychologist) =>
+    client.put(
+      `/psychologist/${store.userStore.user.dossierNumber}/make-visible`,
+      psychologist,
+    ),
+  makeInvisible: (psychologist) =>
+    client.put(
+      `/psychologist/${store.userStore.user.dossierNumber}/make-invisible`,
+      psychologist,
+    ),
   seeTutorial: () =>
     client.put(
       `/psychologist/${store.userStore.user.dossierNumber}/seeTutorial`,

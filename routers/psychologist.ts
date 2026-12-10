@@ -32,6 +32,9 @@ router.put(
   psyProfileController.update,
 );
 
+router.put('/make-visible', psyProfileController.makeVisible);
+router.put('/make-invisible', psyProfileController.makeInvisible);
+
 router.get(
   '/check-student-eligibility/:univYear/:studentId',
   checkStudentEligibility,

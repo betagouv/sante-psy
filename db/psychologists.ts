@@ -287,6 +287,22 @@ const update = async (psychologist: Psychologist): Promise<number> => {
   }
 };
 
+const updateInvisibleUntil = async (
+  psychologistId: string,
+  invisibleUntil: Date | null,
+): Promise<number> => {
+  try {
+    return db(psychologistsTable)
+      .where('dossierNumber', psychologistId)
+      .update({
+        invisibleUntil,
+      });
+  } catch (err) {
+    console.error('Erreur de modification du psychologue', err);
+    throw new Error('Erreur de modification du psychologue');
+  }
+};
+
 const resetTutorial = async (email: string): Promise<number> => {
   try {
     return db(psychologistsTable).where('personalEmail', email).update({
@@ -318,6 +334,7 @@ export default {
   countAcceptedByPersonalEmail,
   upsertMany,
   update,
+  updateInvisibleUntil,
   seeTutorial,
   resetTutorial,
 };

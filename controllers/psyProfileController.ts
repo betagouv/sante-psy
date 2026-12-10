@@ -178,6 +178,35 @@ const update = async (req: Request, res: Response): Promise<void> => {
   });
 };
 
+const makeVisible = async (req: Request, res: Response): Promise<void> => {
+  validation.checkErrors(req);
+  const psychologistId = req.auth.userId || req.auth.psychologist;
+  if (!psychologistId) {
+    res.status(403).json({ message: 'Non autorisé' });
+    return;
+  }
+  await dbPsychologists.updateInvisibleUntil(psychologistId, null);
+
+  res.json({
+    message: 'Vos informations ont bien été mises à jour.',
+  });
+};
+
+const makeInvisible = async (req: Request, res: Response): Promise<void> => {
+  validation.checkErrors(req);
+  const psychologistId = req.auth.userId || req.auth.psychologist;
+  if (!psychologistId) {
+    res.status(403).json({ message: 'Non autorisé' });
+    return;
+  }
+  const invisibleUntil = new Date(req.body.invisibleUntil);
+  await dbPsychologists.updateInvisibleUntil(psychologistId, invisibleUntil);
+
+  res.json({
+    message: 'Vos informations ont bien été mises à jour.',
+  });
+};
+
 const seeTutorial = async (req: Request, res: Response): Promise<void> => {
   const psychologistId = req.auth.userId || req.auth.psychologist;
 
@@ -267,6 +296,8 @@ export default {
   findStudentValidators,
   get: asyncHelper(get),
   update: asyncHelper(update),
+  makeVisible: asyncHelper(makeVisible),
+  makeInvisible: asyncHelper(makeInvisible),
   seeTutorial: asyncHelper(seeTutorial),
   findStudent: asyncHelper(findStudent),
   inviteStudent: asyncHelper(inviteStudent),

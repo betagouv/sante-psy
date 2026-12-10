@@ -325,6 +325,7 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
           hasSeenTutorial: psy.hasSeenTutorial,
           createdAt: psy.createdAt,
           conventionStatus,
+          invisibleUntil: psy.invisibleUntil,
         },
       });
       return;
