@@ -55,7 +55,7 @@ const preprocessFilters = (
   return processedFilters;
 };
 
-const getAllActive = async (
+const getVisible = async (
   req: Request,
   res: Response,
   reduced: boolean,
@@ -76,7 +76,7 @@ const getAllActive = async (
     delete filtersForDb.address;
   }
 
-  const psyList = await dbPsychologists.getAllActiveFiltered(filtersForDb);
+  const psyList = await dbPsychologists.getAllVisibleFiltered(filtersForDb);
 
   let filteredPsyList = psyList as (Psychologist & {
     distanceToUser?: number;
@@ -131,6 +131,6 @@ const getAllActive = async (
 
 export default {
   getValidators,
-  getReducedActive: asyncHelper((req, res) => getAllActive(req, res, true)),
-  getFullActive: asyncHelper((req, res) => getAllActive(req, res, false)),
+  getReducedVisible: asyncHelper((req, res) => getVisible(req, res, true)),
+  getFullVisible: asyncHelper((req, res) => getVisible(req, res, false)),
 };

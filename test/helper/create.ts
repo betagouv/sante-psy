@@ -255,11 +255,6 @@ const insertOnePsy = async (
   return psy;
 };
 
-const getOneInactivePsy = (inactiveUntil: Date = new Date()): Psychologist =>
-  getOnePsy({
-    personalEmail: `inactive@${inactiveUntil}.fr`,
-  });
-
 const getOnePsyDS = (
   champValue = faker.datatype.string(),
   champId = faker.datatype.string(),
@@ -392,7 +387,6 @@ export default {
   getOnePatient,
   getOneUniversity,
   getOnePsy,
-  getOneInactivePsy,
   getOnePsyDS,
   getOneStudent,
   insertOnePsy,

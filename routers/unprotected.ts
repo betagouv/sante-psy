@@ -112,10 +112,10 @@ router.get('/config', configController.get);
 router.get(
   '/trouver-un-psychologue/reduced',
   psyListingController.getValidators,
-  psyListingController.getReducedActive,
+  psyListingController.getReducedVisible,
 );
 // The other route is open to the public to get all psys (do not delete !)
-router.get('/trouver-un-psychologue', psyListingController.getFullActive);
+router.get('/trouver-un-psychologue', psyListingController.getFullVisible);
 
 router.get('/statistics', statisticsController.getAll);
 router.get(

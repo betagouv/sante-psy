@@ -84,7 +84,7 @@ describe('checkForMultipleAcceptedDossiers', () => {
     psy.dossierNumber = '0fee0788-b4fe-49f5-a950-5d22a343d495';
     await dbPsychologists.upsertMany([psy]);
 
-    const psyArray = await dbPsychologists.getAllActive();
+    const psyArray = await dbPsychologists.getAllVisible();
     expect(psyArray).to.have.length(2);
 
     await cronDemarchesSimplifiees.checkForMultipleAcceptedDossiers();

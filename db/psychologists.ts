@@ -1,7 +1,7 @@
 /* eslint-disable no-continue */
 /* eslint-disable no-await-in-loop */
 import date from '../utils/date';
-import { psychologistsTable } from './tables';
+import { conventionsTable, psychologistsTable } from './tables';
 import { DossierState } from '../types/DossierState';
 import {
   addFrenchLanguageIfMissing,
@@ -12,6 +12,7 @@ import getAddressCoordinates from '../services/getAddressCoordinates';
 import { Psychologist, PsychologistFilters } from '../types/Psychologist';
 import db from './db';
 import { Coordinates } from '../types/Coordinates';
+import { Knex } from 'knex';
 
 const selectFields = (): string[] => [
   'dossierNumber',
@@ -44,28 +45,44 @@ const selectFields = (): string[] => [
   'useLastName',
 ];
 
-const getAllActive = async (): Promise<Psychologist[]> => {
+const visiblePsychologistsQuery = (): Knex.QueryBuilder =>
+  db
+    .select(selectFields())
+    .from(psychologistsTable)
+    .where('state', DossierState.accepte)
+    .andWhere((qb) => {
+      qb.whereNull('invisibleUntil').orWhere(
+        'invisibleUntil',
+        '<=',
+        db.fn.now(),
+      );
+    })
+    // eslint-disable-next-line func-names
+    .whereExists(function () {
+      this.select(db.raw('1'))
+        .from(conventionsTable)
+        .whereRaw('?? = ??', [
+          `${conventionsTable}.psychologist_id`,
+          `${psychologistsTable}.dossierNumber`,
+        ])
+        .andWhere('start_date', '<=', db.raw('CURRENT_DATE'))
+        .andWhere('end_date', '>=', db.raw('CURRENT_DATE'));
+    });
+
+const getAllVisible = async (): Promise<Psychologist[]> => {
   try {
-    return db
-      .select(selectFields())
-      .select()
-      .from(psychologistsTable)
-      .where('state', DossierState.accepte);
+    return await visiblePsychologistsQuery();
   } catch (err) {
     console.error('Impossible de récupérer les psychologistes', err);
     throw new Error('Impossible de récupérer les psychologistes');
   }
 };
 
-const getAllActiveFiltered = async (
+const getAllVisibleFiltered = async (
   filters?: PsychologistFilters,
 ): Promise<Psychologist[]> => {
   try {
-    let query = db
-      .select(selectFields())
-      .select()
-      .from(psychologistsTable)
-      .where('state', DossierState.accepte);
+    let query = visiblePsychologistsQuery();
 
     /* Filters */
     if (filters.nameAndSpeciality) {
@@ -326,8 +343,8 @@ const seeTutorial = async (dossierNumber: string): Promise<number> => {
 };
 
 export default {
-  getAllActive,
-  getAllActiveFiltered,
+  getAllVisible,
+  getAllVisibleFiltered,
   getById,
   getAcceptedByEmail,
   getNotYetAcceptedByEmail,

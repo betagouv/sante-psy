@@ -34,24 +34,24 @@ const studentsNewsletter = async (): Promise<void> => {
   await db(studentsNewsletterTable).del();
 };
 
-const psychologists = async (): Promise<void> => {
-  await patients();
-  await db(lastConnectionsTable).del();
-  await db(psychologistsTable).del();
-};
-
 const students = async (): Promise<void> => {
   await db(lastConnectionsStudentsTable).del();
   await db(studentsTable).del();
 };
 
+export const cleanConventions = async (): Promise<void> => {
+  await db(conventionsTable).del();
+};
+
+const psychologists = async (): Promise<void> => {
+  await cleanConventions();
+  await patients();
+  await db(lastConnectionsTable).del();
+  await db(psychologistsTable).del();
+};
 const universities = async (): Promise<void> => {
   await psychologists();
   await db(universitiesTable).del();
-};
-
-export const cleanConventions = async (): Promise<void> => {
-  await db(conventionsTable).del();
 };
 
 export default {
