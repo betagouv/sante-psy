@@ -84,9 +84,7 @@ const PsyProfile = () => {
           <DescriptionSection psychologist={psychologist} />
         </div>
         <div className={styles.rightSection}>
-          <UnivContact
-            university={user.conventionStatus.currentConvention.university}
-          />
+          <UnivContact conventionStatus={user.conventionStatus} />
           <BillingInfoDashboard />
         </div>
       </div>

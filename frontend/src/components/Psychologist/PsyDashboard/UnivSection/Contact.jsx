@@ -1,63 +1,152 @@
 import React from 'react';
-import { Button } from '@codegouvfr/react-dsfr/Button';
 import styles from './univSection.cssmodule.scss';
+import { Badge } from '@codegouvfr/react-dsfr/Badge';
+import { fr } from '@codegouvfr/react-dsfr';
+import { formatStringToDDMMYYYY } from 'services/date';
+import ButtonsGroup from '@codegouvfr/react-dsfr/ButtonsGroup';
 
-const UnivContact = ({ university }) => {
-  const checkIsEmpty = (value) => (value?.trim() ? value : '-');
+const ConventionDetails = ({ conventionStatus }) => {
+  if (
+    !conventionStatus.currentConvention &&
+    conventionStatus.activePeriods.length === 0
+  ) {
+    return <></>;
+  }
 
-  const fullAddress = university
-    ? `${checkIsEmpty(university.address)}, ${checkIsEmpty(university.postal_code)} ${checkIsEmpty(university.city)}`
-    : '-';
-
-  const renderEmailIcon = (label, emailListRaw) => {
-    const emails =
-      emailListRaw
-        ?.split(',')
-        .map((email) => email.trim())
-        .filter(Boolean) || [];
-    const emailDisplay = emails.length ? emails.join(', ') : '-';
-    const mailto = emails.length ? `mailto:${emails.join(',')}` : null;
-
-    return (
-      <section className={styles.emailRow}>
-        <div className={styles.emailText}>
-          <b>
-            {label}
-            &nbsp;:
-          </b>
-          &nbsp;
-          <span>{emailDisplay}</span>
-        </div>
-        {mailto && (
-          <Button
-            priority="tertiary"
-            size="medium"
-            iconId="fr-icon-mail-line"
-            linkProps={{
-              to: mailto,
-            }}
-            title={`Envoyer un email à ${emails}`}
-          />
-        )}
-      </section>
-    );
-  };
+  const university =
+    conventionStatus.currentConvention?.university ||
+    conventionStatus.activePeriods[0].university;
 
   return (
+    <p>
+      Université : <b>{university.name}</b>
+    </p>
+  );
+};
+
+const ConventionBadgeHint = ({ children }) => (
+  <p
+    style={{
+      fontSize: '0.75rem',
+      lineHeight: '1rem',
+      color: fr.colors.decisions.text.mention.grey.default,
+    }}
+  >
+    {children}
+  </p>
+);
+
+const ConventionBadge = ({ conventionStatus }) => {
+  if (
+    !conventionStatus.currentConvention &&
+    conventionStatus.activePeriods.length === 0
+  ) {
+    return (
+      <>
+        <Badge>Aucune convention</Badge>
+        <ConventionBadgeHint>
+          Aucune convention n'est enregistrée avec votre université. Vous ne
+          pouvez pas déclarer de séances. Contactez votre université pour en
+          établir une.
+        </ConventionBadgeHint>
+      </>
+    );
+  }
+
+  if (conventionStatus.currentConvention) {
+    return (
+      <>
+        <Badge severity="success">Active</Badge>
+        <ConventionBadgeHint>
+          Convention active jusqu'au{' '}
+          {formatStringToDDMMYYYY(
+            new Date(conventionStatus.currentConvention.end_date),
+          )}
+          . Vous pouvez déclarer les séances réalisées pendant cette période.
+        </ConventionBadgeHint>
+      </>
+    );
+  }
+
+  if (
+    !conventionStatus.currentConvention &&
+    conventionStatus.activePeriods[0]
+  ) {
+    const lastConvention = conventionStatus.activePeriods[0];
+    const isSuspended = lastConvention.termination_reason === 'suspension';
+    return (
+      <>
+        <Badge severity="warning">
+          {isSuspended ? 'Suspendue' : 'Terminée'}{' '}
+        </Badge>
+        <ConventionBadgeHint>
+          Votre convention {isSuspended ? 'est suspendue depuis' : 'a pris fin'}{' '}
+          le{' '}
+          {formatStringToDDMMYYYY(
+            new Date(conventionStatus.activePeriods[0].end_date),
+          )}
+          . Vous pouvez déclarer les séances réalisées avant cette date, mais
+          pas celles qui lui sont postérieures. Contactez votre université pour
+          la renouveler.
+        </ConventionBadgeHint>
+      </>
+    );
+  }
+};
+
+const ConventionContacts = ({ conventionStatus }) => {
+  if (
+    !conventionStatus.currentConvention &&
+    conventionStatus.activePeriods.length === 0
+  ) {
+    return <></>;
+  }
+
+  const university =
+    conventionStatus.currentConvention?.university ||
+    conventionStatus.activePeriods[0].university;
+
+  return (
+    <ButtonsGroup
+      inlineLayoutWhen="md and up"
+      buttons={[
+        {
+          iconId: 'fr-icon-mail-line',
+          iconPosition: 'left',
+          size: 'small',
+          priority: 'secondary',
+          linkProps: { to: `mailto:${university.billingEmail}` },
+          children: 'Contact facturation',
+        },
+        {
+          iconId: 'fr-icon-mail-line',
+          iconPosition: 'left',
+          size: 'small',
+          priority: 'secondary',
+          linkProps: { to: `mailto:${university.emailSSU}` },
+          children: 'Contact université',
+        },
+      ]}
+    />
+  );
+};
+
+const UnivContact = ({ conventionStatus }) => {
+  return (
     <section className={styles.univBillingCard}>
-      {university ? (
+      <div>
+        <h2>Ma Convention</h2>
+        <ConventionDetails conventionStatus={conventionStatus} />
+        <p>
+          <b>Statut de la convention</b>
+        </p>
         <div>
-          <h2>Contact universitaire</h2>
-          <b>{`Université ${checkIsEmpty(university.name)}`}</b>
-          <p>{fullAddress}</p>
-          {renderEmailIcon('Facturation', university.billingEmail)}
-          {renderEmailIcon('Convention', university.emailSSU)}
+          <ConventionBadge conventionStatus={conventionStatus} />
         </div>
-      ) : (
         <div>
-          <p>Vous n&apos;êtes rattaché à aucune université</p>
+          <ConventionContacts conventionStatus={conventionStatus} />
         </div>
-      )}
+      </div>
     </section>
   );
 };
