@@ -21,9 +21,9 @@ export const seed = async (knex: Knex): Promise<void> => {
   await knex(loginTokenTable).del();
   await knex(appointmentsTable).del();
   await knex(patientsTable).del();
+  await knex(conventionsTable).del();
   await knex(psychologistsTable).del();
   await knex(universitiesTable).del();
-  await knex(conventionsTable).del();
   await knex(studentsTable).del();
   await knex(studentsNewsletterTable).del();
 };
