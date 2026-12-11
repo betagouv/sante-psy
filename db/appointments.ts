@@ -273,6 +273,17 @@ const countByPatient = async (patientId: string): Promise<Registry[]> => {
   }
 };
 
+export const getAppointmentById = async (
+  id: string,
+): Promise<Appointment | undefined> => {
+  try {
+    return await db(appointmentsTable).where({ id }).first();
+  } catch (err) {
+    console.error('Error while getting appointment by id', err);
+    throw new Error('Erreur lors de la récupération de la séance');
+  }
+};
+
 export default {
   countByPatient,
   getRelatedINEAppointments,

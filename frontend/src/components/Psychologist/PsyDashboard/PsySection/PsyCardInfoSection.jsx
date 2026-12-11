@@ -15,26 +15,19 @@ const PsyCardInfo = ({ psychologist, user }) => (
       <b>
         {psychologist.firstNames} {psychologist.lastName}
       </b>
-      {psychologist.active && (
-        <Button
-          id="show-public-profile-button"
-          data-test-id="show-public-profile-button"
-          iconId="fr-icon-eye-line"
-          priority="secondary"
-          linkProps={{
-            to: `/trouver-un-psychologue/${user.dossierNumber}`,
-            target: '_blank',
-            rel: 'noopener noreferrer',
-          }}
-        >
-          Voir profil public
-        </Button>
-      )}
-      <b>
-        {user.convention
-          ? `Université ${user.convention.universityName}`
-          : "Vous n'êtes rattaché à aucune université"}
-      </b>
+      <Button
+        id="show-public-profile-button"
+        data-test-id="show-public-profile-button"
+        iconId="fr-icon-eye-line"
+        priority="secondary"
+        linkProps={{
+          to: `/trouver-un-psychologue/${user.dossierNumber}`,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        }}
+      >
+        Voir profil public
+      </Button>
     </div>
     <div className={styles.psyDashboardCardSecondColumn}>
       <p>{psychologist.address}</p>

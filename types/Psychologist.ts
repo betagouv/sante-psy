@@ -27,7 +27,6 @@ export type EditablePsychologist = {
 export type NonEditablePsychologist = {
   firstNames: string;
   lastName: string;
-  archived: boolean;
   state: DossierState;
   training: string;
   adeli: string;
@@ -39,11 +38,8 @@ export type NonEditablePsychologist = {
 export type Psychologist = NonEditablePsychologist &
   EditablePsychologist & {
     dossierNumber: string;
-    assignedUniversityId?: string;
-    isConventionSigned?: boolean;
     selfModified?: boolean;
-    active?: boolean;
-    inactiveUntil?: Date;
+    invisibleUntil?: Date;
     hasSeenTutorial: boolean;
     updatedAt?: Date;
     createdAt: Date;
@@ -54,7 +50,6 @@ export type Psychologist = NonEditablePsychologist &
 export type DSPsychologist = {
   id: string;
   state: DossierState;
-  archived: boolean;
   usager: {
     email: string;
   };

@@ -41,7 +41,6 @@ describe('psyProfileController', () => {
         'teleconsultation',
         'description',
         'languages',
-        'active',
         'address',
         'longitude',
         'latitude',
@@ -71,7 +70,6 @@ describe('psyProfileController', () => {
       expect(actual.teleconsultation).to.eql(expected.teleconsultation);
       expect(actual.description).to.eql(expected.description);
       expect(actual.languages).to.eql(expected.languages);
-      expect(actual.active).to.eql(expected.active);
       expect(actual.address).to.eql(expected.address);
       expect(actual.longitude).to.eql(expected.longitude);
       expect(actual.latitude).to.eql(expected.latitude);
@@ -156,51 +154,6 @@ describe('psyProfileController', () => {
           res.status.should.equal(200);
           expect(res.body.firstNames).to.eql('Georges');
           expect(res.body.lastName).to.eql('Sand');
-        });
-    });
-
-    it('should fail to retrieve inactive psy if user is not logged in', async () => {
-      const psy = await create.insertOnePsy({ active: false });
-
-      return chai
-        .request(app)
-        .get(`/api/psychologist/${psy.dossierNumber}`)
-        .then(async (res) => {
-          res.status.should.equal(500);
-          res.body.message.should.equal("Le psychologue n'existe pas.");
-        });
-    });
-
-    it('should fail to retrieve inactive psy if user is logged in but ask for someone else', async () => {
-      const psy = await create.insertOnePsy({ active: false });
-
-      return chai
-        .request(app)
-        .get(`/api/psychologist/${psy.dossierNumber}`)
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(uuidv4(), 'randomXSRFToken')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          res.status.should.equal(500);
-          res.body.message.should.equal("Le psychologue n'existe pas.");
-        });
-    });
-
-    it('should succeed if user connected is targetted inactive psy', async () => {
-      const psy = await create.insertOnePsy({ active: false });
-
-      return chai
-        .request(app)
-        .get(`/api/psychologist/${psy.dossierNumber}`)
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          res.status.should.equal(200);
         });
     });
   });
@@ -844,211 +797,6 @@ describe('psyProfileController', () => {
           expect(updatedPsy.languages).to.eql('Français, Anglais');
           expect(updatedPsy.personalEmail).to.eql('perso@email.com');
         });
-    });
-  });
-
-  describe('activate psy', () => {
-    let activatePsyStub;
-    beforeEach(() => {
-      activatePsyStub = sinon.stub(dbPsychologists, 'activate');
-    });
-
-    afterEach(() => {
-      activatePsyStub.restore();
-    });
-
-    it('should return 401 if user is not logged in', async () => {
-      const psy = await create.insertOnePsy();
-
-      return chai
-        .request(app)
-        .post(`/api/psychologist/${psy.dossierNumber}/activate`)
-        .then(async (res) => {
-          res.status.should.equal(401);
-          sinon.assert.notCalled(activatePsyStub);
-        });
-    });
-
-    it('should return 403 if user token does not match the param', async () => {
-      const loggedPsy = await create.insertOnePsy();
-      const targetPsy = await create.insertOnePsy({
-        personalEmail: 'other@psy.fr',
-      });
-
-      return chai
-        .request(app)
-        .post(`/api/psychologist/${targetPsy.dossierNumber}/activate`)
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(loggedPsy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          res.status.should.equal(403);
-          sinon.assert.notCalled(activatePsyStub);
-        });
-    });
-
-    it('should activate psy', async () => {
-      const psy = create.getOneInactivePsy();
-      await dbPsychologists.upsertMany([psy]);
-
-      return chai
-        .request(app)
-        .post(`/api/psychologist/${psy.dossierNumber}/activate`)
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          res.status.should.equal(200);
-          res.body.message.should.equal(
-            "Vos informations sont de nouveau visibles sur l'annuaire.",
-          );
-
-          sinon.assert.calledWith(activatePsyStub, psy.dossierNumber);
-        });
-    });
-  });
-
-  describe('suspend psy', () => {
-    let suspendPsyStub;
-    beforeEach(() => {
-      suspendPsyStub = sinon.stub(dbPsychologists, 'suspend');
-    });
-
-    afterEach(() => {
-      suspendPsyStub.restore();
-    });
-
-    const shouldFailSuspendPsyInputValidation = async (postData, message) => {
-      const psy = {
-        dossierNumber: '9a42d12f-8328-4545-8da3-11250f876146',
-        email: 'prenom.nom@beta.gouv.fr',
-      };
-
-      const res = await chai
-        .request(app)
-        .post(`/api/psychologist/${psy.dossierNumber}/suspend`)
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .send(postData);
-
-      sinon.assert.notCalled(suspendPsyStub);
-
-      res.status.should.equal(400);
-      res.body.message.should.equal(message);
-    };
-
-    it('should return 401 if user is not logged in', async () => {
-      const psy = await create.insertOnePsy();
-
-      return chai
-        .request(app)
-        .post(`/api/psychologist/${psy.dossierNumber}/suspend`)
-        .then(async (res) => {
-          res.status.should.equal(401);
-          sinon.assert.notCalled(suspendPsyStub);
-        });
-    });
-
-    it('should return 403 if user token does not match the param', async () => {
-      const loggedPsy = await create.insertOnePsy();
-      const targetPsy = await create.insertOnePsy({
-        personalEmail: 'other@psy.fr',
-      });
-
-      return chai
-        .request(app)
-        .post(`/api/psychologist/${targetPsy.dossierNumber}/suspend`)
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(loggedPsy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          res.status.should.equal(403);
-          sinon.assert.notCalled(suspendPsyStub);
-        });
-    });
-
-    it('should suspend psy', async () => {
-      const psy = create.getOneInactivePsy();
-      await dbPsychologists.upsertMany([psy]);
-
-      const nextDate = new Date();
-      nextDate.setDate(nextDate.getDate() + 2);
-      return chai
-        .request(app)
-        .post(`/api/psychologist/${psy.dossierNumber}/suspend`)
-        .send({
-          date: nextDate,
-          reason: 'Why are you asking ? are you the police ?',
-        })
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          res.status.should.equal(200);
-          res.body.message.should.equal(
-            "Vos informations ne sont plus visibles sur l'annuaire.",
-          );
-
-          sinon.assert.calledWith(
-            suspendPsyStub,
-            psy.dossierNumber,
-            sinon.match(
-              (date) => new Date(date).getTime() === nextDate.getTime(),
-            ),
-            'Why are you asking ? are you the police ?',
-          );
-        });
-    });
-
-    it('should not suspend psy if no reason', async () => {
-      await shouldFailSuspendPsyInputValidation(
-        {
-          date: new Date(),
-        },
-        'Vous devez spécifier une raison.',
-      );
-    });
-
-    it('should not suspend psy if empty reason', async () => {
-      await shouldFailSuspendPsyInputValidation(
-        {
-          date: new Date(),
-          reason: '    ',
-        },
-        'Vous devez spécifier une raison.',
-      );
-    });
-
-    it('should not suspend psy if no date', async () => {
-      await shouldFailSuspendPsyInputValidation(
-        {
-          reason: 'yeah',
-        },
-        'Vous devez spécifier une date de fin de suspension dans le futur.',
-      );
-    });
-
-    it('should not suspend psy if date is in the past', async () => {
-      const previousDate = new Date();
-      previousDate.setDate(previousDate.getDate() - 2);
-      await shouldFailSuspendPsyInputValidation(
-        {
-          date: previousDate,
-          reason: 'yeah',
-        },
-        'Vous devez spécifier une date de fin de suspension dans le futur.',
-      );
     });
   });
 

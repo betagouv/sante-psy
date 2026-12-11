@@ -36,6 +36,7 @@ const Bill = () => {
 
   const {
     commonStore: { setNotification },
+    userStore: { user: storeUser },
   } = useStore();
   useAppointmentsByDate(setValuesByDate, month);
 
@@ -45,28 +46,26 @@ const Bill = () => {
         const response = await agent.Auth.getConnected();
         setUser(response.data.user);
 
-        const { universityId } = response.data.user.convention;
-        if (universityId) {
-          const university = await agent.University.getOne(universityId);
-          if (
-            university &&
-            (university.address ||
-              university.postal_code ||
-              university.city ||
-              university.billingAddress)
-          ) {
-            setUniversityInfos({
-              name: university.name,
-              address: [
-                university.address || '',
-                university.postal_code || '',
-                university.city || '',
-              ]
-                .filter((x) => x)
-                .join(' '),
-              billingAddress: university.billingAddress,
-            });
-          }
+        const { university } = storeUser?.conventionStatus
+          ?.currentConvention ?? { university: undefined };
+        if (
+          university &&
+          (university.address ||
+            university.postal_code ||
+            university.city ||
+            university.billingAddress)
+        ) {
+          setUniversityInfos({
+            name: university.name,
+            address: [
+              university.address || '',
+              university.postal_code || '',
+              university.city || '',
+            ]
+              .filter((x) => x)
+              .join(' '),
+            billingAddress: university.billingAddress,
+          });
         }
       } catch (e) {
         setNotification('Une erreur est survenue', false, false);

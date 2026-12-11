@@ -32,22 +32,27 @@ describe('Update psy fields', () => {
     });
 
     it('should not add Français if input contains it', async () => {
-      const result = updatePsyFields.addFrenchLanguageIfMissing('Français, Anglais');
+      const result =
+        updatePsyFields.addFrenchLanguageIfMissing('Français, Anglais');
       expect(result).to.eql('Français, Anglais');
     });
 
     it('should not add Français if input contains it (lower case)', async () => {
-      const result = updatePsyFields.addFrenchLanguageIfMissing('français, anglais');
+      const result =
+        updatePsyFields.addFrenchLanguageIfMissing('français, anglais');
       expect(result).to.eql('français, anglais');
     });
 
     it('should not add Français if input contains it (no special char)', async () => {
-      const result = updatePsyFields.addFrenchLanguageIfMissing('francais, anglais');
+      const result =
+        updatePsyFields.addFrenchLanguageIfMissing('francais, anglais');
       expect(result).to.eql('francais, anglais');
     });
 
     it('should not add Français if input contains it (no specific order)', async () => {
-      const result = updatePsyFields.addFrenchLanguageIfMissing('Espagnol Francais Anglais');
+      const result = updatePsyFields.addFrenchLanguageIfMissing(
+        'Espagnol Francais Anglais',
+      );
       expect(result).to.eql('Espagnol Francais Anglais');
     });
   });
@@ -55,7 +60,8 @@ describe('Update psy fields', () => {
   describe('fields', () => {
     let addFrenchLanguageIfMissingStub;
     beforeEach(() => {
-      addFrenchLanguageIfMissingStub = sinon.stub(updatePsyFields, 'addFrenchLanguageIfMissing')
+      addFrenchLanguageIfMissingStub = sinon
+        .stub(updatePsyFields, 'addFrenchLanguageIfMissing')
         .returnsArg(0);
     });
 
@@ -72,7 +78,7 @@ describe('Update psy fields', () => {
     });
 
     it('Editable and non editable fields should not overlap', () => {
-      const creationDate : Date = new Date('2019,01,02, 12,34,56');
+      const creationDate: Date = new Date('2019,01,02, 12,34,56');
       const psy = {
         email: 'email',
         address: 'adress',
@@ -97,19 +103,15 @@ describe('Update psy fields', () => {
         title: 'M',
         firstNames: 'firstNames',
         lastName: 'lastName',
-        archived: true,
         state: DossierState.accepte,
         training: 'training',
         adeli: 'adeli',
         diploma: 'diploma',
         diplomaYear: '05 février 2002',
         dossierNumber: 'dossierNumber',
-        assignedUniversityId: 'assignedUniversityId',
-        isConventionSigned: true,
         selfModified: true,
-        active: true,
         hasSeenTutorial: false,
-        inactiveUntil: new Date(),
+        inivisibleUntil: new Date(),
         createdAt: creationDate,
         acceptationDate: null,
       };
@@ -127,13 +129,7 @@ describe('Update psy fields', () => {
         expect(editablePsy).to.not.have.own.property(key);
       });
 
-      ['dossierNumber',
-        'isConventionSigned',
-        'selfModified',
-        'active',
-        'inactiveUntil',
-        'hasSeenTutorial',
-      ].forEach((key) => {
+      ['dossierNumber', 'selfModified', 'hasSeenTutorial'].forEach((key) => {
         expect(editablePsy).to.not.have.own.property(key);
         expect(nonEditablePsy).to.not.have.own.property(key);
       });

@@ -8,7 +8,6 @@ import statisticsController from '../controllers/statisticsController';
 
 import config from '../utils/config';
 import psyProfileController from '../controllers/psyProfileController';
-import psyInactiveController from '../controllers/psyInactiveController';
 import contactController from '../controllers/contactController';
 import studentNewsletterController from '../controllers/studentNewsletterController';
 import studentSignInController from '../controllers/studentSignInController';
@@ -113,10 +112,10 @@ router.get('/config', configController.get);
 router.get(
   '/trouver-un-psychologue/reduced',
   psyListingController.getValidators,
-  psyListingController.getReducedActive,
+  psyListingController.getReducedVisible,
 );
 // The other route is open to the public to get all psys (do not delete !)
-router.get('/trouver-un-psychologue', psyListingController.getFullActive);
+router.get('/trouver-un-psychologue', psyListingController.getFullVisible);
 
 router.get('/statistics', statisticsController.getAll);
 router.get(
@@ -129,11 +128,5 @@ router.post(
   contactController.sendValidators,
   contactController.send,
 );
-router.post(
-  '/psychologist/:token/inactive',
-  psyInactiveController.suspendValidators,
-  psyInactiveController.suspend,
-);
-router.post('/psychologist/:token/active', psyInactiveController.activate);
 
 export default router;

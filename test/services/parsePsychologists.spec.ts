@@ -14,14 +14,14 @@ describe('parsePsychologists', () => {
     // @ts-expect-error => test
     const output = parsePsychologists(apiResponse);
     // eslint-disable-next-line max-len
-    const description = "Le Lorem Ipsum est simplement du faux texte employé dans la composition et la mise en page avant impression. Le Lorem Ipsum est le faux texte standard de l'imprimerie depuis les années 1500, quand un imprimeur anonyme assembla ensemble des morceaux de texte pour réaliser un livre spécimen de polices de texte. Il n'a pas fait que survivre cinq siècles, mais s'est aussi adapté à la bureautique informatique, sans que son contenu n'en soit modifié. Il a été popularisé dans les années 1960 grâce à la vente de feuilles Letraset contenant des passages du Lorem Ipsum, et, plus récemment, par son inclusion dans des applications de mise en page de texte, comme Aldus PageMaker.";
+    const description =
+      'Le Lorem Ipsum est simplement du faux texte employé dans la composition et la mise en page avant impression.';
     const result = [
       {
         dossierNumber: uuid.getUuidDossierNumber(1),
         title: 'M',
         lastName: 'Last',
         firstNames: 'First',
-        archived: false,
         state: DossierState.accepte,
         adeli: '829302942',
         acceptationDate: new Date('2020-01-02'),
@@ -37,7 +37,8 @@ describe('parsePsychologists', () => {
         teleconsultation: true,
         description,
         // eslint-disable-next-line max-len
-        training: '["Connaissance et pratique des outils diagnostic psychologique","Connaissance des troubles psychopathologiques du jeune adulte : dépressions","risques suicidaires","addictions","comportements à risque","troubles alimentaires","décompensation schizophrénique","psychoses émergeantes ainsi qu’une pratique de leur repérage","Connaissance et pratique des dispositifs d’accompagnement psychologique et d’orientation (CMP...)"]',
+        training:
+          '["Connaissance et pratique des outils diagnostic psychologique"]',
         languages: 'Français ,Anglais, et Espagnol',
       },
       {
@@ -45,7 +46,6 @@ describe('parsePsychologists', () => {
         title: 'M',
         lastName: '2ème',
         firstNames: 'Personne',
-        archived: false,
         state: DossierState.accepte,
         adeli: '829302942',
         address: 'SSR CL AL SOLA 66110 MONTBOLO',
@@ -60,7 +60,8 @@ describe('parsePsychologists', () => {
         teleconsultation: false,
         description,
         // eslint-disable-next-line max-len
-        training: '["Connaissance et pratique des outils diagnostic psychologique","Connaissance des troubles psychopathologiques du jeune adulte : dépressions","risques suicidaires","addictions","comportements à risque","troubles alimentaires","décompensation schizophrénique","psychoses émergeantes ainsi qu’une pratique de leur repérage","Connaissance et pratique des dispositifs d’accompagnement psychologique et d’orientation (CMP...)"]',
+        training:
+          '["Connaissance et pratique des outils diagnostic psychologique"]',
         languages: 'Français ,Anglais, et Espagnol',
       },
     ];

@@ -1,9 +1,8 @@
 /* eslint-disable no-continue */
 /* eslint-disable no-await-in-loop */
 import date from '../utils/date';
-import { psychologistsTable, suspensionReasonsTable } from './tables';
+import { conventionsTable, psychologistsTable } from './tables';
 import { DossierState } from '../types/DossierState';
-import dbUniversities from './universities';
 import {
   addFrenchLanguageIfMissing,
   editablePsyFields,
@@ -13,46 +12,7 @@ import getAddressCoordinates from '../services/getAddressCoordinates';
 import { Psychologist, PsychologistFilters } from '../types/Psychologist';
 import db from './db';
 import { Coordinates } from '../types/Coordinates';
-
-const getAllAccepted = async (
-  selectedData: string[],
-): Promise<Psychologist[]> => {
-  try {
-    const psychologists = db
-      .column(...selectedData)
-      .select()
-      .from(psychologistsTable)
-      .where('state', DossierState.accepte);
-    return psychologists;
-  } catch (err) {
-    console.error('Impossible de récupérer les psychologistes', err);
-    throw new Error('Impossible de récupérer les psychologistes');
-  }
-};
-
-const saveAssignedUniversity = async (
-  psychologistId: string,
-  assignedUniversityId: string,
-): Promise<number> => {
-  const updatedPsy = await db(psychologistsTable)
-    .where({
-      dossierNumber: psychologistId,
-    })
-    .update({
-      assignedUniversityId,
-      updatedAt: date.now(),
-    });
-
-  console.log(
-    `Psy id ${psychologistId} updated with assignedUniversityId ${assignedUniversityId}`,
-  );
-
-  if (!updatedPsy) {
-    throw new Error('No psychologist found for this id');
-  }
-
-  return updatedPsy;
-};
+import { Knex } from 'knex';
 
 const selectFields = (): string[] => [
   'dossierNumber',
@@ -85,36 +45,50 @@ const selectFields = (): string[] => [
   'useLastName',
 ];
 
-const getAllActive = async (): Promise<Psychologist[]> => {
-  try {
-    return db
+export const applyVisibilityRules = <T extends Knex.QueryBuilder>(
+  query: T,
+): T =>
+  query
+    .andWhere((qb) => {
+      qb.whereNull('invisibleUntil').orWhere(
+        'invisibleUntil',
+        '<=',
+        db.fn.now(),
+      );
+    })
+    .whereExists((qb) => {
+      qb.select(db.raw('1'))
+        .from(conventionsTable)
+        .whereRaw('?? = ??', [
+          `${conventionsTable}.psychologist_id`,
+          `${psychologistsTable}.dossierNumber`,
+        ])
+        .andWhere('start_date', '<=', db.raw('CURRENT_DATE'))
+        .andWhere('end_date', '>=', db.raw('CURRENT_DATE'));
+    }) as T;
+
+const visiblePsychologistsQuery = (): Knex.QueryBuilder =>
+  applyVisibilityRules(
+    db
       .select(selectFields())
-      .select()
       .from(psychologistsTable)
-      .whereNot('archived', true)
-      .where('state', DossierState.accepte)
-      .andWhere('active', true)
-      .whereNotNull('assignedUniversityId')
-      .andWhere('isConventionSigned', true);
+      .where('state', DossierState.accepte),
+  );
+
+const getAllVisible = async (): Promise<Psychologist[]> => {
+  try {
+    return await visiblePsychologistsQuery();
   } catch (err) {
     console.error('Impossible de récupérer les psychologistes', err);
     throw new Error('Impossible de récupérer les psychologistes');
   }
 };
 
-const getAllActiveFiltered = async (
+const getAllVisibleFiltered = async (
   filters?: PsychologistFilters,
 ): Promise<Psychologist[]> => {
   try {
-    let query = db
-      .select(selectFields())
-      .select()
-      .from(psychologistsTable)
-      .whereNot('archived', true)
-      .where('state', DossierState.accepte)
-      .andWhere('active', true)
-      .whereNotNull('assignedUniversityId')
-      .andWhere('isConventionSigned', true);
+    let query = visiblePsychologistsQuery();
 
     /* Filters */
     if (filters.nameAndSpeciality) {
@@ -221,7 +195,6 @@ function sleep(ms: number): Promise<void> {
  */
 const upsertMany = async (psyList: Psychologist[]): Promise<void> => {
   const updatedAt = date.now();
-  const universities = await dbUniversities.getAll();
   const psychologists = await getByIds(psyList.map((psy) => psy.dossierNumber));
   const psychologistsToInsert = [];
 
@@ -236,10 +209,6 @@ const upsertMany = async (psyList: Psychologist[]): Promise<void> => {
         psychologistsToInsert.push({
           ...psy,
           languages: addFrenchLanguageIfMissing(psy.languages),
-          assignedUniversityId: dbUniversities.getAssignedUniversityId(
-            psy,
-            universities,
-          ),
           ...(coordinates && {
             longitude: coordinates.longitude,
             latitude: coordinates.latitude,
@@ -296,14 +265,6 @@ const upsertMany = async (psyList: Psychologist[]): Promise<void> => {
   }
 };
 
-const countByArchivedAndState = async (): Promise<
-  { count: number; archived: boolean; state: DossierState }[]
-> =>
-  db(psychologistsTable)
-    .select('archived', 'state')
-    .count('*')
-    .groupBy('archived', 'state');
-
 const countAcceptedByPersonalEmail = async (): Promise<
   { count: number; personalEmail: string; state: DossierState }[]
 > =>
@@ -334,54 +295,6 @@ const getNotYetAcceptedByEmail = async (email: string): Promise<Psychologist> =>
     .andWhere('personalEmail', email)
     .first();
 
-const updateConventionInfo = async (
-  psychologistId: string,
-  isConventionSigned: boolean,
-): Promise<number> => {
-  const updated = await db(psychologistsTable)
-    .where({
-      dossierNumber: psychologistId,
-    })
-    .update({
-      isConventionSigned,
-      updatedAt: date.now(),
-    });
-  if (!updated) {
-    throw new Error('No psychologist found for this id');
-  }
-  return updated;
-};
-
-const getConventionInfo = async (
-  psychologistId: string,
-): Promise<{
-  universityName: string;
-  universityId: string;
-  isConventionSigned: boolean;
-}> =>
-  db
-    .from(psychologistsTable)
-    .select(
-      `${'universities'}.name as universityName`,
-      `${'universities'}.id as universityId`,
-      `${psychologistsTable}.isConventionSigned`,
-    )
-    .innerJoin(
-      'universities',
-      `${psychologistsTable}.assignedUniversityId`,
-      `${'universities'}.id`,
-    )
-    .where(`${psychologistsTable}.dossierNumber`, psychologistId)
-    .first();
-
-const deleteConventionInfo = async (email: string): Promise<number> =>
-  db
-    .from(psychologistsTable)
-    .update({
-      isConventionSigned: null,
-    })
-    .where('personalEmail', email);
-
 const update = async (psychologist: Psychologist): Promise<number> => {
   try {
     return db(psychologistsTable)
@@ -397,66 +310,20 @@ const update = async (psychologist: Psychologist): Promise<number> => {
   }
 };
 
-const activate = async (dossierNumber: string): Promise<number> => {
+const updateInvisibleUntil = async (
+  psychologistId: string,
+  invisibleUntil: Date | null,
+): Promise<number> => {
   try {
-    return db(psychologistsTable).where({ dossierNumber }).update({
-      active: true,
-      inactiveUntil: null,
-    });
-  } catch (err) {
-    console.error("Erreur d'activation du psychologue", err);
-    throw new Error("Erreur d'activation du psychologue");
-  }
-};
-
-const suspend = async (
-  dossierNumber: string,
-  inactiveUntil: Date,
-  reason: string,
-): Promise<void> =>
-  db.transaction((trx) => {
-    const updateRequest = db(psychologistsTable)
-      .transacting(trx)
-      .where({ dossierNumber })
+    return db(psychologistsTable)
+      .where('dossierNumber', psychologistId)
       .update({
-        active: false,
-        inactiveUntil,
+        invisibleUntil,
       });
-    const createRequest = db(suspensionReasonsTable).transacting(trx).insert({
-      psychologistId: dossierNumber,
-      reason,
-      until: inactiveUntil,
-    });
-
-    Promise.all([updateRequest, createRequest])
-      .then(() => {
-        trx.commit();
-        console.log(
-          `Psychologue ${dossierNumber} suspendu jusqu'au ${inactiveUntil}`,
-        );
-      })
-      .catch((err) => {
-        trx.rollback();
-        console.error('Erreur de suspension du psychologue', err);
-        throw new Error('Erreur de suspension du psychologue');
-      });
-  });
-
-const reactivate = async (): Promise<number> =>
-  db(psychologistsTable)
-    .where({ active: false })
-    .andWhere('inactiveUntil', '<=', new Date().toISOString())
-    .update({ active: true, inactiveUntil: null });
-
-const inactive = async (token: string, reason: string): Promise<void> => {
-  const psy = await db('inactive_token').where({ token }).first();
-  await suspend(psy.id, new Date('9999-12-31'), reason);
-};
-
-const active = async (token: string): Promise<void> => {
-  const psy = await db('inactive_token').where({ token }).first();
-  await activate(psy.id);
-  await db('inactive_token').update({ confirm: true }).where({ token });
+  } catch (err) {
+    console.error('Erreur de modification du psychologue', err);
+    throw new Error('Erreur de modification du psychologue');
+  }
 };
 
 const resetTutorial = async (email: string): Promise<number> => {
@@ -482,25 +349,15 @@ const seeTutorial = async (dossierNumber: string): Promise<number> => {
 };
 
 export default {
-  getAllActive,
-  getAllActiveFiltered,
+  getAllVisible,
+  getAllVisibleFiltered,
   getById,
   getAcceptedByEmail,
   getNotYetAcceptedByEmail,
-  getAllAccepted,
-  countByArchivedAndState,
   countAcceptedByPersonalEmail,
   upsertMany,
-  saveAssignedUniversity,
-  activate,
-  reactivate,
-  suspend,
   update,
-  getConventionInfo,
-  updateConventionInfo,
-  deleteConventionInfo,
-  inactive,
-  active,
+  updateInvisibleUntil,
   seeTutorial,
   resetTutorial,
 };

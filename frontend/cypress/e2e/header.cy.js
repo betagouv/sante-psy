@@ -1,6 +1,5 @@
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB } = require('./utils/db');
-const { signConvention } = require('./utils/psychologist');
 
 describe('Header Test', () => {
   beforeEach(() => {
@@ -137,7 +136,7 @@ describe('Header Test', () => {
       cy.intercept('POST', '/api/logout').as('logout');
 
       resetDB();
-      loginDefaultPsy().then(() => signConvention(true));
+      loginDefaultPsy();
     });
 
     describe('On desktop', () => {

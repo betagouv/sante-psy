@@ -3,7 +3,6 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 import config from '../../utils/config';
 import dbPsychologists from '../../db/psychologists';
-import dbUniversities from '../../db/universities';
 import dbDsApiCursor from '../../db/dsApiCursor';
 import importDossier from '../../services/demarchesSimplifiees/importDossier';
 import cronDemarchesSimplifiees from '../../cron_jobs/cronDemarchesSimplifiees';
@@ -33,21 +32,24 @@ describe('Import Data from DS to PG', () => {
 
   it('should get a cursor, then all psychologist from DS API, then save cursor and psylist', async () => {
     // eslint-disable-next-line max-len
-    const cursor = '{"id":1,"cursor":"test","createdAt":"2021-02-19T13:16:45.382Z","updatedAt":"2021-02-19T13:16:45.380Z"}';
+    const cursor =
+      '{"id":1,"cursor":"test","createdAt":"2021-02-19T13:16:45.382Z","updatedAt":"2021-02-19T13:16:45.380Z"}';
     const dsApiData = {
       psychologists: [create.getOnePsy()],
       cursor: 'test',
     };
-    getLatestCursorSavedStub = sinon.stub(dbDsApiCursor, 'getLatestCursorSaved')
+    getLatestCursorSavedStub = sinon
+      .stub(dbDsApiCursor, 'getLatestCursorSaved')
       .returns(Promise.resolve(cursor));
-    getPsychologistListStub = sinon.stub(importDossier, 'getPsychologistList')
+    getPsychologistListStub = sinon
+      .stub(importDossier, 'getPsychologistList')
       .returns(Promise.resolve(dsApiData));
-    savePsychologistInPGStub = sinon.stub(dbPsychologists, 'upsertMany')
+    savePsychologistInPGStub = sinon
+      .stub(dbPsychologists, 'upsertMany')
       .returns(Promise.resolve());
-    getNumberOfPsychologistsStub = sinon.stub(dbPsychologists, 'countByArchivedAndState')
-      .returns(Promise.resolve([{ count: 1 }]));
-    saveLatestCursorStub = sinon.stub(dbDsApiCursor, 'saveLatestCursor')
-    .returns(Promise.resolve());
+    saveLatestCursorStub = sinon
+      .stub(dbDsApiCursor, 'saveLatestCursor')
+      .returns(Promise.resolve());
 
     await cronDemarchesSimplifiees.importLatestDataFromDSToPG();
 
@@ -75,18 +77,14 @@ describe('checkForMultipleAcceptedDossiers', () => {
   });
 
   it('should notify if two accepted dossiers for the same person', async () => {
-    const university = await create.createUniversity();
-    const psy = create.getOnePsy({
-      assignedUniversityId: university.id,
-      isConventionSigned: true,
-    });
+    const psy = create.getOnePsy();
     psy.state = DossierState.accepte;
     psy.dossierNumber = '27172a9b-5081-4502-9022-b17510ba40a1';
     await dbPsychologists.upsertMany([psy]);
     psy.dossierNumber = '0fee0788-b4fe-49f5-a950-5d22a343d495';
     await dbPsychologists.upsertMany([psy]);
 
-    const psyArray = await dbPsychologists.getAllActive();
+    const psyArray = await dbPsychologists.getAllVisible();
     expect(psyArray).to.have.length(2);
 
     await cronDemarchesSimplifiees.checkForMultipleAcceptedDossiers();
@@ -133,10 +131,8 @@ describe('DS integration tests', () => {
     training: [''],
     diploma: 'Psychologie',
     diplomaYear: '2005',
-    archived: false,
     state: DossierState.accepte,
     personalEmail: 'anais.altun@beta.gouv.fr',
-    isConventionSigned: null,
     selfModified: false,
     hasSeenTutorial: false,
     acceptationDate: new Date('2025-01-29T00:00:00.000Z'),
@@ -167,13 +163,14 @@ describe('DS integration tests', () => {
     teleconsultation: false,
     description: '',
     languages: 'Français',
-    training: ['Psychologie Clinique', 'Psychopathologie et/ou Psychologie de la santé'],
+    training: [
+      'Psychologie Clinique',
+      'Psychopathologie et/ou Psychologie de la santé',
+    ],
     diploma: 'Psychologie clinique de la santé',
     diplomaYear: '2015',
-    archived: false,
     state: DossierState.accepte,
     personalEmail: 'donia.benharara@beta.gouv.fr',
-    isConventionSigned: null,
     selfModified: false,
     hasSeenTutorial: false,
     acceptationDate: new Date('2025-01-29T00:00:00.000Z'),
@@ -183,22 +180,16 @@ describe('DS integration tests', () => {
     await clean.psychologists();
   });
 
-  const verifyPsy = async (id, expected, universityId = undefined) => {
+  const verifyPsy = async (id, expected) => {
     const {
       createdAt,
       updatedAt,
       dossierNumber,
-      inactiveUntil,
-      active,
-      assignedUniversityId,
       useFirstNames,
       useLastName,
       ...psy
     } = await dbPsychologists.getById(id);
     psy.should.eql(expected);
-    if (universityId) {
-      assignedUniversityId.should.equals(universityId);
-    }
   };
 
   it('should import all data from DS', async () => {
@@ -210,39 +201,39 @@ describe('DS integration tests', () => {
   }).timeout(30000);
 
   it('should update psy info when existing', async () => {
-    const paulUniversity = await dbUniversities.insertByName('PaulU');
-    const xavierUniversity = await dbUniversities.insertByName('xavierU');
-
-    // @ts-expect-error => test
-    await dbPsychologists.upsertMany([{
-      ...anais,
-      training: JSON.stringify(anais.training),
-      dossierNumber: anaisId,
-      firstNames: 'Paulo',
-      description: 'Biz dev indispensable le jour, master en deguisement la nuit',
-      selfModified: false,
-      assignedUniversityId: paulUniversity.id,
-    },
-    // @ts-expect-error => test
-    {
-      ...donia,
-      training: JSON.stringify(donia.training),
-      dossierNumber: doniaId,
-      firstNames: 'Raviere',
-      diploma: 'BTS de claquettes',
-      description: 'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
-      selfModified: true,
-      assignedUniversityId: xavierUniversity.id,
-    }]);
+    await dbPsychologists.upsertMany([
+      // @ts-expect-error => test
+      {
+        ...anais,
+        training: JSON.stringify(anais.training),
+        dossierNumber: anaisId,
+        firstNames: 'Paulo',
+        description:
+          'Biz dev indispensable le jour, master en deguisement la nuit',
+        selfModified: false,
+      },
+      // @ts-expect-error => test
+      {
+        ...donia,
+        training: JSON.stringify(donia.training),
+        dossierNumber: doniaId,
+        firstNames: 'Raviere',
+        diploma: 'BTS de claquettes',
+        description:
+          'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
+        selfModified: true,
+      },
+    ]);
 
     const result = await cronDemarchesSimplifiees.importEveryDataFromDSToPG();
     result.should.be.true;
 
-    await verifyPsy(anaisId, anais, paulUniversity.id);
+    await verifyPsy(anaisId, anais);
     await verifyPsy(doniaId, {
       ...donia,
-      description: 'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
+      description:
+        'Codeur vaudoo, prefere mettre en prod un vendredi soir plutot que de faire des tests',
       selfModified: true,
-    }, xavierUniversity.id);
+    });
   }).timeout(30000);
 });

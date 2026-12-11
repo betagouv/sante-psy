@@ -1,10 +1,10 @@
 import create from '../helper/create';
 
 import { DossierState } from '../../types/DossierState';
-import uuid from '../../utils/uuid';
-import universities from '../../utils/universities';
 import {
+  conventionsTable,
   psychologistsTable,
+  universitiesTable,
 } from '../../db/tables';
 import { Knex } from 'knex';
 
@@ -25,23 +25,54 @@ export const mails = [
 
 const NB_ADDITIONAL_PSYS = 20;
 export const seed = async (knex: Knex): Promise<void> => {
-  const psyList = [
-    ...mails.map((mail, index) => create.getOnePsy(
-      {
+  const visiblePsys = [
+    ...mails.map((mail) =>
+      create.getOnePsy({
         personalEmail: mail,
-        assignedUniversityId: uuid.generateFromString(`university-${universities[index + 1]}`),
-        isConventionSigned: mail !== 'login@beta.gouv.fr',
         createdAt: new Date('2023-01-01T00:00:00Z'),
-      },
-    )),
-    create.getOnePsy({ personalEmail: 'archived@beta.gouv.fr', archived: true }),
-    create.getOnePsy({ personalEmail: 'empty@beta.gouv.fr' }),
-    create.getOnePsy({ personalEmail: 'construction@beta.gouv.fr', state: DossierState.enConstruction }),
-    create.getOnePsy({ personalEmail: 'refuse@beta.gouv.fr', state: DossierState.refuse }),
-    ...Array.from({ length: NB_ADDITIONAL_PSYS }, () => create.getOnePsy({
-    })),
+      }),
+    ),
+    ...Array.from({ length: NB_ADDITIONAL_PSYS }, () => create.getOnePsy({})),
   ];
 
-  await knex(psychologistsTable).insert(psyList);
-  console.log(`inserted ${psyList.length} psychologists to psychologistsTable`);
+  const otherPsys = [
+    create.getOnePsy({ personalEmail: 'archived@beta.gouv.fr' }),
+    create.getOnePsy({ personalEmail: 'empty@beta.gouv.fr' }),
+    create.getOnePsy({
+      personalEmail: 'construction@beta.gouv.fr',
+      state: DossierState.enConstruction,
+    }),
+    create.getOnePsy({
+      personalEmail: 'refuse@beta.gouv.fr',
+      state: DossierState.refuse,
+    }),
+  ];
+
+  await knex(psychologistsTable).insert([...visiblePsys, ...otherPsys]);
+  console.log(
+    `inserted ${visiblePsys.length + otherPsys.length} psychologists to psychologistsTable`,
+  );
+
+  const [university] = await knex(universitiesTable).select('id').limit(1);
+  if (!university) {
+    throw new Error(
+      'Seed psychologists after universities (no university found)',
+    );
+  }
+
+  const start = new Date();
+  start.setFullYear(start.getFullYear() - 1);
+  const end = new Date();
+  end.setFullYear(end.getFullYear() + 1);
+
+  await knex(conventionsTable).insert(
+    visiblePsys.map((psy) => ({
+      psychologist_id: psy.dossierNumber,
+      university_id: university.id,
+      start_date: start,
+      end_date: end,
+      initial_end_date: end,
+    })),
+  );
+  console.log(`inserted ${visiblePsys.length} conventions`);
 };

@@ -16,6 +16,7 @@ Accompagnement psychologique pour les étudiants
 ## MinIO AIStor license
 
 The `cch-minio` container needs a valid AIStor license to start.
+
 1. Get your license file from [min.io/pricing](https://min.io/pricing).
 2. Save it as `minio.license` at the root of the project (same level as `docker-compose.yaml`).
 3. Start (or restart) the stack: `docker-compose up cch-minio`.
@@ -155,14 +156,6 @@ Avec [le scalingo CLI](https://doc.scalingo.com/cli) et le nom de l'app sur scal
 scalingo -a APP_NAME pgsql-console
 ```
 
-### Créer un compte psychologue de test
-
-```sql
-INSERT INTO public.psychologists
-("dossierNumber", adeli, "firstNames", "lastName", email, address, departement, region, phone, website, appointmentLink, teleconsultation, description, languages, training, diploma, "createdAt", "updatedAt", archived, state, "personalEmail", "assignedUniversityId", "active")
-VALUES(uuid_generate_v4(), '123456789', 'Prénom', 'Nom', 'publicemail@beta.gouv.fr', '', '', '', '', '', '', false, 'Ceci est ma description', '', '[]', '', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'accepte', 'prenom.nom@beta.gouv.fr', '78522ec3-7c2f-4a5d-88cd-0a6678ee0135', true);
-```
-
 ### Affichage d'une annonce
 
 Pour afficher des annonces de service (maintenance, formulaire, ...), on utilise la variable d'environnement `ANNOUNCEMENT` (voir .env.sample ou le fichier docker-compose) qui peut être configurée sur l'hébergeur Scalingo. Elle permet d'afficher de l'HTML ou du texte.
@@ -193,19 +186,6 @@ Voir aussi le script "scaling-dev-seed.sh" lié à "scalingo.json" qui permet d'
 node scripts/insertUniversities.js # Insert into universities tables
 node scripts/insertEmailToUniversities.js test/seed/test-ssu-renew.csv # insert emails contacts from CSV files (need to ask support for rights)
 ts-node scripts/insertAddressToUniversities.ts
-```
-
-### Ajout de la correspondance entre université et psychologues
-
-Pour appliquer sur l'ensemble des psychologues acceptés en base, le script `scripts/matchPsyToUniversities.ts` assigne les universités en fonction du département (voir fichier `utils/departementToUniversityName.ts`)
-
-Pour gérer les cas particuliers, le script `scripts/matchSpecialPsyToUniversities.ts` applique les assignations du fichier `scripts/psyToUni.js`.
-
-L'option `--dry-run` permet de visualiser les changements sans qu'ils soient appliqués.
-
-```bash
-ts-node scripts/matchPsyToUniversities.ts [--dry-run]
-ts-node scripts/matchSpecialPsyToUniversities.ts [--dry-run]
 ```
 
 ### Clean des noms d'institutions
@@ -311,4 +291,10 @@ node -r dotenv/config -r ts-node/register scripts/declareAppointments.ts
 
 ```bash
 node -r dotenv/config -r ts-node/register scripts/updateStudents.ts
+```
+
+### CONVENTIONS - Ajouter des conventions sur scalingo
+
+```bash
+scalingo --app my-app run --file ./tmp/conventions.json npx ts-node --transpile-only scripts/addConventions.ts /tmp/conventions.json
 ```

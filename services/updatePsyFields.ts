@@ -1,4 +1,8 @@
-import { EditablePsychologist, NonEditablePsychologist, Psychologist } from '../types/Psychologist';
+import {
+  EditablePsychologist,
+  NonEditablePsychologist,
+  Psychologist,
+} from '../types/Psychologist';
 
 export const addFrenchLanguageIfMissing = (languages: string): string => {
   const frenchRegexp = /fran[çc]ais/g;
@@ -36,10 +40,11 @@ export const editablePsyFields = (psy: Psychologist): EditablePsychologist => ({
   otherPostcode: psy.otherPostcode,
 });
 
-export const nonEditablePsyFields = (psy: Psychologist): NonEditablePsychologist => ({
+export const nonEditablePsyFields = (
+  psy: Psychologist,
+): NonEditablePsychologist => ({
   firstNames: psy.firstNames,
   lastName: psy.lastName,
-  archived: psy.archived,
   state: psy.state,
   training: psy.training,
   adeli: psy.adeli,

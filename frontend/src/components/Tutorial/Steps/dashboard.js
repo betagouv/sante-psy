@@ -1,39 +1,36 @@
-import agent from 'services/agent';
-
 const steps = [
   {
     placement: 'center',
     target: 'body',
     title: 'Tableau de bord',
-    content: "Depuis cette page, vous pouvez gérer vos informations personnelles ainsi que votre visibilité sur l'annuaire",
+    content:
+      "Depuis cette page, vous pouvez gérer vos informations personnelles ainsi que votre visibilité sur l'annuaire",
   },
   {
     placement: 'top-start',
     target: '#convention-form',
-    shouldSkip: user => Promise.resolve(user.convention),
-    content: "Il est important de nous signaler quand votre convention est signée. N'oubliez pas de mettre ce champ à jour.",
-  },
-  {
-    placement: 'top-start',
-    target: '#show-convention-form',
-    shouldSkip: user => Promise.resolve(!user.convention || user.convention.isConventionSigned),
-    content: "Ce bouton nous permet de suivre l'état de votre convention. Il est important de nous signaler quand celle-ci est signée.",
+    shouldSkip: (user) =>
+      Promise.resolve(user.conventionStatus?.currentConvention),
+    content:
+      "Il est important de nous signaler quand votre convention est signée. N'oubliez pas de mettre ce champ à jour.",
   },
   {
     placement: 'top-start',
     target: '#show-profile-form-button',
-    content: "Pour être visible sur l'annuaire (et être correctement référencé) : pensez à compléter votre profil. La description permet aux étudiants de connaître vos spécialités, le cas échéant.",
+    content:
+      "Pour être visible sur l'annuaire (et être correctement référencé) : pensez à compléter votre profil. La description permet aux étudiants de connaître vos spécialités, le cas échéant.",
   },
   {
     placement: 'top-start',
     target: '#show-public-profile-button',
-    shouldSkip: () => agent.Psychologist.getProfile().then(psychologist => !psychologist.active),
-    content: 'Pour voir ce à quoi les étudiants ont accès, vous pouvez cliquer sur ce bouton.',
+    content:
+      'Pour voir ce à quoi les étudiants ont accès, vous pouvez cliquer sur ce bouton.',
   },
   {
     placement: 'top-start',
     target: '#show-availability-form',
-    content: "Enfin, si vous ne souhaitez plus être visible sur l'annuaire, veuillez cliquer ici.",
+    content:
+      "Enfin, si vous ne souhaitez plus être visible sur l'annuaire, veuillez cliquer ici.",
   },
 ];
 

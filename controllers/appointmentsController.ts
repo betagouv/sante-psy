@@ -12,6 +12,7 @@ import validation from '../utils/validation';
 import { AppointmentByYear } from '../types/Appointment';
 import _ from 'lodash';
 import { getUnivYear } from '../utils/univYears';
+import { getActiveConventionForPsyAtDate } from '../db/conventions';
 
 export const ERROR_MESSAGE_APPOINTMENT_BEFORE_INSCRIPTION =
   "La date de la séance ne peut pas être antérieure à l'inscription au dispositif";
@@ -24,6 +25,9 @@ export const ERROR_MESSAGE_APPOINTMENT_AFTER_TODAY =
 
 export const ERROR_MESSAGE_APPOINTMENT_TOO_MANY_APPOINTMENTS =
   "L'étudiant a déja réalisé 12 séances sur l'année en cours";
+
+export const ERROR_MESSAGE_NO_ACTIVE_CONVENTION =
+  'Vous ne pouvez pas déclarer de séance sans convention active.';
 
 const MAX_NB_APPOINTMENTS_BY_SCHOOL_YEAR = 12;
 
@@ -98,6 +102,11 @@ const create = async (req: Request, res: Response): Promise<void> => {
         400,
       );
     }
+  }
+
+  const activeConvention = await getActiveConventionForPsyAtDate(psyId, date);
+  if (!activeConvention) {
+    throw new CustomError(ERROR_MESSAGE_NO_ACTIVE_CONVENTION, 400);
   }
 
   await dbAppointments.insert(date, patientId, psyId);

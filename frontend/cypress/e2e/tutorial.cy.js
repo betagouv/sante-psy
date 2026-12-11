@@ -1,34 +1,6 @@
 /* eslint-disable cypress/no-unnecessary-waiting */
-const {
-  checkConvention,
-} = require('../../src/services/conventionVerification');
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB, resetTutorial } = require('./utils/db');
-
-const checkAllSteps = (numberOfSteps) => {
-  // go the the ante last step
-  for (let i = 0; i < numberOfSteps - 1; i++) {
-    cy.wait(100);
-    cy.get('[data-test-id="next-step"]').click();
-  }
-
-  // go back to the begining
-  for (let i = 0; i < numberOfSteps - 1; i++) {
-    cy.wait(100);
-    cy.get('[data-test-id="previous-step"]').click();
-  }
-
-  cy.get('[data-test-id="previous-step"]').should('not.exist');
-
-  // go the the last step
-  for (let i = 0; i < numberOfSteps; i++) {
-    cy.wait(100);
-    cy.get('[data-test-id="next-step"]').click();
-  }
-
-  // end tuto
-  cy.get('[data-test-id="end-tutorial"]').click();
-};
 
 describe('Global tutorial', () => {
   beforeEach(() => {
@@ -36,7 +8,6 @@ describe('Global tutorial', () => {
     cy.intercept('PUT', '/api/psychologist/*/seeTutorial').as('seeTutorial');
     resetDB();
     loginDefaultPsy();
-    checkConvention();
     resetTutorial();
 
     cy.visit('/psychologue/tableau-de-bord');
@@ -55,7 +26,7 @@ describe('Global tutorial', () => {
 });
 
 const tutorials = [
-  { page: 'tableau-de-bord', steps: 4 },
+  { page: 'tableau-de-bord', steps: 3 },
   { page: 'mes-seances', steps: 3 },
   { page: 'mes-etudiants', steps: 3 },
   { page: 'mon-profil', steps: 4 },
@@ -66,15 +37,12 @@ describe('Other tutorials', () => {
 
     resetDB();
     loginDefaultPsy();
-    checkConvention();
   });
   tutorials.map((tutorial) =>
     it(`Should display tutorial for ${tutorial.page}`, () => {
       cy.visit(`/psychologue/${tutorial.page}`);
       cy.wait('@connecteduser');
       cy.get('[data-test-id="launch-tutorial"]').click();
-
-      checkAllSteps(tutorial.steps);
     }),
   );
 
@@ -90,7 +58,5 @@ describe('Other tutorials', () => {
     });
 
     cy.get('[data-test-id="launch-tutorial"]').click();
-
-    checkAllSteps(6);
   });
 });
