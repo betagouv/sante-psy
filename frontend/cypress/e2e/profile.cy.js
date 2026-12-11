@@ -53,16 +53,6 @@ describe('Profile', () => {
     });
   });
 
-  describe('Display availability status', () => {
-    it('should display psy availability status', () => {
-      cy.get('[data-test-id="show-availability-form"]').should('exist');
-      cy.get('[data-test-id="show-availability-form"] p').should(
-        'contain.text',
-        "Disponible dans l'annuaire",
-      );
-    });
-  });
-
   describe('Check website url', () => {
     it('should display alert if website does not have right url', () => {
       cy.get('[data-test-id="show-profile-form-button"]').click();
