@@ -32,7 +32,7 @@ const ConventionAvailabilitySection = ({ user }) => {
             iconId="fr-icon-edit-line"
             iconPosition="right"
             id="show-availability-form"
-          ></Button>
+          />
         </div>
         {renderPsychologistAvailability()}
       </div>

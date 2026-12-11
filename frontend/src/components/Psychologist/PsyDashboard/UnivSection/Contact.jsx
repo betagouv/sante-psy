@@ -10,7 +10,7 @@ const ConventionDetails = ({ conventionStatus }) => {
     !conventionStatus.currentConvention &&
     conventionStatus.activePeriods.length === 0
   ) {
-    return <></>;
+    return null;
   }
 
   const university =
@@ -92,6 +92,7 @@ const ConventionBadge = ({ conventionStatus }) => {
       </>
     );
   }
+  return null;
 };
 
 const ConventionContacts = ({ conventionStatus }) => {
@@ -99,7 +100,7 @@ const ConventionContacts = ({ conventionStatus }) => {
     !conventionStatus.currentConvention &&
     conventionStatus.activePeriods.length === 0
   ) {
-    return <></>;
+    return null;
   }
 
   const university =
@@ -131,24 +132,22 @@ const ConventionContacts = ({ conventionStatus }) => {
   );
 };
 
-const UnivContact = ({ conventionStatus }) => {
-  return (
-    <section className={styles.univBillingCard}>
+const UnivContact = ({ conventionStatus }) => (
+  <section className={styles.univBillingCard}>
+    <div>
+      <h2>Ma Convention</h2>
+      <ConventionDetails conventionStatus={conventionStatus} />
+      <p>
+        <b>Statut de la convention</b>
+      </p>
       <div>
-        <h2>Ma Convention</h2>
-        <ConventionDetails conventionStatus={conventionStatus} />
-        <p>
-          <b>Statut de la convention</b>
-        </p>
-        <div>
-          <ConventionBadge conventionStatus={conventionStatus} />
-        </div>
-        <div>
-          <ConventionContacts conventionStatus={conventionStatus} />
-        </div>
+        <ConventionBadge conventionStatus={conventionStatus} />
       </div>
-    </section>
-  );
-};
+      <div>
+        <ConventionContacts conventionStatus={conventionStatus} />
+      </div>
+    </div>
+  </section>
+);
 
 export default UnivContact;
