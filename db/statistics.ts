@@ -3,22 +3,15 @@ import { Registry } from 'knex/types/result';
 import { DossierState } from '../types/DossierState';
 import { appointmentsTable, patientsTable, psychologistsTable } from './tables';
 import db from './db';
+import { applyVisibilityRules } from './psychologists';
 
-// TODO : replace this
 const getPsychologistCount = (additionalCriteria = {}): Promise<Registry[]> =>
-  db(psychologistsTable)
-    .where({
+  applyVisibilityRules(
+    db(psychologistsTable).where({
       state: DossierState.accepte,
       ...additionalCriteria,
-    })
-    // .where((builder) => {
-    //   builder.where('active', true).orWhere((subBuilder) => {
-    //     subBuilder
-    //       .where('active', false)
-    //       .where('inactiveUntil', '<=', threeMonthsFromNowDate);
-    //   });
-    // })
-    .count('dossierNumber');
+    }),
+  ).count('dossierNumber');
 
 const getAvailablePsychologistCount = (): Promise<Registry[]> =>
   getPsychologistCount();

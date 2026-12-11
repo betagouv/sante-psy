@@ -45,11 +45,10 @@ const selectFields = (): string[] => [
   'useLastName',
 ];
 
-const visiblePsychologistsQuery = (): Knex.QueryBuilder =>
-  db
-    .select(selectFields())
-    .from(psychologistsTable)
-    .where('state', DossierState.accepte)
+export const applyVisibilityRules = <T extends Knex.QueryBuilder>(
+  query: T,
+): T =>
+  query
     .andWhere((qb) => {
       qb.whereNull('invisibleUntil').orWhere(
         'invisibleUntil',
@@ -57,9 +56,8 @@ const visiblePsychologistsQuery = (): Knex.QueryBuilder =>
         db.fn.now(),
       );
     })
-    // eslint-disable-next-line func-names
-    .whereExists(function () {
-      this.select(db.raw('1'))
+    .whereExists((qb) => {
+      qb.select(db.raw('1'))
         .from(conventionsTable)
         .whereRaw('?? = ??', [
           `${conventionsTable}.psychologist_id`,
@@ -67,7 +65,15 @@ const visiblePsychologistsQuery = (): Knex.QueryBuilder =>
         ])
         .andWhere('start_date', '<=', db.raw('CURRENT_DATE'))
         .andWhere('end_date', '>=', db.raw('CURRENT_DATE'));
-    });
+    }) as T;
+
+const visiblePsychologistsQuery = (): Knex.QueryBuilder =>
+  applyVisibilityRules(
+    db
+      .select(selectFields())
+      .from(psychologistsTable)
+      .where('state', DossierState.accepte),
+  );
 
 const getAllVisible = async (): Promise<Psychologist[]> => {
   try {
