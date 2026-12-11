@@ -49,6 +49,9 @@ export const seed = async (knex: Knex): Promise<void> => {
   ];
 
   await knex(psychologistsTable).insert([...visiblePsys, ...otherPsys]);
+  console.log(
+    `inserted ${visiblePsys.length + otherPsys.length} psychologists to psychologistsTable`,
+  );
 
   const [university] = await knex(universitiesTable).select('id').limit(1);
   if (!university) {
