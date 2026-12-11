@@ -51,7 +51,7 @@ describe('Global tutorial', () => {
 });
 
 const tutorials = [
-  { page: 'tableau-de-bord', steps: 4 },
+  { page: 'tableau-de-bord', steps: 3 },
   { page: 'mes-seances', steps: 3 },
   { page: 'mes-etudiants', steps: 3 },
   { page: 'mon-profil', steps: 4 },
@@ -86,6 +86,6 @@ describe('Other tutorials', () => {
 
     cy.get('[data-test-id="launch-tutorial"]').click();
 
-    checkAllSteps(6);
+    checkAllSteps(5);
   });
 });

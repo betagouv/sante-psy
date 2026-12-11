@@ -9,7 +9,8 @@ const steps = [
   {
     placement: 'top-start',
     target: '#convention-form',
-    shouldSkip: (user) => Promise.resolve(user.convention),
+    shouldSkip: (user) =>
+      Promise.resolve(user.conventionStatus?.currentConvention),
     content:
       "Il est important de nous signaler quand votre convention est signée. N'oubliez pas de mettre ce champ à jour.",
   },
