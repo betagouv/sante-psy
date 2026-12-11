@@ -9,6 +9,7 @@ import {
   lastConnectionsStudentsTable,
   studentsTable,
   studentsNewsletterTable,
+  conventionsTable,
 } from '../../db/tables';
 
 // eslint-disable-next-line import/prefer-default-export
@@ -22,6 +23,7 @@ export const seed = async (knex: Knex): Promise<void> => {
   await knex(patientsTable).del();
   await knex(psychologistsTable).del();
   await knex(universitiesTable).del();
+  await knex(conventionsTable).del();
   await knex(studentsTable).del();
   await knex(studentsNewsletterTable).del();
 };
