@@ -41,7 +41,7 @@ export const dossier = [
         id: 'Q2hhbXAtMTYzOTE2Nw==',
         label: 'Formations et expériences',
         stringValue:
-          'Connaissance et pratique des outils diagnostic psychologique, Connaissance des troubles psychopathologiques du jeune adulte : dépressions, risques suicidaires, addictions, comportements à risque, troubles alimentaires, décompensation schizophrénique, psychoses émergeantes ainsi qu’une pratique de leur repérage, Connaissance et pratique des dispositifs d’accompagnement psychologique et d’orientation (CMP...)',
+          'Connaissance et pratique des outils diagnostic psychologique',
       },
       {
         id: 'Q2hhbXAtMTY2MDM0Nw==',
@@ -93,7 +93,7 @@ export const dossier = [
         id: 'Q2hhbXAtMTYzMDU3Nw==',
         label: 'Paragraphe de présentation (optionnel)',
         stringValue:
-          "Le Lorem Ipsum est simplement du faux texte employé dans la composition et la mise en page avant impression. Le Lorem Ipsum est le faux texte standard de l'imprimerie depuis les années 1500, quand un imprimeur anonyme assembla ensemble des morceaux de texte pour réaliser un livre spécimen de polices de texte. Il n'a pas fait que survivre cinq siècles, mais s'est aussi adapté à la bureautique informatique, sans que son contenu n'en soit modifié. Il a été popularisé dans les années 1960 grâce à la vente de feuilles Letraset contenant des passages du Lorem Ipsum, et, plus récemment, par son inclusion dans des applications de mise en page de texte, comme Aldus PageMaker.",
+          'Le Lorem Ipsum est simplement du faux texte employé dans la composition et la mise en page avant impression.',
       },
       {
         id: 'Q2hhbXAtMTYzMDcwNQ==',
@@ -152,7 +152,7 @@ export const dossier = [
         id: 'Q2hhbXAtMTYzOTE2Nw==',
         label: 'Formations et expériences',
         stringValue:
-          'Connaissance et pratique des outils diagnostic psychologique, Connaissance des troubles psychopathologiques du jeune adulte : dépressions, risques suicidaires, addictions, comportements à risque, troubles alimentaires, décompensation schizophrénique, psychoses émergeantes ainsi qu’une pratique de leur repérage, Connaissance et pratique des dispositifs d’accompagnement psychologique et d’orientation (CMP...)',
+          'Connaissance et pratique des outils diagnostic psychologique',
       },
       {
         id: 'Q2hhbXAtMTYyNzk0NA==',
@@ -199,7 +199,7 @@ export const dossier = [
         id: 'Q2hhbXAtMTYzMDU3Nw==',
         label: 'Paragraphe de présentation (optionnel)',
         stringValue:
-          "Le Lorem Ipsum est simplement du faux texte employé dans la composition et la mise en page avant impression. Le Lorem Ipsum est le faux texte standard de l'imprimerie depuis les années 1500, quand un imprimeur anonyme assembla ensemble des morceaux de texte pour réaliser un livre spécimen de polices de texte. Il n'a pas fait que survivre cinq siècles, mais s'est aussi adapté à la bureautique informatique, sans que son contenu n'en soit modifié. Il a été popularisé dans les années 1960 grâce à la vente de feuilles Letraset contenant des passages du Lorem Ipsum, et, plus récemment, par son inclusion dans des applications de mise en page de texte, comme Aldus PageMaker.",
+          'Le Lorem Ipsum est simplement du faux texte employé dans la composition et la mise en page avant impression.',
       },
       {
         id: 'Q2hhbXAtMTYzMDcwNQ==',

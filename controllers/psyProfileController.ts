@@ -42,10 +42,6 @@ const get = async (req: Request, res: Response): Promise<void> => {
   const userId = tokenData ? tokenData.userId || tokenData.psychologist : null;
   const extraInfo = tokenData && userId === req.params.psyId;
 
-  if (!extraInfo) {
-    throw new CustomError("Le psychologue n'existe pas.", 500);
-  }
-
   const {
     firstNames,
     lastName,
