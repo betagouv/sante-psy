@@ -17,11 +17,11 @@ const numbers = [
     colorClass: styles.badgePurple,
   },
   {
-    title: 'CNAÉ',
-    subtitle: '10h–21h en semaine · 10h–14h en week-end',
+    title: '3040',
+    subtitle: '10h–21h du lundi au vendredi · 10h–14h le samedi',
     description:
-      "Ligne d'écoute professionnelle d'accompagnement et de signalement (situations de mal-être, violence, discrimination)",
-    number: '0 800 737 800',
+      "Ligne d'écoute professionnelle d’écoute, d’information, d’accompagnement et de signalement dédiée aux étudiants.",
+    number: '3040',
     colorClass: styles.badgeNavy,
   },
 ];
