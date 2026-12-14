@@ -23,7 +23,7 @@ const StudentCertificatePreview = ({ studentId }) => {
       <div className={`${fr.cx('fr-p-2w', 'fr-mt-2w')} ${styles.box}`}>
         <span>
           <span className={fr.cx('fr-mr-1w')} aria-hidden="true" />
-          Justificatif {univYear}
+          Justificatif de scolarité {univYear}
         </span>
         <Button
           priority="tertiary no outline"
@@ -33,7 +33,10 @@ const StudentCertificatePreview = ({ studentId }) => {
         </Button>
       </div>
 
-      <certificateModal.Component title={`Justificatif ${univYear}`} size="large">
+      <certificateModal.Component
+        title={`Justificatif ${univYear}`}
+        size="large"
+      >
         {isOpen && (
           <CertificateViewer
             studentId={studentId}
