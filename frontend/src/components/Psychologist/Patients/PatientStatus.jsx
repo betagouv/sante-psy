@@ -25,7 +25,7 @@ export const StatusPendingEligibility = () => (
     severity="info"
     className="fr-my-3w"
     title="En cours d'instruction"
-    description="L’éligibilité de cet étudiant est en cours d'instruction. Le statut se mettra à jour automatiquement."
+    description="L’éligibilité de cet étudiant est en cours d'instruction. Une séance pourra être déclarée pour cet étudiant une fois son compte à jour (son statut se met à jour une fois les informations vérifiées par Santé Psy Étudiant)."
   />
 );
 
