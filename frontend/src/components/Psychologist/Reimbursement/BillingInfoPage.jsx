@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 
 import { ButtonsGroup } from '@codegouvfr/react-dsfr/ButtonsGroup';
 import billingInfoService from 'services/billingInfo';
-import agent from 'services/agent';
 import { useStore } from 'stores/';
 import BillingInfo from './BillingInfo';
 import styles from './billing.cssmodule.scss';
@@ -16,14 +15,8 @@ const BillingInfoPage = () => {
     useState(false);
 
   useEffect(() => {
-    if (user.convention && user.convention.universityId) {
-      agent.University.getOne(user.convention.universityId).then(
-        (university) => {
-          if (university.billingAddress) {
-            setUniversityHasBillingAddress(true);
-          }
-        },
-      );
+    if (user.conventionStatus.currentConvention.university) {
+      setUniversityHasBillingAddress(true);
     }
   }, [user]);
 

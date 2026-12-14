@@ -29,6 +29,9 @@ export const MAX_APPOINTMENT = 12;
 
 const NewAppointment = () => {
   const { search, state } = useLocation();
+  const {
+    userStore: { user },
+  } = useStore();
   // TODO understand why we use this url param
   const queryDate = new URLSearchParams(search).get('date');
   const [date, setDate] = useState();
@@ -90,6 +93,16 @@ const NewAppointment = () => {
   const isFirstAppointmentOfTheYear = useMemo(
     () => eligibilityInfo && !eligibilityInfo.hadAnAppointmentThisYear,
     [eligibilityInfo],
+  );
+
+  const isDateWithinAConvention = useMemo(
+    () =>
+      user.conventionStatus.activePeriods.some(
+        (period) =>
+          new Date(period.start_date) <= date &&
+          new Date(period.end_date) >= date,
+      ),
+    [date],
   );
 
   useEffect(() => {
@@ -249,6 +262,18 @@ const NewAppointment = () => {
         setDate={setDate}
       />,
     );
+
+    if (date && !isDateWithinAConvention) {
+      toRender.push(
+        <Alert
+          severity="warning"
+          className="fr-my-3w"
+          title="Pas de convention"
+          description="Pas de convention active pour le jour sélectionné"
+        />,
+      );
+      return toRender;
+    }
 
     const eligibility = eligibilityInfo ? eligibilityInfo.eligibility : null;
 

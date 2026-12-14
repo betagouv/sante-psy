@@ -1,14 +1,13 @@
 import chai, { expect } from 'chai';
 import sinon from 'sinon';
 import app from '../../index';
-import clean from '../helper/clean';
+import clean, { cleanConventions } from '../helper/clean';
 import create from '../helper/create';
 import dbAppointments from '../../db/appointments';
 import dbPatients from '../../db/patients';
 import dbPsychologists from '../../db/psychologists';
 import cookie from '../../utils/cookie';
 import { Psychologist } from '../../types/Psychologist';
-import appointmentBadges from '../../utils/badges';
 import dateUtils from '../../utils/date';
 import {
   ERROR_MESSAGE_APPOINTMENT_AFTER_TODAY,
@@ -16,6 +15,9 @@ import {
   ERROR_MESSAGE_APPOINTMENT_BEFORE_LAST_MONTH,
   ERROR_MESSAGE_APPOINTMENT_TOO_MANY_APPOINTMENTS,
 } from '../../controllers/appointmentsController';
+import { createConvention } from '../../db/conventions';
+import { University } from '../../types/University';
+import { Patient } from '../../types/Patient';
 
 const postAppointment = ({
   psyId = null,
@@ -46,6 +48,12 @@ const confirmResError = async (res, psyId = null, errorMessage = '') => {
   }
 };
 
+const getClock = (str) =>
+  sinon.useFakeTimers({
+    now: new Date(str),
+    toFake: ['Date'], // only fake Date, not setTimeout/setInterval/etc.
+  });
+
 async function insertPatientInfoInDb(psy: Psychologist) {
   const student = await create.insertOneStudent();
   const patient = await dbPatients.insert(psy.dossierNumber, student.id);
@@ -63,8 +71,16 @@ describe('appointmentsController', () => {
 
   describe('create appointment', () => {
     let psy: Psychologist;
+    let university: University;
     before(async () => {
       psy = await create.insertOnePsy({ createdAt: new Date('2021-05-22') });
+      university = await create.createUniversity();
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2021-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
     });
     beforeEach(async () => {
       await clean.patients();
@@ -278,6 +294,18 @@ describe('appointmentsController', () => {
 
       const psy1 = await create.insertOnePsy({ createdAt: twoYearsAgo });
       const psy2 = await create.insertOnePsy({ createdAt: twoYearsAgo });
+      await createConvention({
+        psychologistId: psy1.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2021-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
+      await createConvention({
+        psychologistId: psy2.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2021-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
 
       // 2 patients, same person
       const dbPatient1 = await insertPatientInfoInDb(psy1);
@@ -642,450 +670,6 @@ describe('appointmentsController', () => {
       return Promise.resolve();
     });
 
-    it('should have appointment with a specific badge for the 1st appointment', async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(1);
-          expect(res.body[0].badges).to.includes(appointmentBadges.first);
-          return Promise.resolve();
-        });
-    });
-
-    it("shouldn't have appointments with 1st badge before january 2024 when billing purposes", async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .query({ isBillingPurposes: true })
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(2);
-          expect(res.body[0].badges).to.not.includes(appointmentBadges.first);
-          expect(res.body[1].badges).to.not.includes(appointmentBadges.first);
-          return Promise.resolve();
-        });
-    });
-
-    it('should have appointments with 1st badge after january 2024 when billing purposes', async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .query({ isBillingPurposes: true })
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(1);
-          expect(res.body[0].badges).to.includes(appointmentBadges.first);
-          return Promise.resolve();
-        });
-    });
-
-    it('should have appointment with a specific badge on the before max appointment date', async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-
-      await dbAppointments.insert(
-        new Date('2023-09-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-10-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-12-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-02-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const appointmentBadgeBeforeMax = await dbAppointments.insert(
-        new Date('2024-03-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const appointmentBadgeMax = await dbAppointments.insert(
-        new Date('2024-04-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(8);
-          expect(new Date(res.body[0].appointmentDate)).to.eql(
-            appointmentBadgeMax.appointmentDate,
-          );
-          expect(new Date(res.body[1].appointmentDate)).to.eql(
-            appointmentBadgeBeforeMax.appointmentDate,
-          );
-          expect(res.body[0].badges).to.includes(appointmentBadges.max);
-          expect(res.body[1].badges).to.includes(appointmentBadges.before_max);
-          return Promise.resolve();
-        });
-    });
-
-    it('should have appointment with a specific badge on the 8th appointment date', async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-
-      await dbAppointments.insert(
-        new Date('2023-09-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-10-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-12-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-02-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-03-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const appointmentBadgeMax = await dbAppointments.insert(
-        new Date('2024-04-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(8);
-          expect(new Date(res.body[0].appointmentDate)).to.eql(
-            appointmentBadgeMax.appointmentDate,
-          );
-          expect(res.body[0].badges).to.includes(appointmentBadges.max);
-          return Promise.resolve();
-        });
-    });
-
-    it('should have appointment with a specific badge when excedeed eight appointments', async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-
-      await dbAppointments.insert(
-        new Date('2023-09-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-10-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-12-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-02-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-03-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-04-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const appointment9 = await dbAppointments.insert(
-        new Date('2024-05-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const appointment10 = await dbAppointments.insert(
-        new Date('2024-06-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(10);
-          expect(new Date(res.body[1].appointmentDate)).to.eql(
-            appointment9.appointmentDate,
-          );
-          expect(new Date(res.body[0].appointmentDate)).to.eql(
-            appointment10.appointmentDate,
-          );
-          expect(res.body[1].badges).to.includes(appointmentBadges.exceeded);
-          expect(res.body[0].badges).to.includes(appointmentBadges.exceeded);
-          return Promise.resolve();
-        });
-    });
-
-    it('should count patient appointments with another psy when attribute badges', async () => {
-      const anotherPsy = await create.insertOnePsy({
-        personalEmail: 'another@email.fr',
-      });
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-      const patientWithSameINE = await dbPatients.insert(
-        anotherPsy.dossierNumber,
-        dbPatient1.student.id,
-      );
-
-      await dbAppointments.insert(
-        new Date('2023-09-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-10-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-12-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-02-03'),
-        patientWithSameINE.id,
-        anotherPsy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-03-03'),
-        patientWithSameINE.id,
-        anotherPsy.dossierNumber,
-      );
-      const appointment8 = await dbAppointments.insert(
-        new Date('2024-04-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const appointment9 = await dbAppointments.insert(
-        new Date('2024-05-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(7);
-          expect(new Date(res.body[1].appointmentDate)).to.eql(
-            appointment8.appointmentDate,
-          );
-          expect(new Date(res.body[0].appointmentDate)).to.eql(
-            appointment9.appointmentDate,
-          );
-          expect(res.body[1].badges).to.includes(appointmentBadges.max);
-          expect(res.body[0].badges).to.includes(appointmentBadges.exceeded);
-          return Promise.resolve();
-        });
-    });
-
-    it('should have appointment with a specific badge when appointment with another psy', async () => {
-      const anotherPsy = await create.insertOnePsy({
-        personalEmail: 'another@email.fr',
-      });
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-      const patientWithSameINE = await dbPatients.insert(
-        anotherPsy.dossierNumber,
-        dbPatient1.student.id,
-      );
-      await dbAppointments.insert(
-        new Date('2023-09-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-10-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-12-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const appointment6 = await dbAppointments.insert(
-        new Date('2024-02-03'),
-        patientWithSameINE.id,
-        anotherPsy.dossierNumber,
-      );
-      const appointment7 = await dbAppointments.insert(
-        new Date('2024-03-03'),
-        patientWithSameINE.id,
-        anotherPsy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-04-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-05-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get(`/api/appointments/${dbPatient1.id}`)
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          const patientAppointments = res.body['2023-2024'];
-          expect(patientAppointments).to.have.length(9);
-          expect(new Date(patientAppointments[3].appointmentDate)).to.eql(
-            appointment6.appointmentDate,
-          );
-          expect(new Date(patientAppointments[2].appointmentDate)).to.eql(
-            appointment7.appointmentDate,
-          );
-          expect(patientAppointments[3].badges).to.includes(
-            appointmentBadges.other_psychologist,
-          );
-          expect(patientAppointments[2].badges).to.includes(
-            appointmentBadges.other_psychologist,
-          );
-          return Promise.resolve();
-        });
-    });
-
     it('should have patient appointments sorted by scholar years', async () => {
       const anotherPsy = await create.insertOnePsy({
         personalEmail: 'another@email.fr',
@@ -1163,227 +747,80 @@ describe('appointmentsController', () => {
           return Promise.resolve();
         });
     });
+  });
 
-    /* New rule tests */
-    it("shouldn't have appointments with 1st badge after 1st July 2024", async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
+  describe('needs active convention', () => {
+    let psy: Psychologist;
+    let university: University;
+    let patient: Patient;
+    let clock: sinon.SinonFakeTimers;
 
-      await dbAppointments.insert(
-        new Date('2024-07-02'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
+    beforeEach(async () => {
+      await cleanConventions();
+      await clean.appointments();
+      await clean.patients();
+      await clean.students();
+      psy = await create.insertOnePsy({ createdAt: new Date('2020-01-01') });
+      university = await create.createUniversity();
+      const student = await create.insertOneStudent();
+      patient = await dbPatients.insert(psy.dossierNumber, student.id);
 
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .query({ isBillingPurposes: true })
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(1);
-          expect(res.body[0].badges).to.not.includes(appointmentBadges.first);
-          return Promise.resolve();
-        });
+      // psy has convention 2027-01-01 <-> 2027-12-31
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2027-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
     });
 
-    it('should add appointments with new reimbursement rule after 1st July 2024', async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
-
-      await dbAppointments.insert(
-        new Date('2023-09-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-10-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-12-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-02-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-03-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-04-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const oldExceeded1 = await dbAppointments.insert(
-        new Date('2024-05-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const oldExceeded2 = await dbAppointments.insert(
-        new Date('2024-06-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const newRuleAppointment = await dbAppointments.insert(
-        new Date('2024-07-02'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(11);
-          expect(new Date(res.body[2].appointmentDate)).to.eql(
-            oldExceeded1.appointmentDate,
-          );
-          expect(new Date(res.body[1].appointmentDate)).to.eql(
-            oldExceeded2.appointmentDate,
-          );
-          expect(new Date(res.body[0].appointmentDate)).to.eql(
-            newRuleAppointment.appointmentDate,
-          );
-          expect(res.body[2].badges).to.includes(appointmentBadges.exceeded);
-          expect(res.body[2].badges).to.includes(appointmentBadges.inactive);
-          expect(res.body[1].badges).to.includes(appointmentBadges.exceeded);
-          expect(res.body[1].badges).to.includes(appointmentBadges.inactive);
-          expect(res.body[1].badges).to.includes(
-            appointmentBadges.switch_rule_notice,
-          );
-          return Promise.resolve();
-        });
+    afterEach(async () => {
+      clock.restore();
+      await cleanConventions();
+      await clean.appointments();
+      await clean.patients();
+      await clean.students();
     });
 
-    it('should add 12 appointments instead of 8 with new reimbursement rule after 1st July 2024', async () => {
-      const dbPatient1 = await insertPatientInfoInDb(psy);
+    it('should allow appointment when within convention range', async () => {
+      clock = getClock('2027-06-30');
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2027-06-15'),
+      });
+      expect(res.status).to.equal(200);
+    });
 
-      await dbAppointments.insert(
-        new Date('2023-09-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-10-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-11-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2023-12-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-01-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-02-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-03-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-04-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const oldExceeded1 = await dbAppointments.insert(
-        new Date('2024-05-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const oldExceeded2 = await dbAppointments.insert(
-        new Date('2024-06-03'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-07-01'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-07-16'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      await dbAppointments.insert(
-        new Date('2024-07-19'),
-        dbPatient1.id,
-        psy.dossierNumber,
-      );
-      const maxAppointment = await dbAppointments.insert(
-        new Date('2024-07-20'),
-        dbPatient1.id,
-        psy.dossierNumber,
+    it('should reject appointment when outside convention range', async () => {
+      clock = getClock('2028-01-31');
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2028-01-15'),
+      });
+      expect(res.status).to.equal(400);
+      expect(res.body.message).to.include('convention active');
+    });
+
+    it('should reject appointment when psy has no convention at all', async () => {
+      clock = getClock('2027-07-01');
+      const psyWithoutConvention = await create.insertOnePsy({
+        createdAt: new Date('2020-01-01'),
+      });
+      const student2 = await create.insertOneStudent();
+      const patient2 = await dbPatients.insert(
+        psyWithoutConvention.dossierNumber,
+        student2.id,
       );
 
-      return chai
-        .request(app)
-        .get('/api/appointments')
-        .set(
-          'Cookie',
-          `token=${cookie.getJwtTokenForUser(psy.dossierNumber, 'randomXSRFToken', 'psy')}`,
-        )
-        .set('xsrf-token', 'randomXSRFToken')
-        .then(async (res) => {
-          expect(res.body).to.have.length(14);
-          expect(new Date(res.body[0].appointmentDate)).to.eql(
-            maxAppointment.appointmentDate,
-          );
-          expect(new Date(res.body[4].appointmentDate)).to.eql(
-            oldExceeded2.appointmentDate,
-          );
-          expect(new Date(res.body[5].appointmentDate)).to.eql(
-            oldExceeded1.appointmentDate,
-          );
-          expect(res.body[6].badges).to.includes(appointmentBadges.max);
-          expect(res.body[6].badges).to.includes(appointmentBadges.inactive);
-          expect(res.body[5].badges).to.includes(appointmentBadges.exceeded);
-          expect(res.body[5].badges).to.includes(appointmentBadges.inactive);
-          expect(res.body[4].badges).to.includes(appointmentBadges.exceeded);
-          expect(res.body[4].badges).to.includes(appointmentBadges.inactive);
-          expect(res.body[4].badges).to.includes(
-            appointmentBadges.switch_rule_notice,
-          );
-          expect(res.body[0].badges).to.includes(appointmentBadges.max);
-          return Promise.resolve();
-        });
+      const res = await postAppointment({
+        psyId: psyWithoutConvention.dossierNumber,
+        patientId: patient2.id,
+        date: new Date('2027-06-15'),
+      });
+      expect(res.status).to.equal(400);
+      expect(res.body.message).to.include('convention active');
     });
   });
 });

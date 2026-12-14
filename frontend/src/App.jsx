@@ -29,8 +29,6 @@ import { useStore } from 'stores/';
 import './colors.css';
 import './App.css';
 
-import InactiveProfile from 'components/Psychologist/PsyDashboard/PsySection/InactiveProfile';
-import ActiveProfile from 'components/Psychologist/PsyDashboard/PsySection/ActiveProfile';
 import StudentInfoLanding from 'components/Landing/StudentInfoLanding';
 import StudentNewsletterAnswer from 'components/StudentNewsletterAnswer/StudentNewsletterAnswer';
 import OtherServicesPage from 'components/OtherServices/OtherServicesPage';
@@ -104,16 +102,6 @@ function App() {
         {!loading && (
           <React.Suspense fallback={null}>
             <Routes>
-              <Route
-                exact
-                path="/activation/:token"
-                element={<ActiveProfile />}
-              />
-              <Route
-                exact
-                path="/suspension/:token"
-                element={<InactiveProfile />}
-              />
               <Route exact path="/logout" element={<Logout />} />
               <Route exact path="/login/:token" element={<Login />} />
               <Route exact path="/login/" element={<Login />} />

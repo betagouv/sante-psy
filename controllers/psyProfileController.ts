@@ -42,10 +42,6 @@ const get = async (req: Request, res: Response): Promise<void> => {
   const userId = tokenData ? tokenData.userId || tokenData.psychologist : null;
   const extraInfo = tokenData && userId === req.params.psyId;
 
-  if (!extraInfo && !psychologist.active) {
-    throw new CustomError("Le psychologue n'existe pas.", 500);
-  }
-
   const {
     firstNames,
     lastName,
@@ -59,7 +55,6 @@ const get = async (req: Request, res: Response): Promise<void> => {
     teleconsultation,
     description,
     languages,
-    active,
     longitude,
     latitude,
     city,
@@ -84,7 +79,6 @@ const get = async (req: Request, res: Response): Promise<void> => {
     teleconsultation,
     description,
     languages,
-    active,
     address,
     longitude,
     latitude,
@@ -180,54 +174,32 @@ const update = async (req: Request, res: Response): Promise<void> => {
   });
 };
 
-const activate = async (req: Request, res: Response): Promise<void> => {
+const makeVisible = async (req: Request, res: Response): Promise<void> => {
+  validation.checkErrors(req);
   const psychologistId = req.auth.userId || req.auth.psychologist;
-
   if (!psychologistId) {
     res.status(403).json({ message: 'Non autorisé' });
     return;
   }
-
-  await dbPsychologists.activate(psychologistId);
+  await dbPsychologists.updateInvisibleUntil(psychologistId, null);
 
   res.json({
-    message: "Vos informations sont de nouveau visibles sur l'annuaire.",
+    message: 'Vos informations ont bien été mises à jour.',
   });
 };
 
-const suspendValidators = [
-  check('date')
-    .isISO8601()
-    .withMessage(
-      'Vous devez spécifier une date de fin de suspension dans le futur.',
-    )
-    .isAfter()
-    .withMessage(
-      'Vous devez spécifier une date de fin de suspension dans le futur.',
-    ),
-  check('reason')
-    .trim()
-    .not()
-    .isEmpty()
-    .withMessage('Vous devez spécifier une raison.')
-    .customSanitizer(purifySanitizer)
-    .withMessage('Vous devez spécifier une raison.'),
-];
-
-const suspend = async (req: Request, res: Response): Promise<void> => {
+const makeInvisible = async (req: Request, res: Response): Promise<void> => {
   validation.checkErrors(req);
-
   const psychologistId = req.auth.userId || req.auth.psychologist;
-
   if (!psychologistId) {
     res.status(403).json({ message: 'Non autorisé' });
     return;
   }
-
-  await dbPsychologists.suspend(psychologistId, req.body.date, req.body.reason);
+  const invisibleUntil = new Date(req.body.invisibleUntil);
+  await dbPsychologists.updateInvisibleUntil(psychologistId, invisibleUntil);
 
   res.json({
-    message: "Vos informations ne sont plus visibles sur l'annuaire.",
+    message: 'Vos informations ont bien été mises à jour.',
   });
 };
 
@@ -317,12 +289,11 @@ const findStudentValidators = [checkIne, checkDateOfBirth];
 export default {
   getValidators,
   updateValidators,
-  suspendValidators,
   findStudentValidators,
   get: asyncHelper(get),
   update: asyncHelper(update),
-  activate: asyncHelper(activate),
-  suspend: asyncHelper(suspend),
+  makeVisible: asyncHelper(makeVisible),
+  makeInvisible: asyncHelper(makeInvisible),
   seeTutorial: asyncHelper(seeTutorial),
   findStudent: asyncHelper(findStudent),
   inviteStudent: asyncHelper(inviteStudent),

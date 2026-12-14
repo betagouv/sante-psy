@@ -66,14 +66,6 @@ const Config = { get: () => clientWithoutErrorManagement.get('/config') };
 
 const Contact = { send: (message) => client.post('/contact', message) };
 
-const Convention = {
-  save: (convention) =>
-    client.post(
-      `/psychologist/${store.userStore.user.dossierNumber}/convention`,
-      convention,
-    ),
-};
-
 const Patient = {
   create: (patient) => client.post('/patients/', patient),
   delete: (id) => client.delete(`/patients/${id}`),
@@ -83,23 +75,23 @@ const Patient = {
 };
 
 const Psychologist = {
-  activate: () =>
-    client.post(`/psychologist/${store.userStore.user.dossierNumber}/activate`),
   find: (filters) =>
     client.get('/trouver-un-psychologue/reduced', { params: { filters } }),
   getProfile: (id) =>
     client.get(`/psychologist/${id || store.userStore.user.dossierNumber}`),
-  suspend: (reason, date) =>
-    client.post(`/psychologist/${store.userStore.user.dossierNumber}/suspend`, {
-      reason,
-      date,
-    }),
-  inactive: (reason, token) =>
-    client.post(`/psychologist/${token}/inactive`, { reason }),
-  active: (token) => client.post(`/psychologist/${token}/active`),
   updateProfile: (psychologist) =>
     client.put(
       `/psychologist/${store.userStore.user.dossierNumber}`,
+      psychologist,
+    ),
+  makeVisible: (psychologist) =>
+    client.put(
+      `/psychologist/${store.userStore.user.dossierNumber}/make-visible`,
+      psychologist,
+    ),
+  makeInvisible: (psychologist) =>
+    client.put(
+      `/psychologist/${store.userStore.user.dossierNumber}/make-invisible`,
       psychologist,
     ),
   seeTutorial: () =>
@@ -128,8 +120,6 @@ const Psychologist = {
 };
 
 const Statistics = { getAll: () => client.get('/statistics') };
-
-const University = { getOne: (id) => client.get(`/universities/${id}`) };
 
 const Psy = {
   sendMail: (email) => client.post('/psychologist/sendMail', { email }),
@@ -177,12 +167,10 @@ export default {
   Auth,
   Config,
   Contact,
-  Convention,
   Patient,
   Psychologist,
   Statistics,
   Student,
   StudentNewsletter,
-  University,
   Psy,
 };

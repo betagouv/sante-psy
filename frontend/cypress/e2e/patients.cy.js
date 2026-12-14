@@ -1,6 +1,3 @@
-const {
-  checkConvention,
-} = require('../../src/services/conventionVerification');
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB } = require('./utils/db');
 
@@ -13,7 +10,6 @@ describe('Patient', () => {
 
     resetDB(2025);
     loginDefaultPsy();
-    checkConvention();
 
     cy.visit('/psychologue/mes-etudiants');
     cy.wait('@config');

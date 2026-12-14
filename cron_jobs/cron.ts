@@ -1,6 +1,5 @@
 import cron from 'cron';
 import cronDemarchesSimplifiees from './cronDemarchesSimplifiees';
-import cronPsychologists from './cronPsychologists';
 import cronStudents from './cronStudents';
 import config from '../utils/config';
 import sentry from '../utils/sentry';
@@ -83,14 +82,6 @@ const jobs = [
     timeZone: 'Europe/Paris',
     isActive: config.feature.autoVerify,
     name: 'Auto verify psychologist in DS',
-  },
-  {
-    cronTime: '0 6 * * *', // every day at 6AM
-    onTick: cronPsychologists.reactivatePsychologists,
-    start: true,
-    timeZone: 'Europe/Paris',
-    isActive: true,
-    name: 'Check active boolean on every Psychologist',
   },
   {
     cronTime: '0 8 * * *', // every day at 6:15am
