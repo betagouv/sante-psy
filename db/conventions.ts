@@ -109,6 +109,7 @@ export const getConventionStatusForPsychologist = async (
     if (conventions.length === 0) {
       return {
         currentConvention: null,
+        lastActiveConvention: null,
         isRadiated: false,
         activePeriods: [],
       };
@@ -120,6 +121,14 @@ export const getConventionStatusForPsychologist = async (
       conventions.find(
         (c) => new Date(c.start_date) <= today && new Date(c.end_date) >= today,
       ) ?? null;
+
+    const lastActiveConvention =
+      conventions
+        .filter((c) => new Date(c.end_date) < today)
+        .sort(
+          (c1, c2) =>
+            new Date(c2.end_date).getTime() - new Date(c1.end_date).getTime(),
+        )[0] ?? null;
 
     const isRadiated = conventions.some(
       (c) => c.termination_reason === 'radiation',
@@ -137,12 +146,16 @@ export const getConventionStatusForPsychologist = async (
       city: c.university_city,
     });
 
-    const activePeriods = conventions.map((c) => ({
-      start_date: c.start_date,
-      end_date: c.end_date,
-      university: toUniversity(c),
-      termination_reason: c.termination_reason,
-    }));
+    // get past conventions, sorted by start date ASC
+    const activePeriods = conventions
+      .filter((c) => c.start_date <= new Date())
+      .map((c) => ({
+        start_date: c.start_date,
+        end_date: c.end_date,
+      }));
+    activePeriods.sort(
+      (c1, c2) => c1.start_date.getTime() - c2.start_date.getTime(),
+    );
 
     return {
       currentConvention: currentConvention
@@ -150,6 +163,15 @@ export const getConventionStatusForPsychologist = async (
             start_date: currentConvention.start_date,
             end_date: currentConvention.end_date,
             university: toUniversity(currentConvention),
+            termination_reason: null,
+          }
+        : null,
+      lastActiveConvention: lastActiveConvention
+        ? {
+            start_date: lastActiveConvention.start_date,
+            end_date: lastActiveConvention.end_date,
+            university: toUniversity(lastActiveConvention),
+            termination_reason: lastActiveConvention.termination_reason,
           }
         : null,
       isRadiated,

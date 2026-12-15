@@ -137,6 +137,7 @@ describe('DB Conventions', () => {
         psy.dossierNumber,
       );
       expect(status.currentConvention).to.be.null;
+      expect(status.lastActiveConvention).to.be.null;
       expect(status.isRadiated).to.be.false;
       expect(status.activePeriods).to.be.empty;
     });
@@ -170,8 +171,9 @@ describe('DB Conventions', () => {
         psy.dossierNumber,
       );
       expect(status.currentConvention).to.be.null;
+      expect(status.lastActiveConvention).to.not.be.null;
       expect(status.isRadiated).to.be.false;
-      expect(status.activePeriods).to.have.length(2);
+      expect(status.activePeriods).to.have.length(1);
     });
 
     it('should return current convention when today falls within it', async () => {
@@ -220,6 +222,7 @@ describe('DB Conventions', () => {
         psy.dossierNumber,
       );
       expect(status.currentConvention).to.not.be.null;
+      expect(status.lastActiveConvention).to.not.be.null;
       expect(status.activePeriods).to.have.length(2);
       expect(status.isRadiated).to.be.false;
     });
@@ -239,6 +242,68 @@ describe('DB Conventions', () => {
       expect(status.currentConvention).to.be.null;
       expect(status.isRadiated).to.be.true;
       expect(status.activePeriods).to.have.length(1);
+    });
+
+    it('should return  psy as radiated even if no current convention is active', async () => {
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2023-01-01'),
+        endDate: new Date('2023-06-30'),
+        terminationReason: 'radiation',
+      });
+
+      const status = await getConventionStatusForPsychologist(
+        psy.dossierNumber,
+      );
+      expect(status.currentConvention).to.be.null;
+      expect(status.isRadiated).to.be.true;
+      expect(status.activePeriods).to.have.length(1);
+    });
+
+    it('should get correct periods', async () => {
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2023-03-01'),
+        endDate: new Date('2023-04-28'),
+      });
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2023-01-01'),
+        endDate: new Date('2023-02-28'),
+      });
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2023-05-01'),
+        endDate: new Date('2023-06-28'),
+      });
+
+      // a convention in the future
+      const startDate = new Date();
+      startDate.setMonth(startDate.getMonth() + 3);
+      const endDate = new Date();
+      endDate.setMonth(endDate.getMonth() + 5);
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate,
+        endDate,
+      });
+
+      const status = await getConventionStatusForPsychologist(
+        psy.dossierNumber,
+      );
+      expect(status.currentConvention).to.be.null;
+
+      // activePeriods should not have future conventions
+      expect(status.activePeriods).to.have.length(3);
+      // activePeriods should be ordered by date asc
+      expect(status.activePeriods[0].start_date).to.deep.equal(
+        new Date(2023, 0, 1), // local midnight, Jan 1
+      );
     });
   });
 });

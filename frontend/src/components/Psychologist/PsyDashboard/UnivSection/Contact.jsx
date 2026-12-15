@@ -2,20 +2,18 @@ import React from 'react';
 import styles from './univSection.cssmodule.scss';
 import { Badge } from '@codegouvfr/react-dsfr/Badge';
 import { fr } from '@codegouvfr/react-dsfr';
-import { formatStringToDDMMYYYY } from 'services/date';
+import { formatStringToDDMMYYYY, getFirstDayOfLastMonth } from 'services/date';
 import ButtonsGroup from '@codegouvfr/react-dsfr/ButtonsGroup';
 
 const ConventionDetails = ({ conventionStatus }) => {
-  if (
-    !conventionStatus.currentConvention &&
-    conventionStatus.activePeriods.length === 0
-  ) {
+  const currentOrLastConvention =
+    conventionStatus.currentConvention || conventionStatus.lastActiveConvention;
+
+  if (!currentOrLastConvention) {
     return null;
   }
 
-  const university =
-    conventionStatus.currentConvention?.university ||
-    conventionStatus.activePeriods[0].university;
+  const university = currentOrLastConvention.university;
 
   return (
     <p>
@@ -37,22 +35,7 @@ const ConventionBadgeHint = ({ children }) => (
 );
 
 const ConventionBadge = ({ conventionStatus }) => {
-  if (
-    !conventionStatus.currentConvention &&
-    conventionStatus.activePeriods.length === 0
-  ) {
-    return (
-      <>
-        <Badge>Aucune convention</Badge>
-        <ConventionBadgeHint>
-          Aucune convention n'est enregistrée avec votre université. Vous ne
-          pouvez pas déclarer de séances. Contactez votre université pour en
-          établir une.
-        </ConventionBadgeHint>
-      </>
-    );
-  }
-
+  // active convention
   if (conventionStatus.currentConvention) {
     return (
       <>
@@ -68,45 +51,60 @@ const ConventionBadge = ({ conventionStatus }) => {
     );
   }
 
-  if (
-    !conventionStatus.currentConvention &&
-    conventionStatus.activePeriods[0]
-  ) {
-    const lastConvention = conventionStatus.activePeriods[0];
-    const isSuspended = lastConvention.termination_reason === 'suspension';
+  // no convention
+  if (!conventionStatus.lastActiveConvention) {
     return (
       <>
-        <Badge severity="warning">
-          {isSuspended ? 'Suspendue' : 'Terminée'}{' '}
-        </Badge>
+        <Badge>Aucune convention</Badge>
         <ConventionBadgeHint>
-          Votre convention {isSuspended ? 'est suspendue depuis' : 'a pris fin'}{' '}
-          le{' '}
-          {formatStringToDDMMYYYY(
-            new Date(conventionStatus.activePeriods[0].end_date),
-          )}
-          . Vous pouvez déclarer les séances réalisées avant cette date, mais
-          pas celles qui lui sont postérieures. Contactez votre université pour
-          la renouveler.
+          Aucune convention n'est enregistrée avec votre université. Vous ne
+          pouvez pas déclarer de séances. Contactez votre université pour en
+          établir une ou le support en cas de questions.
         </ConventionBadgeHint>
       </>
     );
   }
-  return null;
+
+  // last convention
+  const lastActiveConvention = conventionStatus.lastActiveConvention;
+  const isSuspended = lastActiveConvention.termination_reason === 'suspension';
+  const isLastActiveConventionTooOld =
+    new Date(lastActiveConvention.end_date) < getFirstDayOfLastMonth();
+
+  return (
+    <>
+      <Badge severity="warning">
+        {isSuspended ? 'Suspendue' : 'Terminée'}{' '}
+      </Badge>
+      <ConventionBadgeHint>
+        Votre convention {isSuspended ? 'est suspendue depuis' : 'a pris fin'}{' '}
+        le{' '}
+        {formatStringToDDMMYYYY(
+          new Date(conventionStatus.activePeriods[0].end_date),
+        )}
+        {isLastActiveConventionTooOld
+          ? ' et la date limite de déclaration est dépassée'
+          : ''}
+        .{' '}
+        {isLastActiveConventionTooOld
+          ? 'Vous ne pouvez plus déclarer de séances sur cette période'
+          : 'Vous pouvez déclarer les séances réalisées avant cette date'}
+        . Contactez votre université pour la renouveler ou le support en cas de
+        questions.
+      </ConventionBadgeHint>
+    </>
+  );
 };
 
 const ConventionContacts = ({ conventionStatus }) => {
-  if (
-    !conventionStatus.currentConvention &&
-    conventionStatus.activePeriods.length === 0
-  ) {
+  const currentOrLastConvention =
+    conventionStatus.currentConvention || conventionStatus.lastActiveConvention;
+
+  if (!currentOrLastConvention) {
     return null;
   }
 
-  const university =
-    conventionStatus.currentConvention?.university ||
-    conventionStatus.activePeriods[0].university;
-
+  const university = currentOrLastConvention.university;
   return (
     <ButtonsGroup
       inlineLayoutWhen="md and up"

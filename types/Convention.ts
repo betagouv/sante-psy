@@ -32,15 +32,18 @@ export type ConventionUniversity = {
 type ConventionPeriod = {
   start_date: Date;
   end_date: Date;
+};
+
+type ConventionRecap = {
+  start_date: Date;
+  end_date: Date;
   university: ConventionUniversity;
   termination_reason: ConventionTerminationReason | null;
 };
+
 export type ConventionStatus = {
-  currentConvention: {
-    start_date: Date;
-    end_date: Date;
-    university: ConventionUniversity;
-  } | null;
+  currentConvention: ConventionRecap;
+  lastActiveConvention: ConventionRecap;
   isRadiated: boolean;
   activePeriods: ConventionPeriod[];
 };
