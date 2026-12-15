@@ -7,7 +7,7 @@ import Badge from '@codegouvfr/react-dsfr/Badge';
 
 const ConventionAvailabilitySection = ({ user }) => {
   const renderPsychologistAvailability = () => {
-    if (user.invisibleUntil) {
+    if (user.invisibleUntil && new Date(user.invisibleUntil) > new Date()) {
       return (
         <Badge severity="warning">
           Non visible jusqu'au {formatStringToDDMMYYYY(user.invisibleUntil)}
