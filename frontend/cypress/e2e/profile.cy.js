@@ -10,7 +10,7 @@ describe('Profile', () => {
     resetDB();
     loginDefaultPsy();
 
-    cy.visit('/psychologue/tableau-de-bord');
+    cy.visit('/psychologue/mon-profil');
     cy.wait('@config');
     cy.wait('@getProfile');
   });

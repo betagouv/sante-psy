@@ -11,7 +11,7 @@ const steps = [
   {
     placement: 'center',
     target: 'body',
-    title: 'Tableau de bord',
+    title: 'Mon profil',
     content:
       'Cette page vous permet de gérer votre profil, votre statut de convention et votre disponibilité.',
   },
@@ -42,7 +42,7 @@ const steps = [
       navigate('/psychologue/mes-seances');
     },
     onPrevious: (navigate) => {
-      navigate('/psychologue/tableau-de-bord');
+      navigate('/psychologue/mon-profil');
     },
   },
   {

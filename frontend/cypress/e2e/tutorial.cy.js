@@ -10,7 +10,7 @@ describe('Global tutorial', () => {
     loginDefaultPsy();
     resetTutorial();
 
-    cy.visit('/psychologue/tableau-de-bord');
+    cy.visit('/psychologue/mon-profil');
     cy.wait('@connecteduser');
   });
 
@@ -26,7 +26,7 @@ describe('Global tutorial', () => {
 });
 
 const tutorials = [
-  { page: 'tableau-de-bord', steps: 3 },
+  { page: 'mon-profil', steps: 3 },
   { page: 'mes-seances', steps: 3 },
   { page: 'mes-etudiants', steps: 3 },
   { page: 'mon-profil', steps: 4 },

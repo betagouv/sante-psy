@@ -30,7 +30,7 @@ describe('Header Test', () => {
 
       it('should display correct nav items', () => {
         // Connected nav is not present
-        cy.get('[data-test-id="Tableau de bord"]').should('not.exist');
+        cy.get('[data-test-id="Mon profil"]').should('not.exist');
         cy.get('[data-test-id="Déclarer mes séances"]').should('not.exist');
         cy.get('[data-test-id="Suivi étudiants"]').should('not.exist');
         cy.get('[data-test-id="Facturation"]').should('not.exist');
@@ -96,7 +96,7 @@ describe('Header Test', () => {
           cy.get('@close-burger-menu').should('be.visible');
 
           // Connected nav is not present
-          cy.get('[data-test-id="Tableau de bord"]').should('not.exist');
+          cy.get('[data-test-id="Mon profil"]').should('not.exist');
           cy.get('[data-test-id="Déclarer mes séances"]').should('not.exist');
           cy.get('[data-test-id="Suivi étudiants"]').should('not.exist');
           cy.get('[data-test-id="Facturation"]').should('not.exist');
@@ -158,7 +158,7 @@ describe('Header Test', () => {
         // We are on public space => my space button is visible and works
         cy.get('[data-test-id="back-home-button"]').should('not.exist');
         cy.get('[data-test-id="my-space-button"]').filter(':visible').click();
-        cy.location('pathname').should('eq', '/psychologue/tableau-de-bord');
+        cy.location('pathname').should('eq', '/psychologue/mon-profil');
 
         // Logout
         cy.get('[data-test-id="logout-link"]').filter(':visible').click();
@@ -178,8 +178,8 @@ describe('Header Test', () => {
         cy.get('[data-test-id="Facturation"]').should('be.visible').click();
         cy.location('pathname').should('eq', '/psychologue/mes-remboursements');
 
-        cy.get('[data-test-id="Tableau de bord"]').should('be.visible').click();
-        cy.location('pathname').should('eq', '/psychologue/tableau-de-bord');
+        cy.get('[data-test-id="Mon profil"]').should('be.visible').click();
+        cy.location('pathname').should('eq', '/psychologue/mon-profil');
 
         cy.get('[data-test-id="Déclarer mes séances"]')
           .should('be.visible')
@@ -228,7 +228,7 @@ describe('Header Test', () => {
           cy.get('[data-test-id="my-space-button"]')
             .should('be.visible')
             .click();
-          cy.location('pathname').should('eq', '/psychologue/tableau-de-bord');
+          cy.location('pathname').should('eq', '/psychologue/mon-profil');
           cy.get('@close-burger-menu').should('not.be.visible');
         });
 
@@ -276,10 +276,8 @@ describe('Header Test', () => {
 
         cy.get('@open-burger-menu').click();
         cy.get('.fr-modal--opened').within(() => {
-          cy.get('[data-test-id="Tableau de bord"]')
-            .should('be.visible')
-            .click();
-          cy.location('pathname').should('eq', '/psychologue/tableau-de-bord');
+          cy.get('[data-test-id="Mon profil"]').should('be.visible').click();
+          cy.location('pathname').should('eq', '/psychologue/mon-profil');
         });
 
         cy.get('@open-burger-menu').click();

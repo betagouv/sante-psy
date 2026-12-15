@@ -2,7 +2,7 @@ const steps = [
   {
     placement: 'center',
     target: 'body',
-    title: 'Tableau de bord',
+    title: 'Mon profil',
     content:
       "Depuis cette page, vous pouvez gérer vos informations personnelles ainsi que votre visibilité sur l'annuaire",
   },

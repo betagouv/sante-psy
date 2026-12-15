@@ -17,8 +17,8 @@ const defaultItems = [
 
 const psyItems = [
   {
-    title: 'Tableau de bord',
-    link: '/psychologue/tableau-de-bord',
+    title: 'Mon profil',
+    link: '/psychologue/mon-profil',
     id: 'dashboard-header',
   },
   {
@@ -57,7 +57,7 @@ const AppHeader = () => {
   const studentPage = location.pathname.startsWith('/etudiant');
 
   const mySpaceUrl =
-    role === 'student' ? '/etudiant/accueil' : '/psychologue/tableau-de-bord';
+    role === 'student' ? '/etudiant/accueil' : '/psychologue/mon-profil';
 
   const getItemsToDisplay = () => {
     if (!user) return defaultItems;

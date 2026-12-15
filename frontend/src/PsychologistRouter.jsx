@@ -37,7 +37,7 @@ const PsychologistRouter = () => {
       case 'modifier-profil':
         return {
           breadCrumbs: [
-            { href: '/psychologue/tableau-de-bord', label: 'Tableau de bord' },
+            { href: '/psychologue/mon-profil', label: 'Mon profil' },
           ],
           currentBreadCrumb: 'Modifier mon profil',
           title: (
@@ -49,7 +49,7 @@ const PsychologistRouter = () => {
       case 'ma-disponibilite':
         return {
           breadCrumbs: [
-            { href: '/psychologue/tableau-de-bord', label: 'Tableau de bord' },
+            { href: '/psychologue/mon-profil', label: 'Mon profil' },
           ],
           currentBreadCrumb: 'Ma disponibilité',
           title: (
@@ -110,13 +110,9 @@ const PsychologistRouter = () => {
           ),
           tutorial: 'billing-info',
         };
-      case 'tableau-de-bord':
+      case 'mon-profil':
         return {
-          title: (
-            <>
-              Tableau de <b>bord</b>
-            </>
-          ),
+          title: <>Mon profil</>,
           withoutHeader: true,
           tutorial: 'dashboard',
         };
@@ -142,9 +138,9 @@ const PsychologistRouter = () => {
         <Route
           exact
           path="/"
-          element={<Navigate to="/psychologue/tableau-de-bord" replace />}
+          element={<Navigate to="/psychologue/mon-profil" replace />}
         />
-        <Route exact path="/tableau-de-bord" element={<PsyProfile />} />
+        <Route exact path="/mon-profil" element={<PsyProfile />} />
         <Route exact path="/modifier-profil" element={<EditProfile />} />
         <Route exact path="/mes-seances" element={<Appointments />} />
         <Route exact path="/nouvelle-seance" element={<NewAppointment />} />
@@ -165,7 +161,7 @@ const PsychologistRouter = () => {
         <Route exact path="/ma-disponibilite" element={<SuspendProfile />} />
         <Route
           path="/*"
-          element={<Navigate to="/psychologue/tableau-de-bord" />}
+          element={<Navigate to="/psychologue/mon-profil" />}
         />
       </Routes>
     </Page>
