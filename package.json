@@ -104,7 +104,7 @@
     "eslint-plugin-import": "^2.27.5",
     "eslint-plugin-mocha-no-only": "^1.1.1",
     "eslint-plugin-node": "^11.1.0",
-    "jwt-decode": "^3.1.2",
+    "jwt-decode": "^4.0.0",
     "mocha": "^10.8.2",
     "nock": "^13.3.0",
     "nodemon": "^3.1.10",
