@@ -46,4 +46,5 @@ export type ConventionStatus = {
   lastActiveConvention: ConventionRecap;
   isRadiated: boolean;
   activePeriods: ConventionPeriod[];
+  hadRecentConvention: boolean;
 };

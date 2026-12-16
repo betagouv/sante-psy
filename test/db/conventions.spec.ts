@@ -8,6 +8,7 @@ import {
   createConvention,
   getConventionStatusForPsychologist,
 } from '../../db/conventions';
+import { getFirstDayOfLastMonth } from '../../utils/date';
 
 describe('DB Conventions', () => {
   let psy: Psychologist;
@@ -140,6 +141,7 @@ describe('DB Conventions', () => {
       expect(status.lastActiveConvention).to.be.null;
       expect(status.isRadiated).to.be.false;
       expect(status.activePeriods).to.be.empty;
+      expect(status.hadRecentConvention).to.be.false;
     });
 
     it('should return no current convention when today is between two conventions', async () => {
@@ -304,6 +306,66 @@ describe('DB Conventions', () => {
       expect(status.activePeriods[0].start_date).to.deep.equal(
         new Date(2023, 0, 1), // local midnight, Jan 1
       );
+    });
+
+    it('should not have recent convention if before limit date', async () => {
+      const declarationLimit = getFirstDayOfLastMonth();
+      const startDate = new Date(declarationLimit);
+      startDate.setDate(startDate.getDate() - 13);
+      const endDate = new Date(declarationLimit);
+      endDate.setDate(endDate.getDate() - 1);
+
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate,
+        endDate,
+      });
+
+      const statusFalse = await getConventionStatusForPsychologist(
+        psy.dossierNumber,
+      );
+      expect(statusFalse.hadRecentConvention).to.be.false;
+    });
+
+    it('should have recent convention if after limit date', async () => {
+      const declarationLimit = getFirstDayOfLastMonth();
+      const startDate = new Date(declarationLimit);
+      startDate.setDate(startDate.getDate() - 13);
+      const endDate = new Date(declarationLimit);
+      endDate.setDate(endDate.getDate() + 12);
+
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate,
+        endDate,
+      });
+
+      const statusFalse = await getConventionStatusForPsychologist(
+        psy.dossierNumber,
+      );
+      expect(statusFalse.hadRecentConvention).to.be.true;
+    });
+
+    it('should not have recent convention if in the future', async () => {
+      const today = new Date();
+      const startDate = new Date(today);
+      startDate.setDate(startDate.getDate() + 2);
+      const endDate = new Date(today);
+      endDate.setDate(endDate.getDate() + 24);
+
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate,
+        endDate,
+      });
+
+      const statusFalse = await getConventionStatusForPsychologist(
+        psy.dossierNumber,
+      );
+      expect(statusFalse.hadRecentConvention).to.be.false;
     });
   });
 });

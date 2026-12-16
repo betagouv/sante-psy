@@ -4,6 +4,7 @@ import {
   ConventionTerminationReason,
   ConventionUniversity,
 } from '../types/Convention';
+import { getFirstDayOfLastMonth } from '../utils/date';
 import db from './db';
 import { conventionsTable, universitiesTable } from './tables';
 
@@ -112,6 +113,7 @@ export const getConventionStatusForPsychologist = async (
         lastActiveConvention: null,
         isRadiated: false,
         activePeriods: [],
+        hadRecentConvention: false,
       };
     }
 
@@ -157,6 +159,10 @@ export const getConventionStatusForPsychologist = async (
       (c1, c2) => c1.start_date.getTime() - c2.start_date.getTime(),
     );
 
+    const limitDate = getFirstDayOfLastMonth();
+    const hadRecentConvention =
+      activePeriods.filter((p) => new Date(p.end_date) >= limitDate).length > 0;
+
     return {
       currentConvention: currentConvention
         ? {
@@ -176,6 +182,7 @@ export const getConventionStatusForPsychologist = async (
         : null,
       isRadiated,
       activePeriods,
+      hadRecentConvention,
     };
   } catch (err) {
     console.error(
