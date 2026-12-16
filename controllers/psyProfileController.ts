@@ -13,6 +13,7 @@ import sendSecondStepMail from '../services/sendSecondStepMail';
 import { checkDateOfBirth, checkIne } from './validators/common';
 import { getStudentEligibility } from '../db/studentEligibility';
 import { getUnivYear } from '../utils/univYears';
+import { getActiveConventionForPsyAtDate } from '../db/conventions';
 
 export const FIND_STUDENT_MESSAGE_STUDENT_EXISTS = 'Le compte étudiant existe';
 export const FIND_STUDENT_MESSAGE_STUDENT_DOES_NOT_EXIST =
@@ -41,6 +42,18 @@ const get = async (req: Request, res: Response): Promise<void> => {
   const tokenData = cookie.verifyJwt(req, res);
   const userId = tokenData ? tokenData.userId || tokenData.psychologist : null;
   const extraInfo = tokenData && userId === req.params.psyId;
+
+  // to replicate previous behaviour we return 500 if psy is not visible in annuaire
+  const now = new Date();
+  const isInvisible =
+    psychologist.invisibleUntil && psychologist.invisibleUntil > now;
+  const activeConvention = await getActiveConventionForPsyAtDate(
+    psychologist.dossierNumber,
+    now,
+  );
+  if (!tokenData && (isInvisible || !activeConvention)) {
+    throw new CustomError("Le psychologue n'existe pas.", 500);
+  }
 
   const {
     firstNames,
