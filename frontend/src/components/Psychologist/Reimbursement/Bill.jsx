@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 
 import { Header as DSHeader } from '@codegouvfr/react-dsfr/Header';
 
@@ -12,6 +12,7 @@ import BillingTable from './BillingTable';
 
 import styles from './bill.cssmodule.scss';
 import useAppointmentsByDate from './hooks/appointmentsByDate';
+import Button from '@codegouvfr/react-dsfr/Button';
 
 const Bill = () => {
   const FULL_UNDERSCORE_LINE =
@@ -53,7 +54,7 @@ const Bill = () => {
   }, []);
 
   useEffect(() => {
-    let university = undefined;
+    let university;
     const targetDate = new Date(year, month - 1, 15);
     if (user.conventionStatus?.activePeriods) {
       const targetPeriod = user.conventionStatus.activePeriods.find(
@@ -86,16 +87,14 @@ const Bill = () => {
     }
   }, [user, parsedMonth, parsedYear]);
 
-  useEffect(() => {
-    if (
+  const canPrint = useMemo(
+    () =>
       filteredDates.length > 0 &&
       Object.keys(valuesByDate).length > 0 &&
       Object.keys(user).length > 0 &&
-      universityInfos.name !== undefined
-    ) {
-      window.print();
-    }
-  }, [filteredDates, valuesByDate, user, universityInfos]);
+      universityInfos.name !== undefined,
+    [filteredDates, valuesByDate, user, universityInfos],
+  );
 
   useEffect(() => {
     const filteredDatesResult = billingDataService.getFilteredDates(
@@ -209,6 +208,16 @@ const Bill = () => {
           </div>
         ))}{' '}
       </div>{' '}
+      <div className={`${styles.printButton} ${styles.noPrint}`}>
+        <Button
+          onClick={() => {
+            window.print();
+          }}
+          disabled={!canPrint}
+        >
+          Imprimer
+        </Button>
+      </div>
     </>
   );
 };
