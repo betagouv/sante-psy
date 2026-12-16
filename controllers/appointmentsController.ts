@@ -7,7 +7,7 @@ import dbPsychologists from '../db/psychologists';
 import asyncHelper from '../utils/async-helper';
 import CustomError from '../utils/CustomError';
 import { getAppointmentWithBadges } from '../services/getBadges';
-import dateUtils, { tomorrow } from '../utils/date';
+import dateUtils, { getFirstDayOfLastMonth, tomorrow } from '../utils/date';
 import validation from '../utils/validation';
 import { AppointmentByYear } from '../types/Appointment';
 import _ from 'lodash';
@@ -48,7 +48,7 @@ const create = async (req: Request, res: Response): Promise<void> => {
   const psyId = req.auth.userId || req.auth.psychologist;
 
   const date = new Date(req.body.date);
-  const firstDayOfLastMonth = dateUtils.getFirstDayOfLastMonth();
+  const firstDayOfLastMonth = getFirstDayOfLastMonth();
 
   const limitDate = tomorrow();
 

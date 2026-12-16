@@ -8,7 +8,7 @@ import dbPatients from '../../db/patients';
 import dbPsychologists from '../../db/psychologists';
 import cookie from '../../utils/cookie';
 import { Psychologist } from '../../types/Psychologist';
-import dateUtils from '../../utils/date';
+import dateUtils, { getFirstDayOfLastMonth } from '../../utils/date';
 import {
   ERROR_MESSAGE_APPOINTMENT_AFTER_TODAY,
   ERROR_MESSAGE_APPOINTMENT_BEFORE_INSCRIPTION,
@@ -158,7 +158,7 @@ describe('appointmentsController', () => {
     it('should not create appointment if date is before first day of last month', async () => {
       const patient = await patientInfoToInsert(psy);
 
-      const firstDayOfLastMonth = dateUtils.getFirstDayOfLastMonth();
+      const firstDayOfLastMonth = getFirstDayOfLastMonth();
       const invalidPastDate = new Date(
         firstDayOfLastMonth.setDate(firstDayOfLastMonth.getDate() - 1),
       );
