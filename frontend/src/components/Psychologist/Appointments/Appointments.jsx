@@ -24,6 +24,7 @@ import { Tooltip } from 'components/Tooltip/Tooltip';
 const Appointments = () => {
   const {
     commonStore: { setNotification },
+    userStore: { user },
   } = useStore();
 
   const [appointments, setAppointments] = useState([]);
@@ -217,6 +218,16 @@ const Appointments = () => {
         ),
       ];
     });
+
+  if (!user.conventionStatus.hadRecentConvention) {
+    return (
+      <CallOut title="Pas de convention active">
+        Vous n'avez pas de convention active, donc vous ne pouvez pas déclarer
+        de séances. Contactez votre université ou le support pour plus
+        d'informations.
+      </CallOut>
+    );
+  }
 
   return (
     <>
