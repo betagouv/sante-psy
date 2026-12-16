@@ -15,7 +15,7 @@ const BillingInfoPage = () => {
     useState(false);
 
   useEffect(() => {
-    if (user.conventionStatus.currentConvention.university) {
+    if (user.conventionStatus?.currentConvention?.university) {
       setUniversityHasBillingAddress(true);
     }
   }, [user]);
