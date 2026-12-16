@@ -1,6 +1,5 @@
 export type ConventionTerminationReason =
-  | 'by_psy'
-  | 'by_univ'
+  | 'resiliation'
   | 'suspension'
   | 'radiation';
 
