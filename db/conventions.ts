@@ -53,6 +53,39 @@ export const createConvention = async ({
   }
 };
 
+type NewConvention = {
+  psychologistId: string;
+  universityId: string;
+  startDate: Date;
+  endDate: Date;
+  name: string;
+};
+
+export const replaceAllConventions = async (
+  conventions: NewConvention[],
+): Promise<{ deletedCount: number; createdCount: number }> =>
+  db.transaction(async (trx) => {
+    const deletedCount = await trx(conventionsTable).del();
+
+    await trx.batchInsert(
+      conventionsTable,
+      conventions.map((c) => ({
+        psychologist_id: c.psychologistId,
+        university_id: c.universityId,
+        start_date: c.startDate,
+        end_date: c.endDate,
+        initial_end_date: c.endDate,
+        previous_convention_id: null,
+        name: c.name,
+        termination_reason: null,
+        comment: null,
+      })),
+      500,
+    );
+
+    return { deletedCount, createdCount: conventions.length };
+  });
+
 export const getConventionById = async (
   id: string,
 ): Promise<Convention | undefined> => {
