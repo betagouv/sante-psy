@@ -13,7 +13,7 @@ const ConventionDetails = ({ conventionStatus }) => {
     return null;
   }
 
-  const university = currentOrLastConvention.university;
+  const { university } = currentOrLastConvention;
 
   return (
     <p>
@@ -66,7 +66,7 @@ const ConventionBadge = ({ conventionStatus }) => {
   }
 
   // last convention
-  const lastActiveConvention = conventionStatus.lastActiveConvention;
+  const { lastActiveConvention } = conventionStatus;
   const isSuspended = lastActiveConvention.termination_reason === 'suspension';
   const isLastActiveConventionTooOld =
     new Date(lastActiveConvention.end_date) < getFirstDayOfLastMonth();
@@ -104,7 +104,7 @@ const ConventionContacts = ({ conventionStatus }) => {
     return null;
   }
 
-  const university = currentOrLastConvention.university;
+  const { university } = currentOrLastConvention;
   return (
     <ButtonsGroup
       inlineLayoutWhen="md and up"

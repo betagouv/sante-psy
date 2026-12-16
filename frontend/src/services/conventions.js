@@ -1,4 +1,5 @@
 import { getNMonthsAgo } from './date';
+
 export const NB_MONTHS_CONVENTION_HISTORY = 24;
 
 const getConventionTooOldHistoryTriggerDate = () =>
