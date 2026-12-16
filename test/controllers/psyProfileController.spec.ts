@@ -16,6 +16,7 @@ import {
 import dbPatients from '../../db/patients';
 import { Psychologist } from '../../types/Psychologist';
 import date from '../../utils/date';
+import { createConvention } from '../../db/conventions';
 
 const getAddressCoordinates = require('../../services/getAddressCoordinates');
 
@@ -83,6 +84,18 @@ describe('psyProfileController', () => {
 
     it('should return basic info if user is not logged in', async () => {
       const psy = await create.insertOnePsy();
+      const university = await create.createUniversity();
+      const startDate = new Date();
+      startDate.setMonth(startDate.getMonth() - 1);
+
+      const endDate = new Date();
+      endDate.setMonth(endDate.getMonth() + 1);
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate,
+        endDate,
+      });
 
       return chai
         .request(app)
@@ -145,6 +158,19 @@ describe('psyProfileController', () => {
       const psy = await create.insertOnePsy({
         useFirstNames: 'Georges',
         useLastName: 'Sand',
+      });
+
+      const university = await create.createUniversity();
+      const startDate = new Date();
+      startDate.setMonth(startDate.getMonth() - 1);
+
+      const endDate = new Date();
+      endDate.setMonth(endDate.getMonth() + 1);
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate,
+        endDate,
       });
 
       return chai
