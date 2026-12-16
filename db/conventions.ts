@@ -187,6 +187,8 @@ export const getConventionStatusForPsychologist = async (
       .map((c) => ({
         start_date: c.start_date,
         end_date: c.end_date,
+        university: toUniversity(c),
+        termination_reason: c.termination_reason,
       }));
     activePeriods.sort(
       (c1, c2) => c1.start_date.getTime() - c2.start_date.getTime(),

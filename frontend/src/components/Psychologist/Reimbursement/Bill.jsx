@@ -36,7 +36,6 @@ const Bill = () => {
 
   const {
     commonStore: { setNotification },
-    userStore: { user: storeUser },
   } = useStore();
   useAppointmentsByDate(setValuesByDate, month);
 
@@ -45,28 +44,6 @@ const Bill = () => {
       try {
         const response = await agent.Auth.getConnected();
         setUser(response.data.user);
-
-        const { university } = storeUser?.conventionStatus
-          ?.currentConvention ?? { university: undefined };
-        if (
-          university &&
-          (university.address ||
-            university.postal_code ||
-            university.city ||
-            university.billingAddress)
-        ) {
-          setUniversityInfos({
-            name: university.name,
-            address: [
-              university.address || '',
-              university.postal_code || '',
-              university.city || '',
-            ]
-              .filter((x) => x)
-              .join(' '),
-            billingAddress: university.billingAddress,
-          });
-        }
       } catch (e) {
         setNotification('Une erreur est survenue', false, false);
       }
@@ -74,6 +51,40 @@ const Bill = () => {
 
     fetchUserData();
   }, []);
+
+  useEffect(() => {
+    let university = undefined;
+    const targetDate = new Date(year, month - 1, 15);
+    if (user.conventionStatus?.activePeriods) {
+      const targetPeriod = user.conventionStatus.activePeriods.find(
+        (period) =>
+          new Date(period.start_date) <= targetDate &&
+          new Date(period.end_date) >= targetDate,
+      );
+      if (targetPeriod) {
+        university = targetPeriod.university;
+      }
+    }
+    if (
+      university &&
+      (university.address ||
+        university.postal_code ||
+        university.city ||
+        university.billingAddress)
+    ) {
+      setUniversityInfos({
+        name: university.name,
+        address: [
+          university.address || '',
+          university.postal_code || '',
+          university.city || '',
+        ]
+          .filter((x) => x)
+          .join(' '),
+        billingAddress: university.billingAddress,
+      });
+    }
+  }, [user, parsedMonth, parsedYear]);
 
   useEffect(() => {
     if (

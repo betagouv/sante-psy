@@ -29,11 +29,6 @@ export type ConventionUniversity = {
   postalCode: string;
 };
 
-type ConventionPeriod = {
-  start_date: Date;
-  end_date: Date;
-};
-
 type ConventionRecap = {
   start_date: Date;
   end_date: Date;
@@ -45,6 +40,6 @@ export type ConventionStatus = {
   currentConvention: ConventionRecap;
   lastActiveConvention: ConventionRecap;
   isRadiated: boolean;
-  activePeriods: ConventionPeriod[];
+  activePeriods: ConventionRecap[];
   hadRecentConvention: boolean;
 };
