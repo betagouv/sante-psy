@@ -37,13 +37,13 @@ describe('psyListingController', () => {
       description: 'Psychologue en gestion du stress et amie de Victor',
       languages: 'Francais, espagnol',
     });
-    createConvention({
+    await createConvention({
       psychologistId: psyActive1.dossierNumber,
       universityId: university.id,
       startDate: daysFromNow(-30),
       endDate: daysFromNow(30),
     });
-    createConvention({
+    await createConvention({
       psychologistId: psyActive2.dossierNumber,
       universityId: university.id,
       startDate: daysFromNow(-30),
