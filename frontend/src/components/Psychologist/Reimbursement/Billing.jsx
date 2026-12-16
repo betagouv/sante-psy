@@ -14,8 +14,15 @@ import BillingHelper from './BillingHelper';
 import useAppointmentsByDate from './hooks/appointmentsByDate';
 
 import styles from './billing.cssmodule.scss';
+import { isConventionHistoryExpired } from 'services/conventions';
+import ConventionHistoryExpiredCallOut from 'components/Conventions/ConventionHistoryExpiredCallOut';
+import { useStore } from 'stores/index';
 
 const Billing = () => {
+  const {
+    userStore: { user },
+  } = useStore();
+
   const [month, setMonth] = useState({
     year: new Date().getFullYear(),
     month: new Date().getMonth() + 1,
@@ -59,6 +66,11 @@ const Billing = () => {
     month.month,
     month.year,
   );
+
+  if (isConventionHistoryExpired(user.conventionStatus)) {
+    return <ConventionHistoryExpiredCallOut />;
+  }
+
   return (
     <>
       <CallOut>
