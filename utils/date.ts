@@ -77,6 +77,14 @@ export const tomorrow = (): Date => {
   return tomorrow_;
 };
 
+export const todayInFrance = (): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(
+    new Date(),
+  ); // e.g. '2026-12-16'
+
+export const toDay = (date: Date | string): string =>
+  new Intl.DateTimeFormat('en-CA').format(new Date(date));
+
 export default {
   formatFrenchDateForm: 'DD/MM/YYYY',
   formatFrenchDate: dateFormatter.format,

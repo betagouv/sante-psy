@@ -30,6 +30,7 @@ export type ConventionUniversity = {
 };
 
 type ConventionRecap = {
+  id: string;
   start_date: Date;
   end_date: Date;
   university: ConventionUniversity;

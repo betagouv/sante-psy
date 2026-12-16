@@ -302,9 +302,9 @@ describe('DB Conventions', () => {
 
       // activePeriods should not have future conventions
       expect(status.activePeriods).to.have.length(3);
-      // activePeriods should be ordered by date asc
+      // activePeriods should be ordered by date desc
       expect(status.activePeriods[0].start_date).to.deep.equal(
-        new Date(2023, 0, 1), // local midnight, Jan 1
+        new Date(2023, 4, 1), // local midnight, may 1
       );
     });
 
@@ -366,6 +366,40 @@ describe('DB Conventions', () => {
         psy.dossierNumber,
       );
       expect(statusFalse.hadRecentConvention).to.be.false;
+    });
+
+    it('should deal correctly with limit case end date = today', async () => {
+      const today = new Date();
+
+      // past convention
+      const pastStartDate = new Date(today);
+      pastStartDate.setDate(pastStartDate.getDate() - 70);
+      const pastEndDate = new Date(today);
+      pastEndDate.setDate(pastEndDate.getDate() - 30);
+
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: pastStartDate,
+        endDate: pastEndDate,
+      });
+
+      // convention ending today
+      const startDate = new Date(today);
+      startDate.setDate(startDate.getDate() - 29);
+      const endDate = new Date(today);
+
+      const conventionEndsToday = await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate,
+        endDate,
+      });
+
+      const status = await getConventionStatusForPsychologist(
+        psy.dossierNumber,
+      );
+      expect(status.currentConvention.id).to.equal(conventionEndsToday.id);
     });
   });
 });

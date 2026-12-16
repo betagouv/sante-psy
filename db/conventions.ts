@@ -4,7 +4,7 @@ import {
   ConventionTerminationReason,
   ConventionUniversity,
 } from '../types/Convention';
-import { getFirstDayOfLastMonth } from '../utils/date';
+import { getFirstDayOfLastMonth, toDay, todayInFrance } from '../utils/date';
 import db from './db';
 import { conventionsTable, universitiesTable } from './tables';
 
@@ -134,90 +134,61 @@ const getConventionsByPsychologistId = async (
   }
 };
 
+const toUniversity = (c: ConventionWithUniversity): ConventionUniversity => ({
+  id: c.university_id,
+  name: c.university_name,
+  billingEmail: c.university_billingEmail,
+  emailSSU: c.university_emailSSU,
+  address: c.university_address,
+  postalCode: c.university_postal_code,
+  city: c.university_city,
+});
+
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+const toPeriod = (c: ConventionWithUniversity) => ({
+  id: c.id,
+  start_date: c.start_date,
+  end_date: c.end_date,
+  university: toUniversity(c),
+  termination_reason: c.termination_reason,
+});
+
 export const getConventionStatusForPsychologist = async (
   psychologistId: string,
 ): Promise<ConventionStatus> => {
   try {
     const conventions = await getConventionsByPsychologistId(psychologistId);
+    const today = todayInFrance();
+    const limitDay = toDay(getFirstDayOfLastMonth());
 
-    if (conventions.length === 0) {
-      return {
-        currentConvention: null,
-        lastActiveConvention: null,
-        isRadiated: false,
-        activePeriods: [],
-        hadRecentConvention: false,
-      };
-    }
+    // conventions already started, sorted by start date DESC (most recent first)
+    const startedConventions = conventions
+      .filter((c) => toDay(c.start_date) <= today)
+      .sort((c1, c2) =>
+        toDay(c2.start_date).localeCompare(toDay(c1.start_date)),
+      );
 
-    const today = new Date();
-
-    const currentConvention =
-      conventions.find(
-        (c) => new Date(c.start_date) <= today && new Date(c.end_date) >= today,
-      ) ?? null;
-
-    const lastActiveConvention =
-      conventions
-        .filter((c) => new Date(c.end_date) < today)
-        .sort(
-          (c1, c2) =>
-            new Date(c2.end_date).getTime() - new Date(c1.end_date).getTime(),
-        )[0] ?? null;
-
-    const isRadiated = conventions.some(
-      (c) => c.termination_reason === 'radiation',
+    const currentConvention = startedConventions.find(
+      (c) => toDay(c.end_date) >= today,
     );
 
-    const toUniversity = (
-      c: ConventionWithUniversity,
-    ): ConventionUniversity => ({
-      id: c.university_id,
-      name: c.university_name,
-      billingEmail: c.university_billingEmail,
-      emailSSU: c.university_emailSSU,
-      address: c.university_address,
-      postalCode: c.university_postal_code,
-      city: c.university_city,
-    });
-
-    // get past conventions, sorted by start date ASC
-    const activePeriods = conventions
-      .filter((c) => c.start_date <= new Date())
-      .map((c) => ({
-        start_date: c.start_date,
-        end_date: c.end_date,
-        university: toUniversity(c),
-        termination_reason: c.termination_reason,
-      }));
-    activePeriods.sort(
-      (c1, c2) => c1.start_date.getTime() - c2.start_date.getTime(),
-    );
-
-    const limitDate = getFirstDayOfLastMonth();
-    const hadRecentConvention =
-      activePeriods.filter((p) => new Date(p.end_date) >= limitDate).length > 0;
+    // most recently ended first
+    const [lastActiveConvention] = conventions
+      .filter((c) => toDay(c.end_date) < today)
+      .sort((c1, c2) => toDay(c2.end_date).localeCompare(toDay(c1.end_date)));
 
     return {
       currentConvention: currentConvention
-        ? {
-            start_date: currentConvention.start_date,
-            end_date: currentConvention.end_date,
-            university: toUniversity(currentConvention),
-            termination_reason: null,
-          }
+        ? { ...toPeriod(currentConvention), termination_reason: null }
         : null,
       lastActiveConvention: lastActiveConvention
-        ? {
-            start_date: lastActiveConvention.start_date,
-            end_date: lastActiveConvention.end_date,
-            university: toUniversity(lastActiveConvention),
-            termination_reason: lastActiveConvention.termination_reason,
-          }
+        ? toPeriod(lastActiveConvention)
         : null,
-      isRadiated,
-      activePeriods,
-      hadRecentConvention,
+      isRadiated: conventions.some((c) => c.termination_reason === 'radiation'),
+      activePeriods: startedConventions.map(toPeriod),
+      hadRecentConvention: startedConventions.some(
+        (c) => toDay(c.end_date) >= limitDay,
+      ),
     };
   } catch (err) {
     console.error(
