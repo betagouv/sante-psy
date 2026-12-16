@@ -20,6 +20,7 @@ import getBadgeInfos from 'src/utils/badges';
 import { useNavigate } from 'react-router-dom';
 import styles from './appointments.cssmodule.scss';
 import { Tooltip } from 'components/Tooltip/Tooltip';
+import ConventionNoRecentConventionCallout from 'components/Conventions/ConventionNoRecentConventionCallout';
 
 const Appointments = () => {
   const {
@@ -220,13 +221,7 @@ const Appointments = () => {
     });
 
   if (!user.conventionStatus.hadRecentConvention) {
-    return (
-      <CallOut title="Pas de convention active">
-        Vous n'avez pas de convention active, donc vous ne pouvez pas déclarer
-        de séances. Contactez votre université ou le support pour plus
-        d'informations.
-      </CallOut>
-    );
+    return <ConventionNoRecentConventionCallout />;
   }
 
   return (

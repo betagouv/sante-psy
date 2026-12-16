@@ -10,10 +10,12 @@ import { useStore } from 'stores/index';
 import InviteStudent from './InviteStudent';
 import ConfirmNewPatient from './ConfirmNewPatient';
 import { Stack } from 'components/Utils/Stack';
+import ConventionNoRecentConventionCallout from 'components/Conventions/ConventionNoRecentConventionCallout';
 
 const AddNewPatient = () => {
   const {
     commonStore: { setNotification },
+    userStore: { user },
   } = useStore();
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [ine, setIne] = useState('');
@@ -122,6 +124,10 @@ const AddNewPatient = () => {
     setTryCount((prevCount) => setTryCount(prevCount + 1));
     setDidNotFindStudent(true);
   };
+
+  if (!user.conventionStatus.hadRecentConvention) {
+    return <ConventionNoRecentConventionCallout />;
+  }
 
   return (
     <div className="fr-my-2w">
