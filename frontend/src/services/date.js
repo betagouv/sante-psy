@@ -154,6 +154,15 @@ const getFirstDayOfLastMonth = () => {
   return new Date(todayDate.getFullYear(), todayDate.getMonth() - 1, 1);
 };
 
+export const getNMonthsAgo = (nbMonths) => {
+  const todayDate = new Date();
+  return new Date(
+    todayDate.getFullYear(),
+    todayDate.getMonth() - nbMonths,
+    todayDate.getDate(),
+  );
+};
+
 export {
   formatFrenchDate,
   formatDDMMYYYY,

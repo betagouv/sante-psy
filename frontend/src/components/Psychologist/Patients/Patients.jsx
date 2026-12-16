@@ -6,6 +6,7 @@ import { Table } from '@codegouvfr/react-dsfr/Table';
 import { Select } from '@codegouvfr/react-dsfr/Select';
 import { Input } from '@codegouvfr/react-dsfr/Input';
 import { Button } from '@codegouvfr/react-dsfr/Button';
+import { CallOut } from '@codegouvfr/react-dsfr/CallOut';
 
 import agent from 'services/agent';
 import { currentUnivYear } from 'services/univYears';
@@ -15,10 +16,15 @@ import styles from './patients.cssmodule.scss';
 import Badges from '../../Badges/Badges';
 import { Tooltip } from 'components/Tooltip/Tooltip';
 import { MAX_APPOINTMENT } from '../Appointments/NewAppointment';
+import {
+  getConventionTooOldHistoryTriggerDate,
+  NB_MONTHS_CONVENTION_HISTORY,
+} from 'services/conventions';
 
 const Patients = () => {
   const {
     commonStore: { setNotification },
+    userStore: { user },
   } = useStore();
   const [patients, setPatients] = useState([]);
   const [filterBadgeValue, setFilterBadgeValue] = useState('');
@@ -325,6 +331,26 @@ const Patients = () => {
         </Tooltip>,
       ];
     });
+
+  if (!user.conventionStatus.currentConvention) {
+    const lastActiveConvention = user.conventionStatus.lastActiveConvention;
+    const triggerDate = getConventionTooOldHistoryTriggerDate();
+    if (
+      lastActiveConvention &&
+      new Date(lastActiveConvention.end_date) <= triggerDate
+    ) {
+      return (
+        <CallOut
+          title={`Plus de convention active depuis plus de ${NB_MONTHS_CONVENTION_HISTORY} mois`}
+        >
+          Vous n'avez plus de convention active depuis plus de{' '}
+          {NB_MONTHS_CONVENTION_HISTORY} mois, donc vous ne pouvez plus avoir
+          accès à votre historique. Contactez votre université ou le support en
+          cas de besoin.
+        </CallOut>
+      );
+    }
+  }
 
   return (
     <>
