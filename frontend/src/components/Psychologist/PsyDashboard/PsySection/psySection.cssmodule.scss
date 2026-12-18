@@ -1,8 +1,9 @@
 @use 'src/variables.scss' as *;
 
-.psyDashboardCard, .psyDashboardDescription {
+.psyDashboardCard,
+.psyDashboardDescription {
   display: flex;
-  border: 1px solid #D9D9D9;
+  border: 1px solid #d9d9d9;
   border-radius: 20px;
   padding: 24px 0px 24px 24px;
   margin-bottom: 24px;
@@ -35,7 +36,8 @@
   margin: 5px;
 }
 
-.psyDashboardCardFirstColumn, .psyDashboardCardSecondColumn {
+.psyDashboardCardFirstColumn,
+.psyDashboardCardSecondColumn {
   display: flex;
   flex-direction: column;
   margin-right: 50px;
@@ -51,18 +53,18 @@
   flex-wrap: wrap;
 }
 
-.psyDashboardConvention, .psyDashboardAvailability, .psyDashboardConvention:disabled, .psyDashboardConvention[disabled] {
+.psyDashboardAvailability {
   margin-right: 16px;
   box-shadow: none;
-  color : var(--text-title-blue-france);;
+  color: var(--text-title-blue-france);
 }
 
-.psyDashboardConvention img, .psyDashboardAvailability img {
+.psyDashboardAvailability img {
   width: 20px;
   margin-right: 16px;
 }
 
-.psyDashboardConvention span, .psyDashboardAvailability span {
+.psyDashboardAvailability span {
   display: flex;
   text-align: left;
 }
@@ -113,11 +115,12 @@
     margin: 6px 24px 6px 0px;
   }
 
-  .psyDashboardCardFirstColumn, .psyDashboardCardSecondColumn {
+  .psyDashboardCardFirstColumn,
+  .psyDashboardCardSecondColumn {
     margin-right: 8px;
   }
 
-  .psyDashboardConvention, .psyDashboardAvailability, .psyDashboardConvention:disabled, .psyDashboardConvention[disabled] {
+  .psyDashboardAvailability {
     width: 100%;
   }
 
@@ -127,7 +130,8 @@
 }
 
 @media (max-width: 425px) {
-  .psyDashboardCard, .psyDashboardDescription {
+  .psyDashboardCard,
+  .psyDashboardDescription {
     width: 100%;
   }
 }

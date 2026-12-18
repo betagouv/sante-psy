@@ -1,6 +1,3 @@
-const {
-  checkConvention,
-} = require('../../src/services/conventionVerification');
 const { loginDefaultPsy } = require('./utils/login');
 const { resetDB } = require('./utils/db');
 
@@ -23,7 +20,6 @@ describe('Reimbursement', () => {
 
     resetDB();
     loginDefaultPsy();
-    checkConvention();
 
     cy.visit('/psychologue/mes-remboursements');
     cy.wait('@config');

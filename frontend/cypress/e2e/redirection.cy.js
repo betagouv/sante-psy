@@ -7,10 +7,8 @@ describe('Redirection', () => {
   });
 
   beforeEach(() => {
-    cy.intercept('GET', '/api/config')
-      .as('config');
-    cy.intercept('GET', '/api/auth/connected')
-      .as('connectedUser');
+    cy.intercept('GET', '/api/config').as('config');
+    cy.intercept('GET', '/api/auth/connected').as('connectedUser');
   });
 
   describe('Logged', () => {
@@ -22,7 +20,7 @@ describe('Redirection', () => {
       cy.visit('/psychologue/unknown-pizza');
       cy.wait('@config');
       cy.wait('@connectedUser');
-      cy.location('pathname').should('eq', '/psychologue/tableau-de-bord');
+      cy.location('pathname').should('eq', '/psychologue/mon-profil');
     });
   });
 

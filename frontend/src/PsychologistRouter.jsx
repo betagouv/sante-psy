@@ -1,6 +1,5 @@
 import React from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { HashLink } from 'react-router-hash-link';
 import { observer } from 'mobx-react';
 
 import Announcement from 'components/Notification/Announcement';
@@ -11,16 +10,13 @@ import SeePatient from 'components/Psychologist/Patients/SeePatient';
 import AddNewPatient from 'components/Psychologist/Patients/AddNewPatient';
 import PsyProfile from 'components/Psychologist/PsyDashboard/PsyDashboard';
 import Page from 'components/Page/Page';
-import Notification from 'components/Notification/Notification';
 import GlobalNotification from 'components/Notification/GlobalNotification';
 import Billing from 'components/Psychologist/Reimbursement/Billing';
 import BillingInfoPage from 'components/Psychologist/Reimbursement/BillingInfoPage';
-import ConventionForm from 'components/Psychologist/PsyDashboard/PsySection/ConventionForm';
 import SuspendProfile from 'components/Psychologist/PsyDashboard/PsySection/SuspendProfile';
 import EditProfile from 'components/Psychologist/PsyDashboard/PsySection/EditProfile';
 
 import { useStore } from './stores';
-import { getInactiveMessage } from './utils/inactive';
 
 import './custom-month-picker.css';
 import './custom-date-picker.css';
@@ -41,7 +37,7 @@ const PsychologistRouter = () => {
       case 'modifier-profil':
         return {
           breadCrumbs: [
-            { href: '/psychologue/tableau-de-bord', label: 'Tableau de bord' },
+            { href: '/psychologue/mon-profil', label: 'Mon profil' },
           ],
           currentBreadCrumb: 'Modifier mon profil',
           title: (
@@ -50,22 +46,10 @@ const PsychologistRouter = () => {
             </>
           ),
         };
-      case 'ma-convention':
-        return {
-          breadCrumbs: [
-            { href: '/psychologue/tableau-de-bord', label: 'Tableau de bord' },
-          ],
-          currentBreadCrumb: 'Ma convention',
-          title: (
-            <>
-              Ma <b>convention</b>
-            </>
-          ),
-        };
       case 'ma-disponibilite':
         return {
           breadCrumbs: [
-            { href: '/psychologue/tableau-de-bord', label: 'Tableau de bord' },
+            { href: '/psychologue/mon-profil', label: 'Mon profil' },
           ],
           currentBreadCrumb: 'Ma disponibilité',
           title: (
@@ -126,13 +110,9 @@ const PsychologistRouter = () => {
           ),
           tutorial: 'billing-info',
         };
-      case 'tableau-de-bord':
+      case 'mon-profil':
         return {
-          title: (
-            <>
-              Tableau de <b>bord</b>
-            </>
-          ),
+          title: <>Mon profil</>,
           withoutHeader: true,
           tutorial: 'dashboard',
         };
@@ -153,30 +133,14 @@ const PsychologistRouter = () => {
   return (
     <Page {...getPageProps()} psyPage withContact>
       <Announcement />
-      {user.convention && user.convention.isConventionSigned === null && (
-        <Notification type="info">
-          Veuillez indiquer l&lsquo;état de votre conventionnement sur la page{' '}
-          <HashLink to="/psychologue/ma-convention">Ma convention</HashLink>
-        </Notification>
-      )}
-      {user && !user.active && (
-        <Notification type="warning">
-          Votre profil n&lsquo;est plus visible dans l&lsquo;annuaire.{' '}
-          {getInactiveMessage(user)}{' '}
-          <HashLink to="/psychologue/ma-disponibilite">
-            Ma disponibilité
-          </HashLink>
-          .
-        </Notification>
-      )}
       <GlobalNotification className="fr-my-2w" />
       <Routes>
         <Route
           exact
           path="/"
-          element={<Navigate to="/psychologue/tableau-de-bord" replace />}
+          element={<Navigate to="/psychologue/mon-profil" replace />}
         />
-        <Route exact path="/tableau-de-bord" element={<PsyProfile />} />
+        <Route exact path="/mon-profil" element={<PsyProfile />} />
         <Route exact path="/modifier-profil" element={<EditProfile />} />
         <Route exact path="/mes-seances" element={<Appointments />} />
         <Route exact path="/nouvelle-seance" element={<NewAppointment />} />
@@ -194,15 +158,10 @@ const PsychologistRouter = () => {
           path="/informations-facturation"
           element={<BillingInfoPage />}
         />
-        <Route
-          exact
-          path="/ma-convention"
-          element={<ConventionForm checkDefaultValue />}
-        />
         <Route exact path="/ma-disponibilite" element={<SuspendProfile />} />
         <Route
           path="/*"
-          element={<Navigate to="/psychologue/tableau-de-bord" />}
+          element={<Navigate to="/psychologue/mon-profil" />}
         />
       </Routes>
     </Page>

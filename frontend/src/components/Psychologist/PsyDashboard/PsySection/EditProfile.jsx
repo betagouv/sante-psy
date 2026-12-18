@@ -66,7 +66,7 @@ const EditProfile = () => {
       };
       const response = await agent.Psychologist.updateProfile(updatePsy);
       updatePsyList();
-      navigate('/psychologue/tableau-de-bord', {
+      navigate('/psychologue/mon-profil', {
         state: { notification: response },
       });
     } catch (error) {
@@ -288,7 +288,7 @@ const EditProfile = () => {
               priority: 'secondary',
               iconId: 'fr-icon-close-line',
               iconPosition: 'left',
-              onClick: () => navigate('/psychologue/tableau-de-bord/'),
+              onClick: () => navigate('/psychologue/mon-profil/'),
             },
           ]}
         />

@@ -11,19 +11,23 @@ import getSteps from './Steps';
 const Tutorial = ({ children, tutoStatus, setTutoStatus, id }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { userStore: { user, seeTutorial, role } } = useStore();
+  const {
+    userStore: { user, seeTutorial, role },
+  } = useStore();
   const [steps, setSteps] = useState(getSteps(id));
 
   useEffect(() => {
     if (user && role === 'psy' && !user.hasSeenTutorial && !tutoStatus.run) {
       setTutoStatus({ run: true, stepIndex: 0 });
-      if (pathname !== '/psychologue/tableau-de-bord') {
-        navigate('/psychologue/tableau-de-bord');
+      if (pathname !== '/psychologue/mon-profil') {
+        navigate('/psychologue/mon-profil');
       }
     }
   }, [user, role]);
 
-  useEffect(() => { setSteps(getSteps(id)); }, [id]);
+  useEffect(() => {
+    setSteps(getSteps(id));
+  }, [id]);
 
   useEffect(() => {
     function handleResize() {
@@ -42,7 +46,7 @@ const Tutorial = ({ children, tutoStatus, setTutoStatus, id }) => {
     const nextIndex = increment(index);
     const currentStep = steps[nextIndex];
     if (currentStep && currentStep.shouldSkip) {
-      return currentStep.shouldSkip(user).then(shouldSkip => {
+      return currentStep.shouldSkip(user).then((shouldSkip) => {
         if (shouldSkip) {
           return nextStep(nextIndex, increment);
         }
@@ -58,15 +62,25 @@ const Tutorial = ({ children, tutoStatus, setTutoStatus, id }) => {
     }
   };
 
-  const joyrideCallback = data => {
+  const joyrideCallback = (data) => {
     const { action, type, index, step } = data;
     const finishedAction = [ACTIONS.CLOSE, ACTIONS.SKIP];
     if (__MATOMO__) {
       if (action === ACTIONS.START) {
-        _paq.push(['trackEvent', 'Tuto', user.hasSeenTutorial ? id : 'global', 'begin']);
+        _paq.push([
+          'trackEvent',
+          'Tuto',
+          user.hasSeenTutorial ? id : 'global',
+          'begin',
+        ]);
       }
       if (action === ACTIONS.CLOSE) {
-        _paq.push(['trackEvent', 'Tuto', user.hasSeenTutorial ? id : 'global', 'end']);
+        _paq.push([
+          'trackEvent',
+          'Tuto',
+          user.hasSeenTutorial ? id : 'global',
+          'end',
+        ]);
       }
     }
 
@@ -80,9 +94,13 @@ const Tutorial = ({ children, tutoStatus, setTutoStatus, id }) => {
         step.onPrevious(navigate);
       }
 
-      const increment = i => (action === ACTIONS.NEXT ? i + 1 : i - 1);
-      nextStep(index, increment)
-        .then(stepIndex => setTutoStatus({ run: stepIndex < steps.length ? tutoStatus.run : false, stepIndex }));
+      const increment = (i) => (action === ACTIONS.NEXT ? i + 1 : i - 1);
+      nextStep(index, increment).then((stepIndex) =>
+        setTutoStatus({
+          run: stepIndex < steps.length ? tutoStatus.run : false,
+          stepIndex,
+        }),
+      );
     } else if (type === EVENTS.TARGET_NOT_FOUND || type === EVENTS.ERROR) {
       // Consider user has seen tutorial in case of error to avoid blocking behavior
       setTutoStatus({ run: false, stepIndex: 0 });

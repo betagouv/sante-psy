@@ -5,7 +5,6 @@ import ejs from 'ejs';
 import validation from '../utils/validation';
 import dbPsychologists from '../db/psychologists';
 import dbStudents from '../db/students';
-import dbSuspensions from '../db/suspensionReasons';
 import dbLoginToken from '../db/loginToken';
 import dbLastConnection from '../db/lastConnections';
 import dbLastConnectionStudent from '../db/lastConnectionsStudents';
@@ -25,6 +24,7 @@ import {
   isStudentEligible,
   isStudentProfileComplete,
 } from '../db/studentEligibility';
+import { getConventionStatusForPsychologist } from '../db/conventions';
 
 const CONNEXION_EMAIL_SENT_MESSAGE = `Un email de connexion vient de vous être envoyé si votre adresse email 
       correspond bien à un utilisateur inscrit sur Santé Psy Étudiant. 
@@ -276,45 +276,7 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  if (role === 'psy') {
-    const psy = await dbPsychologists.getById(userId);
-    if (psy) {
-      const convention = await dbPsychologists.getConventionInfo(userId);
-      let inactiveReason;
-      let inactiveUntil;
-      if (!psy.active) {
-        const suspension = await dbSuspensions.getByPsychologist(
-          psy.dossierNumber,
-        );
-        if (suspension) {
-          inactiveReason = suspension.reason;
-          inactiveUntil = suspension.until;
-        }
-      }
-
-      res.json({
-        role: 'psy',
-        user: {
-          dossierNumber: psy.dossierNumber,
-          firstNames: psy.firstNames,
-          lastName: psy.lastName,
-          useFirstNames: psy.useFirstNames,
-          useLastName: psy.useLastName,
-          adeli: psy.adeli,
-          address: psy.address,
-          otherAddress: psy.otherAddress,
-          email: psy.email,
-          convention,
-          active: psy.active,
-          hasSeenTutorial: psy.hasSeenTutorial,
-          createdAt: psy.createdAt,
-          inactiveReason,
-          inactiveUntil,
-        },
-      });
-      return;
-    }
-  } else if (role === 'student') {
+  if (role === 'student') {
     const student = await dbStudents.getById(userId);
     const currentUnivYear = getUnivYear(new Date());
 
@@ -344,10 +306,9 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
     // Backward compatibility: check both tables if role is missing
     const psy = await dbPsychologists.getById(userId);
     if (psy) {
-      const convention = await dbPsychologists.getConventionInfo(userId);
-      const { reason: inactiveReason, until: inactiveUntil } = psy.active
-        ? { reason: undefined, until: undefined }
-        : await dbSuspensions.getByPsychologist(psy.dossierNumber);
+      const conventionStatus = await getConventionStatusForPsychologist(
+        psy.dossierNumber,
+      );
 
       res.json({
         role: 'psy',
@@ -361,12 +322,10 @@ const userConnected = async (req: Request, res: Response): Promise<void> => {
           address: psy.address,
           otherAddress: psy.otherAddress,
           email: psy.email,
-          convention,
-          active: psy.active,
           hasSeenTutorial: psy.hasSeenTutorial,
           createdAt: psy.createdAt,
-          inactiveReason,
-          inactiveUntil,
+          conventionStatus,
+          invisibleUntil: psy.invisibleUntil,
         },
       });
       return;

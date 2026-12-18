@@ -4,7 +4,8 @@ import { DSPsychologist, Psychologist } from '../../types/Psychologist';
 import geo from '../../utils/geo';
 import { DossierState } from '../../types/DossierState';
 
-const parseTeleconsultation = (inputString: string): boolean => inputString === 'true';
+const parseTeleconsultation = (inputString: string): boolean =>
+  inputString === 'true';
 
 /**
  * transform string "speciality1, speciality2" to array ["speciality1", "speciality2"]
@@ -18,17 +19,9 @@ const parseTraining = (inputString: string): string => {
 };
 
 const parseDossierMetadata = (dossier: DSPsychologist): Psychologist => {
-  const {
-    state,
-    archived,
-    demandeur,
-    usager,
-    number,
-    champs,
-    traitements,
-  } = dossier;
+  const { state, demandeur, usager, number, champs, traitements } = dossier;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const psy: any = { state, archived };
+  const psy: any = { state };
 
   psy.dossierNumber = uuid.getUuidDossierNumber(number);
 
@@ -64,7 +57,9 @@ const parseDossierMetadata = (dossier: DSPsychologist): Psychologist => {
   psy.training = parseTraining(psy.training);
   psy.region = geo.departementToRegion[psy.departement];
 
-  const acceptation = traitements.find((traitement) => traitement.state === DossierState.accepte);
+  const acceptation = traitements.find(
+    (traitement) => traitement.state === DossierState.accepte,
+  );
   if (acceptation) {
     psy.acceptationDate = acceptation.dateTraitement;
   }
@@ -72,10 +67,14 @@ const parseDossierMetadata = (dossier: DSPsychologist): Psychologist => {
   return psy;
 };
 
-const parsePsychologists = (psychologists: DSPsychologist[]): Psychologist[] => {
+const parsePsychologists = (
+  psychologists: DSPsychologist[],
+): Psychologist[] => {
   console.log(`Parsing ${psychologists.length} psychologists from DS API`);
 
-  return psychologists.map((psychologist) => parseDossierMetadata(psychologist));
+  return psychologists.map((psychologist) =>
+    parseDossierMetadata(psychologist),
+  );
 };
 
 export default parsePsychologists;

@@ -27,9 +27,9 @@ describe('Login Psy', () => {
   describe('Login', () => {
     it('should login user when token is entered', () => {
       loginDefaultPsy();
-      cy.visit('/psychologue/tableau-de-bord');
+      cy.visit('/psychologue/mon-profil');
       cy.wait('@connectedUser');
-      cy.location('pathname').should('eq', '/psychologue/tableau-de-bord');
+      cy.location('pathname').should('eq', '/psychologue/mon-profil');
     });
 
     it('should display an error when invalid token is entered', () => {
@@ -57,7 +57,7 @@ describe('Login Psy', () => {
     //       cy.visit(`/login/${response.body.token}`);
     //       cy.wait('@login');
     //       cy.wait('@connectedUser');
-    //       cy.location('pathname').should('not.eq', '/psychologue/tableau-de-bord');
+    //       cy.location('pathname').should('not.eq', '/psychologue/mon-profil');
     //       cy.get('[data-test-id="notification-error"] .notification-description')
     //         .should(
     //           'have.text',
@@ -71,7 +71,7 @@ describe('Login Psy', () => {
     it('Should redirect to login page after expiration', () => {
       loginDefaultPsy('3s');
       cy.visit('/psychologue');
-      cy.location('pathname').should('eq', '/psychologue/tableau-de-bord');
+      cy.location('pathname').should('eq', '/psychologue/mon-profil');
       cy.wait('@connectedUser');
 
       // We explicitely wait for token to expire
@@ -86,7 +86,7 @@ describe('Login Psy', () => {
   describe('Logout', () => {
     it('should redirect to home page after login out', () => {
       loginDefaultPsy();
-      cy.visit('/psychologue/tableau-de-bord');
+      cy.visit('/psychologue/mon-profil');
 
       logout();
       cy.wait('@logout');

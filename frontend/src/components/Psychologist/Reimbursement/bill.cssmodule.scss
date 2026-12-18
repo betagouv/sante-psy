@@ -1,16 +1,28 @@
 .header {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 }
 
 .content {
-    margin: 32px auto;
-    width: 750px;
-    @media print {
-        page-break-inside: avoid;
-    }
+  margin: 32px auto;
+  width: 750px;
+  @media print {
+    page-break-inside: avoid;
+  }
 }
 
 .info {
-    margin-bottom: 16px;
+  margin-bottom: 16px;
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+}
+
+.printButton {
+  display: flex;
+  justify-content: center;
+  margin: 2rem 0;
 }

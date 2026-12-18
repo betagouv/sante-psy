@@ -20,10 +20,12 @@ import getBadgeInfos from 'src/utils/badges';
 import { useNavigate } from 'react-router-dom';
 import styles from './appointments.cssmodule.scss';
 import { Tooltip } from 'components/Tooltip/Tooltip';
+import ConventionNoRecentConventionCallout from 'components/Conventions/ConventionNoRecentConventionCallout';
 
 const Appointments = () => {
   const {
     commonStore: { setNotification },
+    userStore: { user },
   } = useStore();
 
   const [appointments, setAppointments] = useState([]);
@@ -217,6 +219,10 @@ const Appointments = () => {
         ),
       ];
     });
+
+  if (!user.conventionStatus.hadRecentConvention) {
+    return <ConventionNoRecentConventionCallout />;
+  }
 
   return (
     <>

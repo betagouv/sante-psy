@@ -15,10 +15,13 @@ import styles from './patients.cssmodule.scss';
 import Badges from '../../Badges/Badges';
 import { Tooltip } from 'components/Tooltip/Tooltip';
 import { MAX_APPOINTMENT } from '../Appointments/NewAppointment';
+import { isConventionHistoryExpired } from 'services/conventions';
+import ConventionHistoryExpiredCallOut from 'components/Conventions/ConventionHistoryExpiredCallOut';
 
 const Patients = () => {
   const {
     commonStore: { setNotification },
+    userStore: { user },
   } = useStore();
   const [patients, setPatients] = useState([]);
   const [filterBadgeValue, setFilterBadgeValue] = useState('');
@@ -325,6 +328,10 @@ const Patients = () => {
         </Tooltip>,
       ];
     });
+
+  if (isConventionHistoryExpired(user.conventionStatus)) {
+    return <ConventionHistoryExpiredCallOut />;
+  }
 
   return (
     <>

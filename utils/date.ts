@@ -65,7 +65,7 @@ const subtractDays = (date: Date, days: number): Date => {
   return date;
 };
 
-const getFirstDayOfLastMonth = (): Date => {
+export const getFirstDayOfLastMonth = (): Date => {
   const today = new Date();
   return new Date(today.getFullYear(), today.getMonth() - 1, 1);
 };
@@ -77,6 +77,14 @@ export const tomorrow = (): Date => {
   return tomorrow_;
 };
 
+export const todayInFrance = (): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(
+    new Date(),
+  ); // e.g. '2026-12-16'
+
+export const toDay = (date: Date | string): string =>
+  new Intl.DateTimeFormat('en-CA').format(new Date(date));
+
 export default {
   formatFrenchDateForm: 'DD/MM/YYYY',
   formatFrenchDate: dateFormatter.format,
@@ -87,5 +95,4 @@ export default {
   now,
   subtractDays,
   dateToDashedString,
-  getFirstDayOfLastMonth,
 };

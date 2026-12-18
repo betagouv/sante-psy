@@ -1,32 +1,32 @@
 import React, { useEffect, useState } from 'react';
-import { HashLink } from 'react-router-hash-link';
 import { useSearchParams } from 'react-router-dom';
 
 import { Input } from '@codegouvfr/react-dsfr/Input';
 import { CallOut } from '@codegouvfr/react-dsfr/CallOut';
 import { Button } from '@codegouvfr/react-dsfr/Button';
 import MonthPicker from 'components/Date/MonthPicker';
-import Notification from 'components/Notification/Notification';
 
 import { formatMonth } from 'services/date';
 import billingInfoService from 'services/billingInfo';
 import billingDataService from 'services/billingData';
-import { useStore } from 'stores/';
 import BillingTable from './BillingTable';
 import BillingHelper from './BillingHelper';
 import useAppointmentsByDate from './hooks/appointmentsByDate';
 
 import styles from './billing.cssmodule.scss';
+import { isConventionHistoryExpired } from 'services/conventions';
+import ConventionHistoryExpiredCallOut from 'components/Conventions/ConventionHistoryExpiredCallOut';
+import { useStore } from 'stores/index';
 
 const Billing = () => {
+  const {
+    userStore: { user },
+  } = useStore();
+
   const [month, setMonth] = useState({
     year: new Date().getFullYear(),
     month: new Date().getMonth() + 1,
   });
-
-  const {
-    userStore: { user },
-  } = useStore();
 
   const [valuesByDate, setValuesByDate] = useState({
     appointments: {},
@@ -66,7 +66,11 @@ const Billing = () => {
     month.month,
     month.year,
   );
-  const canGenerateBill = user.convention && user.convention.isConventionSigned;
+
+  if (isConventionHistoryExpired(user.conventionStatus)) {
+    return <ConventionHistoryExpiredCallOut />;
+  }
+
   return (
     <>
       <CallOut>
@@ -84,18 +88,6 @@ const Billing = () => {
       </CallOut>
       <div className="fr-my-2w">
         <h3>Générer ma facture</h3>
-        {!canGenerateBill && (
-          <div id="no-convention-alert">
-            <Notification type="info">
-              Veuillez attendre la signature de votre convention avant
-              d&lsquo;envoyer votre facture. Renseignez le statut de votre
-              convention dans la page{' '}
-              <HashLink to="/psychologue/tableau-de-bord">
-                Tableau de bord
-              </HashLink>
-            </Notification>
-          </div>
-        )}
         <div className="fr-mb-2w">
           <Button
             priority="tertiary"
@@ -142,16 +134,13 @@ const Billing = () => {
               </div>
               <Button
                 id="billing-generation"
-                disabled={!canGenerateBill}
                 iconId="fr-icon-file-download-line"
                 onClick={() => {
-                  if (canGenerateBill) {
-                    billingInfoService.save(billingInfo);
-                    window.open(
-                      `/psychologue/bill/${month.month}/${month.year}`,
-                      '_blank',
-                    );
-                  }
+                  billingInfoService.save(billingInfo);
+                  window.open(
+                    `/psychologue/bill/${month.month}/${month.year}`,
+                    '_blank',
+                  );
                 }}
               >
                 Télécharger / Imprimer

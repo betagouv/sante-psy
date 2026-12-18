@@ -12,7 +12,6 @@ import PsyCardInfo from './PsySection/PsyCardInfoSection';
 import UnivContact from './UnivSection/Contact';
 import BillingInfoDashboard from './UnivSection/BillingInfo';
 import getPsyProfileIssues from '../../../utils/getPsyProfileIssues';
-import Button from '@codegouvfr/react-dsfr/Button';
 
 const PsyProfile = () => {
   const {
@@ -23,7 +22,6 @@ const PsyProfile = () => {
     profilIssues: [],
     description: '',
   });
-  const [university, setUniversity] = useState();
 
   const loadPsychologist = () => {
     pullUser();
@@ -37,22 +35,8 @@ const PsyProfile = () => {
       });
   };
 
-  const loadUnivInfo = () => {
-    const universityId = user?.convention?.universityId;
-    if (!universityId) return;
-
-    agent.University.getOne(universityId)
-      .then((response) => {
-        setUniversity({ ...response });
-      })
-      .catch(() => {
-        navigate(-1);
-      });
-  };
-
   useEffect(() => {
     loadPsychologist();
-    loadUnivInfo();
   }, []);
 
   return (
@@ -77,29 +61,19 @@ const PsyProfile = () => {
           }
         />
       )}
-      <div className="fr-my-2w">
-        <Button
-          id="new-appointment-button"
-          linkProps={{
-            to: '/psychologue/nouvelle-seance',
-          }}
-          data-test-id="new-appointment-button"
-          iconId="fr-icon-add-line"
-        >
-          Déclarer une séance
-        </Button>
-      </div>
       <div className={styles.allSections}>
         <div className={styles.leftSection}>
           <PsyCardInfo psychologist={psychologist} user={user} />
-          <ConventionAvailabilitySection
-            psychologist={psychologist}
-            user={user}
-          />
           <DescriptionSection psychologist={psychologist} />
+          {user.conventionStatus.currentConvention && (
+            <ConventionAvailabilitySection
+              psychologist={psychologist}
+              user={user}
+            />
+          )}
         </div>
         <div className={styles.rightSection}>
-          <UnivContact university={university} />
+          <UnivContact conventionStatus={user.conventionStatus} />
           <BillingInfoDashboard />
         </div>
       </div>

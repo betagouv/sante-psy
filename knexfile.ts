@@ -1,8 +1,10 @@
 import config from './utils/config';
 
+const isUnitTest = process.env.UNIT_TEST === 'true';
+
 export default {
   client: 'pg',
-  connection: config.databaseUrl,
+  connection: isUnitTest ? config.testDatabaseUrl : config.databaseUrl,
   acquireConnectionTimeout: 10000,
   migrations: {
     tableName: 'knex_migrations',

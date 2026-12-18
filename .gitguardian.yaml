@@ -1,0 +1,5 @@
+version: 2
+secret:
+  ignored_matches:
+    - name: docker-compose dev DB password
+      match: postgres://santepsy:santepsy@localhost:5433/santepsy

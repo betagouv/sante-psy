@@ -46,7 +46,7 @@ const Login = () => {
 
     if (isOnLoginPage && !token && user && role) {
       if (role === 'psy') {
-        navigate('/psychologue/tableau-de-bord', { replace: true });
+        navigate('/psychologue/mon-profil', { replace: true });
       } else if (role === 'student') {
         navigate('/etudiant/mes-seances', { replace: true });
       } else {
