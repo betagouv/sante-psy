@@ -2,7 +2,7 @@ import React from 'react';
 import styles from './univSection.cssmodule.scss';
 import { Badge } from '@codegouvfr/react-dsfr/Badge';
 import { fr } from '@codegouvfr/react-dsfr';
-import { formatStringToDDMMYYYY, getFirstDayOfLastMonth } from 'services/date';
+import { formatStringToDDMMYYYY } from 'services/date';
 import ButtonsGroup from '@codegouvfr/react-dsfr/ButtonsGroup';
 
 const ConventionDetails = ({ conventionStatus }) => {
@@ -45,7 +45,7 @@ const ConventionBadge = ({ conventionStatus }) => {
           {formatStringToDDMMYYYY(
             new Date(conventionStatus.currentConvention.end_date),
           )}
-          . Vous pouvez déclarer les séances réalisées pendant cette période.
+          . Vous pouvez réaliser des séances pendant cette période.
         </ConventionBadgeHint>
       </>
     );
@@ -68,8 +68,6 @@ const ConventionBadge = ({ conventionStatus }) => {
   // last convention
   const { lastActiveConvention } = conventionStatus;
   const isSuspended = lastActiveConvention.termination_reason === 'suspension';
-  const isLastActiveConventionTooOld =
-    new Date(lastActiveConvention.end_date) < getFirstDayOfLastMonth();
 
   return (
     <>
@@ -82,15 +80,8 @@ const ConventionBadge = ({ conventionStatus }) => {
         {formatStringToDDMMYYYY(
           new Date(conventionStatus.activePeriods[0].end_date),
         )}
-        {isLastActiveConventionTooOld
-          ? ' et la date limite de déclaration est dépassée'
-          : ''}
-        .{' '}
-        {isLastActiveConventionTooOld
-          ? 'Vous ne pouvez plus déclarer de séances sur cette période'
-          : 'Vous pouvez déclarer les séances réalisées avant cette date'}
-        . Contactez votre université pour la renouveler ou le support en cas de
-        questions.
+        . Vous ne pouvez plus réaliser de séances depuis cette date. Contactez
+        votre université pour la renouveler ou le support en cas de questions.
       </ConventionBadgeHint>
     </>
   );
