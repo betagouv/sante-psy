@@ -100,6 +100,9 @@ export default {
     process.env.MAX_VALID_EMAIL_ATTEMPTS || '3',
     10,
   ),
+  maxAppointmentsByUnivYear: 12,
+  maxAppointmentsByMonth: 100,
+  maxAppointmentsByMonthStartDate: '2027-01-01',
   brevoApiKey: process.env.BREVO_API_KEY,
   brevoSmsSender: process.env.BREVO_SMS_SENDER,
 };

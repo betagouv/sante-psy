@@ -14,13 +14,12 @@ import getBadgeInfos from 'src/utils/badges';
 import styles from './patients.cssmodule.scss';
 import Badges from '../../Badges/Badges';
 import { Tooltip } from 'components/Tooltip/Tooltip';
-import { MAX_APPOINTMENT } from '../Appointments/NewAppointment';
 import { isConventionHistoryExpired } from 'services/conventions';
 import ConventionHistoryExpiredCallOut from 'components/Conventions/ConventionHistoryExpiredCallOut';
 
 const Patients = () => {
   const {
-    commonStore: { setNotification },
+    commonStore: { setNotification, config },
     userStore: { user },
   } = useStore();
   const [patients, setPatients] = useState([]);
@@ -195,7 +194,7 @@ const Patients = () => {
   const buildRows = (currentHeaders, data) =>
     data.map((patient) => {
       const tooManyAppointments =
-        (parseInt(patient.countedAppointments, 10) || 0) >= MAX_APPOINTMENT;
+        (parseInt(patient.countedAppointments, 10) || 0) >= config.maxAppointmentsByUnivYear;
 
       if (currentHeaders === mobileHeaders) {
         return [

@@ -3,12 +3,13 @@ import dateUtils from '../utils/date';
 import appointmentBadges from '../utils/badges';
 import { getUnivYear } from '../utils/univYears';
 import { EnrichedPatient } from '../types/Patient';
+import config from '../utils/config';
 
 const START_CYCLE_DATE = new Date('2023-09-01T00:00:00Z');
 const START_FIRST_DATE = new Date('2024-01-01T00:00:00Z');
 const START_NEW_RULES = new Date('2024-07-01T00:00:00Z');
 const MAX_APPOINTMENT_OLD = 8;
-export const MAX_APPOINTMENT_NEW = 12;
+const MAX_APPOINTMENT_NEW = config.maxAppointmentsByUnivYear;
 
 const addBadges = (
   count: number,

@@ -4,7 +4,7 @@ import { sendAppointmentsNotificationEmail } from '../services/email/studentAppo
 import { Appointment } from '../types/Appointment';
 import dotenv from 'dotenv';
 import getAppointmentsCount from '../services/getAppointmentsCount';
-import { MAX_APPOINTMENT_NEW } from '../services/getBadges';
+import config from '../utils/config';
 
 dotenv.config();
 
@@ -52,7 +52,7 @@ export const notifyStudentsAppointments = async (): Promise<boolean> => {
         const withAppointmentCount = await getAppointmentsCount([patientEntry]);
         await sendAppointmentsNotificationEmail(
           email,
-          MAX_APPOINTMENT_NEW -
+          config.maxAppointmentsByUnivYear -
             parseInt(withAppointmentCount[0].countedAppointments, 10),
           studentAppointments.map((a: Appointment) => ({
             psyId: a.psychologistId,

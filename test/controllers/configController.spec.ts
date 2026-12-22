@@ -24,6 +24,9 @@ describe('configController', () => {
           sessionDuration: '2',
           maxSignInAttempts: 2,
           maxValidEmailAttempts: 3,
+          maxAppointmentsByUnivYear: 12,
+          maxAppointmentsByMonth: 100,
+          maxAppointmentsByMonthStartDate: '2027-01-01',
         });
       }));
 });
