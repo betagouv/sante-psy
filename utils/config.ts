@@ -100,7 +100,9 @@ export default {
     process.env.MAX_VALID_EMAIL_ATTEMPTS || '3',
     10,
   ),
+  // per student
   maxAppointmentsByUnivYear: 12,
+  // per psychologist, from maxAppointmentsByMonthStartDate (YYYY-MM-DD)
   maxAppointmentsByMonth: 100,
   maxAppointmentsByMonthStartDate: '2027-01-01',
   brevoApiKey: process.env.BREVO_API_KEY,

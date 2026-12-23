@@ -70,6 +70,15 @@ export const getFirstDayOfLastMonth = (): Date => {
   return new Date(today.getFullYear(), today.getMonth() - 1, 1);
 };
 
+export const getMonthBounds = (
+  date: Date,
+): { startDate: Date; endDate: Date } => {
+  const startDate = new Date(date.getFullYear(), date.getMonth(), 1);
+  const endDate = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+  endDate.setMilliseconds(-1);
+  return { startDate, endDate };
+};
+
 export const tomorrow = (): Date => {
   const tomorrow_ = new Date();
   tomorrow_.setDate(tomorrow_.getDate() + 1);

@@ -828,14 +828,20 @@ describe('appointmentsController', () => {
   describe('monthly appointments limit', () => {
     let psy: Psychologist;
     let patient: Patient;
-    let otherPatient: Patient;
+    let otherPatients: Patient[];
     let clock: sinon.SinonFakeTimers;
+
+    const nbOtherPatients =
+      Math.ceil(
+        config.maxAppointmentsByMonth /
+          (config.maxAppointmentsByUnivYear - 1),
+      ) + 1;
 
     const insertAppointments = (nb: number, date: string) =>
       Promise.all(
-        Array.from({ length: nb }, () =>
+        Array.from({ length: nb }, (_, i) =>
           create.insertOneAppointment({
-            patientId: otherPatient.id,
+            patientId: otherPatients[i % otherPatients.length].id,
             psychologistId: psy.dossierNumber,
             appointmentDate: date,
           }),
@@ -851,10 +857,11 @@ describe('appointmentsController', () => {
       const university = await create.createUniversity();
       const student = await create.insertOneStudent();
       patient = await dbPatients.insert(psy.dossierNumber, student.id);
-      const otherStudent = await create.insertOneStudent();
-      otherPatient = await dbPatients.insert(
-        psy.dossierNumber,
-        otherStudent.id,
+      otherPatients = await Promise.all(
+        Array.from({ length: nbOtherPatients }, async () => {
+          const otherStudent = await create.insertOneStudent();
+          return dbPatients.insert(psy.dossierNumber, otherStudent.id);
+        }),
       );
 
       await createConvention({

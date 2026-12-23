@@ -7,7 +7,11 @@ import dbPsychologists from '../db/psychologists';
 import asyncHelper from '../utils/async-helper';
 import CustomError from '../utils/CustomError';
 import { getAppointmentWithBadges } from '../services/getBadges';
-import dateUtils, { getFirstDayOfLastMonth, tomorrow } from '../utils/date';
+import dateUtils, {
+  getFirstDayOfLastMonth,
+  getMonthBounds,
+  tomorrow,
+} from '../utils/date';
 import validation from '../utils/validation';
 import { AppointmentByYear } from '../types/Appointment';
 import _ from 'lodash';
@@ -119,13 +123,10 @@ const create = async (req: Request, res: Response): Promise<void> => {
   }
 
   if (date >= maxAppointmentsByMonthStartDate) {
-    const startDate = new Date(date.getFullYear(), date.getMonth(), 1);
-    const endDate = new Date(date.getFullYear(), date.getMonth() + 1, 1);
-    endDate.setMilliseconds(-1);
-    const monthAppointments = await dbAppointments.getAll(psyId, {
-      startDate,
-      endDate,
-    });
+    const monthAppointments = await dbAppointments.getAll(
+      psyId,
+      getMonthBounds(date),
+    );
     if (monthAppointments.length >= maxAppointmentsByMonth) {
       console.warn(
         `Already ${maxAppointmentsByMonth} appointments this month for psy id ${psyId}`,
