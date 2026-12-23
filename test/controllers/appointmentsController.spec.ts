@@ -18,6 +18,7 @@ import {
 import { createConvention } from '../../db/conventions';
 import { University } from '../../types/University';
 import { Patient } from '../../types/Patient';
+import config from '../../utils/config';
 
 const postAppointment = ({
   psyId = null,
@@ -821,6 +822,110 @@ describe('appointmentsController', () => {
       });
       expect(res.status).to.equal(400);
       expect(res.body.message).to.include('convention active');
+    });
+  });
+
+  describe('monthly appointments limit', () => {
+    let psy: Psychologist;
+    let patient: Patient;
+    let otherPatients: Patient[];
+    let clock: sinon.SinonFakeTimers;
+
+    const nbOtherPatients =
+      Math.ceil(
+        config.maxAppointmentsByMonth /
+          (config.maxAppointmentsByUnivYear - 1),
+      ) + 1;
+
+    const insertAppointments = (nb: number, date: string) =>
+      Promise.all(
+        Array.from({ length: nb }, (_, i) =>
+          create.insertOneAppointment({
+            patientId: otherPatients[i % otherPatients.length].id,
+            psychologistId: psy.dossierNumber,
+            appointmentDate: date,
+          }),
+        ),
+      );
+
+    beforeEach(async () => {
+      await cleanConventions();
+      await clean.appointments();
+      await clean.patients();
+      await clean.students();
+      psy = await create.insertOnePsy({ createdAt: new Date('2020-01-01') });
+      const university = await create.createUniversity();
+      const student = await create.insertOneStudent();
+      patient = await dbPatients.insert(psy.dossierNumber, student.id);
+      otherPatients = await Promise.all(
+        Array.from({ length: nbOtherPatients }, async () => {
+          const otherStudent = await create.insertOneStudent();
+          return dbPatients.insert(psy.dossierNumber, otherStudent.id);
+        }),
+      );
+
+      await createConvention({
+        psychologistId: psy.dossierNumber,
+        universityId: university.id,
+        startDate: new Date('2026-01-01'),
+        endDate: new Date('2027-12-31'),
+      });
+    });
+
+    afterEach(async () => {
+      clock.restore();
+      await cleanConventions();
+      await clean.appointments();
+      await clean.patients();
+      await clean.students();
+    });
+
+    it('should reject appointment when monthly limit is reached', async () => {
+      clock = getClock('2027-06-30');
+      await insertAppointments(
+        config.maxAppointmentsByMonth,
+        '2027-06-10',
+      );
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2027-06-15'),
+      });
+      expect(res.status).to.equal(400);
+      expect(res.body.message).to.equal(
+        'Plafond de 100 séances atteint pour le mois de juin 2027. '
+          + 'Il n’est plus possible de déclarer de nouvelles séances pour ce mois.',
+      );
+    });
+
+    it('should allow appointment when monthly limit is not reached', async () => {
+      clock = getClock('2027-06-30');
+      await insertAppointments(
+        config.maxAppointmentsByMonth - 1,
+        '2027-06-10',
+      );
+      // appointments of other months are not counted
+      await insertAppointments(5, '2027-05-31');
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2027-06-15'),
+      });
+      expect(res.status).to.equal(200);
+    });
+
+    it('should not apply monthly limit before 2027', async () => {
+      clock = getClock('2026-12-30');
+      await insertAppointments(
+        config.maxAppointmentsByMonth,
+        '2026-12-10',
+      );
+      const res = await postAppointment({
+        psyId: psy.dossierNumber,
+        patientId: patient.id,
+        date: new Date('2026-12-15'),
+      });
+      expect(res.status).to.equal(200);
     });
   });
 });

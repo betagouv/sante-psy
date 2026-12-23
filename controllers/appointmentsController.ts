@@ -7,12 +7,17 @@ import dbPsychologists from '../db/psychologists';
 import asyncHelper from '../utils/async-helper';
 import CustomError from '../utils/CustomError';
 import { getAppointmentWithBadges } from '../services/getBadges';
-import dateUtils, { getFirstDayOfLastMonth, tomorrow } from '../utils/date';
+import dateUtils, {
+  getFirstDayOfLastMonth,
+  getMonthBounds,
+  tomorrow,
+} from '../utils/date';
 import validation from '../utils/validation';
 import { AppointmentByYear } from '../types/Appointment';
 import _ from 'lodash';
 import { getUnivYear } from '../utils/univYears';
 import { getActiveConventionForPsyAtDate } from '../db/conventions';
+import config from '../utils/config';
 
 export const ERROR_MESSAGE_APPOINTMENT_BEFORE_INSCRIPTION =
   "La date de la séance ne peut pas être antérieure à l'inscription au dispositif";
@@ -24,12 +29,25 @@ export const ERROR_MESSAGE_APPOINTMENT_AFTER_TODAY =
   'La date de la séance ne peut pas être dans le futur';
 
 export const ERROR_MESSAGE_APPOINTMENT_TOO_MANY_APPOINTMENTS =
-  "L'étudiant a déja réalisé 12 séances sur l'année en cours";
+  `L'étudiant a déja réalisé ${config.maxAppointmentsByUnivYear} séances `
+  + "sur l'année en cours";
 
 export const ERROR_MESSAGE_NO_ACTIVE_CONVENTION =
   'Vous ne pouvez pas déclarer de séance sans convention active.';
 
-const MAX_NB_APPOINTMENTS_BY_SCHOOL_YEAR = 12;
+const { maxAppointmentsByUnivYear, maxAppointmentsByMonth } = config;
+const maxAppointmentsByMonthStartDate = new Date(
+  `${config.maxAppointmentsByMonthStartDate}T00:00:00`,
+);
+
+const monthFormatter = new Intl.DateTimeFormat('fr-FR', {
+  month: 'long',
+  year: 'numeric',
+});
+
+export const getErrorMessageMonthlyLimitReached = (date: Date): string =>
+  `Plafond de ${maxAppointmentsByMonth} séances atteint pour le mois de ${monthFormatter.format(date)}. `
+  + 'Il n’est plus possible de déclarer de nouvelles séances pour ce mois.';
 
 const createValidators = [
   check('date')
@@ -93,14 +111,27 @@ const create = async (req: Request, res: Response): Promise<void> => {
       .filter((schoolYear) => schoolYear === appointmentSchoolYear).length;
 
     // check if below max
-    if (nbAppointmentsOnSchoolYear >= MAX_NB_APPOINTMENTS_BY_SCHOOL_YEAR) {
+    if (nbAppointmentsOnSchoolYear >= maxAppointmentsByUnivYear) {
       console.warn(
-        `Already ${MAX_NB_APPOINTMENTS_BY_SCHOOL_YEAR} appointments this year (${appointmentSchoolYear}) for student`,
+        `Already ${maxAppointmentsByUnivYear} appointments this year (${appointmentSchoolYear}) for student`,
       );
       throw new CustomError(
         ERROR_MESSAGE_APPOINTMENT_TOO_MANY_APPOINTMENTS,
         400,
       );
+    }
+  }
+
+  if (date >= maxAppointmentsByMonthStartDate) {
+    const monthAppointments = await dbAppointments.getAll(
+      psyId,
+      getMonthBounds(date),
+    );
+    if (monthAppointments.length >= maxAppointmentsByMonth) {
+      console.warn(
+        `Already ${maxAppointmentsByMonth} appointments this month for psy id ${psyId}`,
+      );
+      throw new CustomError(getErrorMessageMonthlyLimitReached(date), 400);
     }
   }
 

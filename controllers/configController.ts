@@ -15,6 +15,9 @@ const get = async (req: Request, res: Response): Promise<void> => {
     crispWebsite: config.crisp.website,
     maxSignInAttempts: config.maxSignInAttempts,
     maxValidEmailAttempts: config.maxValidEmailAttempts,
+    maxAppointmentsByUnivYear: config.maxAppointmentsByUnivYear,
+    maxAppointmentsByMonth: config.maxAppointmentsByMonth,
+    maxAppointmentsByMonthStartDate: config.maxAppointmentsByMonthStartDate,
   });
 };
 

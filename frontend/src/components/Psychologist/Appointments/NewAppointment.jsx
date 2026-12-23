@@ -6,7 +6,7 @@ import { Alert } from '@codegouvfr/react-dsfr/Alert';
 import { Button } from '@codegouvfr/react-dsfr/Button';
 
 import agent from 'services/agent';
-import { parseDateForm } from 'services/date';
+import { formatMonth, parseDateForm } from 'services/date';
 
 import { useStore } from 'stores/';
 import { observer } from 'mobx-react';
@@ -25,7 +25,6 @@ import {
   StatusPendingEligibility,
 } from '../Patients/PatientStatus';
 
-export const MAX_APPOINTMENT = 12;
 
 const NewAppointment = () => {
   const { search, state } = useLocation();
@@ -46,10 +45,16 @@ const NewAppointment = () => {
   const [checkCertifValidity, setCheckCertifValidity] = useState(false);
   const [serverError, setServerError] = useState(false);
   const [eligibilityInfo, setEligibilityInfo] = useState(null);
+  const [monthAppointmentsCount, setMonthAppointmentsCount] = useState(null);
 
   const {
-    commonStore: { setNotification },
+    commonStore: { setNotification, config },
   } = useStore();
+  const {
+    maxAppointmentsByUnivYear,
+    maxAppointmentsByMonth,
+    maxAppointmentsByMonthStartDate,
+  } = config;
 
   useEffect(() => {
     setHasChangedInput(true);
@@ -82,8 +87,10 @@ const NewAppointment = () => {
     [patients, patientId],
   );
   const tooManyAppointments = useMemo(
-    () => patient && Number(patient.countedAppointments) >= MAX_APPOINTMENT,
-    [patient],
+    () =>
+      patient &&
+      Number(patient.countedAppointments) >= maxAppointmentsByUnivYear,
+    [patient, maxAppointmentsByUnivYear],
   );
 
   const isFirstAppointmentEver = useMemo(
@@ -103,6 +110,32 @@ const NewAppointment = () => {
           new Date(period.end_date) >= date,
       ),
     [date],
+  );
+
+  const selectedMonth = useMemo(
+    () =>
+      date &&
+      maxAppointmentsByMonthStartDate &&
+      date >= new Date(`${maxAppointmentsByMonthStartDate}T00:00:00`)
+        ? { month: date.getMonth() + 1, year: date.getFullYear() }
+        : null,
+    [date, maxAppointmentsByMonthStartDate],
+  );
+
+  useEffect(() => {
+    if (!selectedMonth) {
+      setMonthAppointmentsCount(null);
+      return;
+    }
+    agent.Appointment.get(selectedMonth).then((res) =>
+      setMonthAppointmentsCount(res.length),
+    );
+  }, [selectedMonth?.month, selectedMonth?.year, appointmentsRefreshKey]);
+
+  const monthlyLimitReached = useMemo(
+    () =>
+      !!selectedMonth && monthAppointmentsCount >= maxAppointmentsByMonth,
+    [selectedMonth, monthAppointmentsCount, maxAppointmentsByMonth],
   );
 
   useEffect(() => {
@@ -146,6 +179,7 @@ const NewAppointment = () => {
       !canConfirmPatient ||
       !date ||
       tooManyAppointments ||
+      monthlyLimitReached ||
       !hasChangedInput
     ) {
       return false;
@@ -160,6 +194,7 @@ const NewAppointment = () => {
   }, [
     date,
     tooManyAppointments,
+    monthlyLimitReached,
     hasChangedInput,
     canConfirmPatient,
     patientHasNoAccount,
@@ -270,6 +305,19 @@ const NewAppointment = () => {
           className="fr-my-3w"
           title="Pas de convention"
           description="Pas de convention active pour le jour sélectionné"
+        />,
+      );
+      return toRender;
+    }
+
+    if (monthlyLimitReached) {
+      toRender.push(
+        <Alert
+          key="monthly-limit-alert"
+          severity="error"
+          className="fr-my-3w"
+          title=""
+          description={`Plafond de ${maxAppointmentsByMonth} séances atteint pour le mois de ${formatMonth(selectedMonth).toLowerCase()}. Il n’est plus possible de déclarer de nouvelles séances pour ce mois.`}
         />,
       );
       return toRender;
